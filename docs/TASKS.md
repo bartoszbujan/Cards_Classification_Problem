@@ -1734,9 +1734,9 @@ przechodzą.
 
 #### F15-T6 — Mapowanie wyników projektu na rozdziały pracy · 1,5 h
 - **Cel:** plan pisania pracy oparty na wynikach.
-- **Kroki:** struktura z sekcji 19.2; dla każdego rozdziału lista materiałów z repozytorium
-  (wykresy, tabele, dokumenty).
-- **Gotowe, gdy:** każdy rozdział ma przypisane źródła.
+- **Kroki:** aktualizacja wersji roboczej struktury (utworzonej przed implementacją) na
+  podstawie wyników; dla każdego rozdziału lista materiałów z repozytorium (wykresy,
+  tabele, dokumenty).
 
 #### F15-T7 — Uporządkowanie repozytorium · 1 h
 - **Cel:** czyste repozytorium do oddania.
