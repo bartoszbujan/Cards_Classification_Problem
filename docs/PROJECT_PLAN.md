@@ -62,7 +62,8 @@ uzasadnieniem — sekcje 3.1, 8.1, 13.1, 17.0 i 19.1.
 
 ## Założenia przyjęte na podstawie ustaleń
 
-Plan został dostosowany do trzech ustaleń poczynionych przed jego napisaniem:
+Plan został dostosowany do pięciu ustaleń — trzech poczynionych przed jego napisaniem
+i dwóch doprecyzowujących zakres w trakcie realizacji (punkty 4 i 5):
 
 1. **Dane pochodzą głównie z publicznych datasetów**, uzupełnione własnymi zdjęciami tam,
    gdzie okaże się to konieczne. Sekcja 5 opiera się więc na strategii „publiczny dataset
@@ -83,6 +84,23 @@ Plan został dostosowany do trzech ustaleń poczynionych przed jego napisaniem:
    - kolejność faz jest tak dobrana, aby **po Fazie 6 istniał już działający system
      end-to-end** — nawet jeśli projekt utknie później, jest co pokazać i o czym pisać.
 
+4. **Badane są karty leżące na płaskiej powierzchni** (stół, blat, obrus), obserwowane
+   z góry lub pod kątem. Karty mogą być rozdzielone, częściowo na siebie nachodzić albo
+   być rozłożone w wachlarz na stole. Karty trzymane w dłoni pozostają poza zakresem
+   (sekcja 2.3). Założenie upraszcza geometrię — karta leży na płaszczyźnie, więc jej
+   obraz daje się dokładnie wyprostować transformacją perspektywiczną (E5) — i odpowiada
+   typowemu scenariuszowi „zdjęcie stołu z kartami".
+
+5. **System działa na pojedynczych obrazach — tryb wideo i kamery na żywo wyłączono
+   z zakresu** (decyzja z 2026-11-30). Wejściem jest plik obrazu lub katalog obrazów.
+   Analiza strumienia wideo, praca z kamerą w czasie rzeczywistym i cel ≥ 15 FPS
+   (dawne C7, Faza 12, rozszerzenie X2) zostały usunięte ze względu na harmonogram —
+   zgodnie z kolejnością rezygnacji z sekcji 20.3. Wydajność jest raportowana jako
+   zmierzony czas przetwarzania jednego obrazu. Nagrywanie filmów telefonem pozostaje
+   wyłącznie **metodą zbierania własnego zbioru testowego** (wycinanie klatek, sekcja 5),
+   a nie funkcją systemu. Treść Fazy 12 pozostawiono w planie jako materiał do rozdziału
+   o kierunkach rozwoju.
+
 ---
 
 ## 1. Opis problemu
@@ -90,7 +108,7 @@ Plan został dostosowany do trzech ustaleń poczynionych przed jego napisaniem:
 ### 1.1 Czym jest problem
 
 Zadanie polega na automatycznym rozpoznaniu, **jakie karty do gry** i **w jakim miejscu**
-znajdują się na obrazie z kamery lub w pliku graficznym. Wynikiem ma być lista kart
+znajdują się na zdjęciu zapisanym w pliku graficznym. Wynikiem ma być lista kart
 (np. `A♠`, `7♥`, `10♦`) wraz z ich położeniem i miarą pewności rozpoznania.
 
 Formalnie łączymy dwa klasyczne zadania widzenia komputerowego:
@@ -128,8 +146,8 @@ Karta leżąca na stole i widziana z boku ulega silnemu skrótowi perspektywiczn
 To otwiera drogę do klasycznego CV — transformacji perspektywicznej — i do eksperymentu **E5**.
 
 **e) Karty na stole nakładają się na siebie.**
-W realnych układach (rozdanie pokerowe, wachlarz w ręce) karty częściowo się zasłaniają.
-Karty projektuje się tak, aby indeks narożny pozostawał widoczny w wachlarzu, ale detektor
+W realnych układach (rozdanie pokerowe, karty rozłożone w wachlarz na stole) karty częściowo
+się zasłaniają. Karty projektuje się tak, aby indeks narożny pozostawał widoczny w wachlarzu, ale detektor
 musi radzić sobie z częściowym zasłonięciem — bada to **E10c**.
 
 **f) Powierzchnia kart jest błyszcząca.**
@@ -166,8 +184,8 @@ Kontekst, który warto przywołać we wstępie pracy:
 
 Zaprojektowanie, implementacja i **eksperymentalna ewaluacja** kompletnego systemu
 komputerowego rozpoznawania kart do gry, łączącego detekcję obiektów z klasyfikacją opartą
-na konwolucyjnych sieciach neuronowych, działającego w czasie rzeczywistym z kamery
-internetowej.
+na konwolucyjnych sieciach neuronowych, działającego na zdjęciach kart leżących na płaskiej
+powierzchni.
 
 ### 2.2 Cele szczegółowe
 
@@ -175,13 +193,13 @@ internetowej.
 
 | # | Cel | Gdzie weryfikowany |
 |---|---|---|
-| C1 | Wczytywać obraz z pliku oraz strumień z kamery | Faza 6, Faza 12 |
+| C1 | Wczytywać obraz z pliku lub katalogu obrazów | Faza 6 |
 | C2 | Wykrywać wszystkie karty w kadrze i podawać ich położenie | Faza 5, metryki detekcji |
 | C3 | Wycinać wykryte karty i normalizować je geometrycznie | Faza 3 |
 | C4 | Klasyfikować każdą kartę do jednej z 52 klas | Faza 4, metryki klasyfikacji |
 | C5 | Zwracać skalibrowaną miarę pewności i odrzucać niepewne rozpoznania | Faza 8, E9 |
 | C6 | Obsługiwać wiele kart naraz, także częściowo zasłoniętych | E10c |
-| C7 | Działać w czasie rzeczywistym, cel ≥ 15 FPS `[DO ZMIERZENIA]` | Faza 12 |
+| C7 | Raportować zmierzony czas przetwarzania jednego obrazu, w podziale na etapy `[DO ZMIERZENIA]` | Faza 6, Faza 13 |
 | C8 | Prezentować wyniki w GUI ze statystykami i historią | Faza 11 |
 | C9 | Odmawiać odpowiedzi zamiast zgadywać, gdy dane są niewystarczające | Faza 8 |
 
@@ -214,8 +232,12 @@ rozdziału o ograniczeniach:
 
 - rozpoznawanie **rewersów** kart — system ma je wykrywać jako obiekty i odrzucać jako
   nierozpoznawalne, a nie identyfikować,
+- rozpoznawanie kart **trzymanych w dłoni** (w tym wachlarza w ręce) — system zakłada
+  karty leżące na płaskiej powierzchni,
 - rozpoznawanie jokerów i talii nietypowych (tarot, gry kolekcjonerskie),
-- śledzenie kart w czasie i rekonstrukcja przebiegu gry (poza opcjonalnym rozszerzeniem X2),
+- analiza strumienia wideo i praca z kamerą na żywo (czas rzeczywisty) — wyłączone ze względu
+  na harmonogram, zob. ustalenie 5 i Faza 12,
+- śledzenie kart w czasie i rekonstrukcja przebiegu gry,
 - ocena układów pokerowych i logika reguł gry,
 - praca na urządzeniach mobilnych i wdrożenie produkcyjne.
 
@@ -320,7 +342,7 @@ Uzasadnienie:
    anotacji bounding boxów dla 52 klas.
 
 3. **Architektura A nie znika z projektu — zostaje jako punkt odniesienia.** Eksperyment
-   **E6** porównuje ją z B pod względem dokładności end-to-end i FPS. Dzięki temu wybór
+   **E6** porównuje ją z B pod względem dokładności end-to-end i czasu przetwarzania obrazu. Dzięki temu wybór
    architektury zostaje w pracy **uzasadniony pomiarem**, a nie deklaracją. To jeden
    z mocniejszych fragmentów rozdziału o projekcie systemu.
 
@@ -333,7 +355,7 @@ Uzasadnienie:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  ŹRÓDŁO:  plik obrazu  │  katalog  │  wideo  │  kamera (webcam)  │
+│  ŹRÓDŁO:  plik obrazu  │  katalog obrazów                        │
 └──────────────────────────────┬──────────────────────────────────┘
                                ▼
 ┌─────────────────────────────────────────────────────────────────┐
@@ -381,8 +403,8 @@ Uzasadnienie:
                                ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │  AGREGACJA I ANALIZA                                             │
-│  deduplikacja kart, statystyki sesji, opcjonalnie: głosowanie    │
-│  po klatkach w trybie wideo (X2), analiza pokrycia talii (X1)    │
+│  deduplikacja kart, statystyki, opcjonalnie: analiza pokrycia    │
+│  talii (X1)                                                      │
 └──────────────────────────────┬──────────────────────────────────┘
                                ▼
 ┌─────────────────────────────────────────────────────────────────┐
@@ -456,9 +478,9 @@ Uzasadnienie doboru rozmiaru — celowo nie „bo YOLO jest popularne":
    dużych, wysokokontrastowych, o sztywnym kształcie prostokątnym i stałej proporcji boków.
    To najprostszy możliwy scenariusz detekcji. Model o dużej pojemności nie ma tu czego
    dołożyć, a zwiększa ryzyko przeuczenia na małym zbiorze.
-2. **Wymóg czasu rzeczywistego.** Wariant nano na RTX 3060 Ti pozostawia budżet czasowy dla
-   N klasyfikacji na klatkę — w architekturze dwuetapowej to detekcja i klasyfikacja dzielą
-   się budżetem 66 ms przy 15 FPS `[DO ZMIERZENIA]`.
+2. **Niski koszt inferencji.** W architekturze dwuetapowej detekcja i N klasyfikacji dzielą
+   łączny czas przetwarzania obrazu; lekki detektor zostawia większą część tego czasu
+   klasyfikatorowi `[DO ZMIERZENIA]`.
 3. **Krótki czas treningu** oznacza możliwość przeprowadzenia wielu przebiegów
    eksperymentalnych w nierównym budżecie czasu.
 4. **Porównanie `n` kontra `s` jest samo w sobie wynikiem** — jeśli wariant `s` nie poprawia
@@ -480,7 +502,7 @@ unieważnia porównywalność wyników.
 ### 4.4 Klasyczne przetwarzanie obrazu
 
 **OpenCV** — bezalternatywny wybór dla operacji progowania, wykrywania konturów,
-transformacji perspektywicznej i obsługi kamery. Dojrzały, dobrze udokumentowany,
+transformacji perspektywicznej oraz wczytywania obrazów i klatek nagrań. Dojrzały, dobrze udokumentowany,
 z licencją Apache 2.0.
 
 ### 4.5 Interfejs graficzny
@@ -495,12 +517,15 @@ z licencją Apache 2.0.
 
 **Wybór: PySide6.** Uzasadnienie:
 - w odróżnieniu od PyQt6 licencja **LGPL** nie nakłada wymogu otwarcia kodu aplikacji,
-- obsługa strumienia wideo w osobnym wątku z sygnałami/slotami Qt jest wzorcowa i dobrze
-  się opisuje w rozdziale implementacyjnym (problem synchronizacji GUI z akwizycją klatek
-  to konkretna treść inżynierska),
-- aplikacja desktopowa lepiej pasuje do scenariusza „kamera + stół" niż aplikacja webowa,
-- Streamlit odpada, bo strumień z kamery w czasie rzeczywistym jest w nim niewygodny
-  i dodaje zależność od przeglądarki.
+- mechanizm sygnałów i slotów Qt pozwala uruchomić inferencję w osobnym wątku, dzięki czemu
+  interfejs nie zamarza podczas przetwarzania obrazu lub katalogu,
+- aplikacja desktopowa działa lokalnie, bez serwera i przeglądarki,
+- Streamlit odpada, bo dodaje zależność od przeglądarki i ogranicza kontrolę nad układem
+  interfejsu.
+
+Tryb kamery na żywo, który był pierwotnie głównym argumentem za PySide6, wyłączono
+z zakresu (ustalenie 5). Wybór biblioteki pozostaje aktualny ze względu na licencję
+i dojrzałość.
 
 **Ograniczenie ryzyka:** logika systemu jest w całości w module `pipeline`, a GUI jest
 tylko cienką warstwą prezentacji. Jeśli Faza 11 okaże się czasochłonna, projekt pozostaje
@@ -528,7 +553,7 @@ w pełni funkcjonalny przez CLI, a GUI można ograniczyć do minimum.
 | Hydra | nadmiarowa wobec prostego wczytywania YAML-a |
 | DVC | sensowne przy dużych zespołach; tutaj wystarczy zapis identyfikatorów i sum kontrolnych datasetu |
 | Docker | dodatkowa złożoność bez korzyści przy jednym stanowisku; `requirements.txt` z przypiętymi wersjami wystarcza |
-| ONNX Runtime / TensorRT | tylko jeśli okaże się, że nie osiągamy celu FPS — rozszerzenie X4, nie element MVP |
+| ONNX Runtime / TensorRT | bez trybu czasu rzeczywistego nie ma potrzeby optymalizacji inferencji — ewentualnie rozszerzenie X4, nie element MVP |
 
 ---
 
@@ -712,7 +737,7 @@ i wyodrębnia z nich klatki:
 2. Nagraj 30–60 s wideo, powoli przesuwając telefon nad stołem, zmieniając kąt i wysokość.
 3. Powtórz w 3–4 różnych warunkach: światło dzienne, żarowe ciepłe, LED zimne, przyciemnione.
 4. Powtórz na 2–3 różnych tłach (jasny blat, ciemny obrus, wzorzysta powierzchnia).
-5. Nagraj kilka scen z układami: 2 karty, 5 kart, wachlarz w ręce, karty częściowo nachodzące.
+5. Nagraj kilka scen z układami: 2 karty, 5 kart, wachlarz na stole, karty częściowo nachodzące.
 6. Skryptem wyodrębnij co N-tą klatkę (`scripts/extract_frames.py`).
 
 Jedna 45-sekundowa sesja przy próbkowaniu co 15. klatkę daje ~90 obrazów.
@@ -733,7 +758,8 @@ jednoetapowej trzeba by oznaczać każdą kartę jedną z 52 etykiet.
 - druga i trzecia talia o odmiennym kroju → eksperyment generalizacji międzytaliowej,
 - własny zbiór treningowy → porównanie „trening na danych publicznych" kontra „trening na
   własnych" (rozszerzenie E11),
-- nagrania z samego webcama → domknięcie pętli: trening i test na docelowym sprzęcie.
+- zdjęcia z jednego, docelowego urządzenia → domknięcie pętli: trening i test na tym samym
+  sprzęcie.
 
 ### 5.7 Talie użyte w projekcie — weryfikacja (`F1-T6`)
 
@@ -879,8 +905,8 @@ To pytanie pojawia się w koncepcji wyjściowej i odpowiedź jest jednoznacznie 
 
 #### Rozmycie (blur) — **TAK, umiarkowanie**
 
-- **Sens:** kamera internetowa produkuje rozmycie ruchu i błędy autofokusa. To realne
-  zjawisko w scenariuszu docelowym.
+- **Sens:** zdjęcia z telefonu i klatki wycięte z nagrań bywają poruszone lub nieostre
+  (błędy autofokusa). To realne zjawisko w scenariuszu docelowym.
 - **Parametry:** rozmycie Gaussa o małym promieniu, prawdopodobieństwo ~0,2.
 - **Ryzyko:** silne rozmycie czyni indeks nieczytelnym — znów szum etykietowy.
 
@@ -925,7 +951,7 @@ To pytanie pojawia się w koncepcji wyjściowej i odpowiedź jest jednoznacznie 
 | Hue | **NIE / ±0,02** | **NIE / ±0,02** | niszczy rozróżnienie czerwony–czarny |
 | Nasycenie | TAK (umiarkowanie) | TAK | balans bieli |
 | Skala szarości | **NIE** (poza diagnostyką) | NIE | usuwa cechę krytyczną |
-| Rozmycie | TAK (p=0,2) | TAK | rozmycie ruchu z webcama |
+| Rozmycie | TAK (p=0,2) | TAK | poruszenie i błędy ostrości |
 | Szum | TAK (p=0,2) | TAK | szum sensora |
 | Cutout | TAK (bez narożników) | NIE | zasłonięcia i odblaski |
 | Mixup / CutMix | **NIE** | **NIE** | tworzy obrazy nieistniejące |
@@ -1233,11 +1259,11 @@ takich jak sędziowanie rozdania błędne rozpoznanie jest kosztowniejsze niż b
 | Dwie nachodzące karty | wysokie IoU między bboxami | NMS; jeżeli po NMS pozostaje nakładanie > próg — ostrzeżenie o możliwym przesłonięciu |
 | Karta odwrócona rewersem | klasyfikator zwraca niską pewność, obraz bez indeksu | „nierozpoznana / rewers" |
 | Bardzo słabe oświetlenie | średnia jasność wycinka poniżej progu | ostrzeżenie „zbyt słabe oświetlenie" + sugestia poprawy |
-| Rozmazany obraz | wariancja laplasjanu poniżej progu | ostrzeżenie „obraz nieostry", w trybie kamery — pominięcie klatki |
+| Rozmazany obraz | wariancja laplasjanu poniżej progu | ostrzeżenie „obraz nieostry" |
 | Obiekt niebędący kartą | pewność poniżej progu lub odrzucenie przez filtr proporcji bboxa | odrzucenie |
 | Karty wizualnie podobne | mały margines między dwiema najlepszymi klasami | „niepewna klasyfikacja" z podaniem obu hipotez |
 | Pewność poniżej progu | moduł decyzyjny | „Nie udało się jednoznacznie rozpoznać karty" |
-| Brak dostępu do kamery | warstwa akwizycji | czytelny komunikat i degradacja do trybu plikowego |
+| Nieczytelny lub uszkodzony plik obrazu | warstwa wczytywania | czytelny komunikat, pominięcie pliku w trybie wsadowym |
 | Brak pliku wag modelu | inicjalizacja | czytelny komunikat z instrukcją, gdzie umieścić plik |
 
 Dwie proste heurystyki warte wyróżnienia, bo są tanie i skuteczne:
@@ -1246,7 +1272,8 @@ Dwie proste heurystyki warte wyróżnienia, bo są tanie i skuteczne:
   perspektywę). Obiekty o skrajnie odbiegających proporcjach można odrzucić przed
   klasyfikacją — eliminuje to część fałszywych detekcji przy zerowym koszcie.
 - **Detektor rozmycia oparty na wariancji laplasjanu:** jedna linia w OpenCV, a pozwala
-  automatycznie pomijać nieostre klatki w trybie kamery.
+  automatycznie oznaczać nieostre zdjęcia oraz odrzucać nieostre klatki przy budowie
+  własnego zbioru testowego.
 
 ---
 
@@ -1261,7 +1288,7 @@ Dwie proste heurystyki warte wyróżnienia, bo są tanie i skuteczne:
 | **Recall** | jaki odsetek kart wykryto | **najważniejsza metryka detekcji w tym systemie** — nieznalezionej karty nie da się odzyskać na dalszych etapach |
 | **mAP@50** | jakość detekcji przy łagodnym progu IoU | metryka główna, porównywalna z literaturą |
 | **mAP@50:95** | jakość przy rosnących wymaganiach co do dokładności lokalizacji | raportowana dla porządku, ale **o ograniczonej użyteczności w tym zadaniu** — patrz niżej |
-| **FPS** | przepustowość | wymóg czasu rzeczywistego (C7) |
+| **Czas przetwarzania obrazu** | koszt obliczeniowy (ms na obraz) | raportowany zamiast FPS (C7) |
 
 **Które metryki są tu mniej istotne i dlaczego — to należy w pracy wyjaśnić:**
 
@@ -1308,7 +1335,7 @@ Uzupełniająco raportujemy:
 - **odsetek pominiętych kart** (niewykrytych),
 - **odsetek fałszywych kart** (detekcji niebędących kartami),
 - **odsetek odrzuceń** (wykrytych, ale poniżej progu pewności),
-- **całkowitą latencję** na klatkę wraz z rozbiciem na etapy: preprocessing / detekcja /
+- **całkowity czas przetwarzania** jednego obrazu wraz z rozbiciem na etapy: preprocessing / detekcja /
   prostowanie / klasyfikacja / postprocessing.
 
 **To jest liczba, którą podaje się w podsumowaniu pracy** — nie sama dokładność
@@ -1429,9 +1456,9 @@ lub PNG w wysokiej rozdzielczości, czcionka dopasowana rozmiarem do tekstu prac
 |---|---|
 | **Hipoteza** | Architektura jednoetapowa (YOLO z 52 klasami) będzie szybsza, ale mniej dokładna od dwuetapowej, ze względu na mniejszą efektywną liczbę przykładów na klasę i brak normalizacji geometrycznej wejścia. |
 | **Zmienna niezależna** | architektura systemu: jednoetapowa / dwuetapowa |
-| **Zmienne zależne** | dokładność end-to-end na poziomie karty (sekcja 10.3), FPS, całkowity czas treningu obu wariantów |
+| **Zmienne zależne** | dokładność end-to-end na poziomie karty (sekcja 10.3), czas przetwarzania obrazu, całkowity czas treningu obu wariantów |
 | **Wykonanie** | wytrenowanie YOLO z 52 klasami na tym samym zbiorze detekcyjnym i porównanie z pełnym pipelinem dwuetapowym na tym samym zbiorze testowym |
-| **Prezentacja** | tabela; wykres dokładność end-to-end kontra FPS |
+| **Prezentacja** | tabela; wykres dokładność end-to-end kontra czas przetwarzania obrazu |
 | **Oczekiwany wniosek** | **uzasadnienie kluczowej decyzji architektonicznej pracy pomiarem, a nie deklaracją.** To najważniejszy eksperyment z punktu widzenia rozdziału o projekcie systemu |
 
 ---
@@ -1442,7 +1469,7 @@ lub PNG w wysokiej rozdzielczości, czcionka dopasowana rozmiarem do tekstu prac
 |---|---|
 | **Hipoteza** | Detektor konturowy dorówna YOLO w warunkach kontrolowanych (jednolite tło, dobre oświetlenie, karty rozdzielone), ale wyraźnie ustąpi w warunkach trudnych (wzorzyste tło, słabe światło, karty nachodzące). |
 | **Zmienna niezależna** | implementacja detektora: ContourDetector / YoloDetector |
-| **Zmienne zależne** | precision, recall, mAP@50, FPS — **z rozbiciem na warunki akwizycji** |
+| **Zmienne zależne** | precision, recall, mAP@50, czas detekcji na obraz — **z rozbiciem na warunki akwizycji** |
 | **Wykonanie** | oba detektory na tym samym zbiorze testowym, wyniki grupowane według metadanych sesji |
 | **Prezentacja** | tabela z podziałem na warunki; przykładowe obrazy z zaznaczonymi błędami obu metod |
 | **Oczekiwany wniosek** | **empiryczne uzasadnienie sensu stosowania uczenia maszynowego w tym zadaniu** — bezpośrednia odpowiedź na pytanie z sekcji 1.3. Doskonały materiał na rozdział wprowadzający |
@@ -1497,11 +1524,11 @@ zbieraniu danych (Faza 7) jest krytyczne — bez tego ta rodzina eksperymentów 
 
 **E10c — Liczba kart i przesłonięcia**
 - Zmienna niezależna: 1 / 2 / 5 / 10 kart rozdzielonych oraz układy z częściowym
-  nakładaniem (wachlarz, karty nachodzące).
-- Zmienne zależne: recall detekcji, dokładność end-to-end, czas przetwarzania klatki.
+  nakładaniem (wachlarz na stole, karty nachodzące).
+- Zmienne zależne: recall detekcji, dokładność end-to-end, czas przetwarzania obrazu.
 - Hipoteza: recall detekcji spada przy nakładaniu, natomiast dokładność klasyfikacji
   wykrytych kart pozostaje wysoka; czas rośnie liniowo z liczbą kart.
-- Wynik ma bezpośredni wpływ na budżet czasu rzeczywistego (C7).
+- Wynik dostarcza danych do C7 (zależność czasu przetwarzania od liczby kart).
 
 ---
 
@@ -1556,11 +1583,10 @@ wykonalnych wyłącznie na danych publicznych, bez zależności od Fazy 7.
 |---|---|---|
 | Analiza pojedynczego zdjęcia | plik obrazu | obraz z ramkami, nazwami kart i pewnością |
 | Analiza wsadowa | katalog obrazów | raport CSV/JSON dla wszystkich plików |
-| Analiza wideo | plik wideo | wideo z nałożonymi wynikami + statystyki |
-| Tryb kamery | strumień z webcama | podgląd w czasie rzeczywistym z nałożonymi wynikami |
 | Tryb eksperymentu | konfiguracja YAML | metryki i wykresy w katalogu eksperymentu |
 
-Pierwsze cztery obsługuje GUI, wszystkie pięć — CLI.
+Pierwsze dwa obsługuje GUI, wszystkie trzy — CLI. Analiza wideo i tryb kamery zostały
+wyłączone z zakresu (ustalenie 5).
 
 ### 12.2 Układ interfejsu
 
@@ -1568,11 +1594,11 @@ Pierwsze cztery obsługuje GUI, wszystkie pięć — CLI.
 ┌──────────────────────────────────────────────────────────────────────┐
 │  Rozpoznawanie kart do gry                                   ─ □ ✕  │
 ├──────────────────────────────────────────────────────────────────────┤
-│ [ Otwórz obraz ] [ Otwórz wideo ] [ Kamera ▸ ] [ Ustawienia ] [ ⏺ ]  │
+│ [ Otwórz obraz ] [ Otwórz katalog ] [ Ustawienia ]                   │
 ├────────────────────────────────────────────┬─────────────────────────┤
 │                                            │  WYKRYTE KARTY          │
 │                                            │  ┌────────────────────┐ │
-│           PODGLĄD OBRAZU / KAMERY          │  │ ♥ 7    98,3%  ●    │ │
+│               PODGLĄD OBRAZU               │  │ ♥ 7    98,3%  ●    │ │
 │                                            │  │ ♠ A    97,1%  ●    │ │
 │         (ramki + etykiety + pewność)       │  │ ♦ 10   95,8%  ●    │ │
 │                                            │  │ ?  —   53,1%  ○    │ │
@@ -1585,7 +1611,6 @@ Pierwsze cztery obsługuje GUI, wszystkie pięć — CLI.
 │                                            │  Czas detekcji:  — ms   │
 │                                            │  Czas klasyf.:   — ms   │
 │                                            │  Łącznie:        — ms   │
-│                                            │  FPS:            —      │
 ├────────────────────────────────────────────┴─────────────────────────┤
 │  HISTORIA   [12:04:31] 4 karty  │  [12:03:58] 2 karty  │  [ Eksport ] │
 └──────────────────────────────────────────────────────────────────────┘
@@ -1608,29 +1633,26 @@ temu GUI staje się także narzędziem demonstracyjnym podczas obrony pracy:
 
 ### 12.4 Architektura aplikacji — wątki
 
-Naiwna implementacja odczytująca klatki w wątku GUI zamraża interfejs. Poprawne rozwiązanie:
+Inferencja wykonywana w wątku GUI zamraża interfejs, szczególnie przy analizie katalogu
+obrazów. Rozwiązanie:
 
 ```
-Wątek GUI (główny)          Wątek akwizycji           Wątek inferencji
-      │                            │                          │
-      │  start                     │                          │
-      ├───────────────────────────>│                          │
-      │                       odczyt klatki                   │
-      │                            ├─── kolejka (rozmiar 1) ──>│
-      │                            │                     przetwarzanie
-      │<────── sygnał: wynik ──────┼──────────────────────────┤
-      │  odświeżenie widoku        │                          │
+Wątek GUI (główny)                    Wątek inferencji
+      │                                      │
+      │  żądanie: obraz / katalog            │
+      ├─────────────────────────────────────>│
+      │                                 przetwarzanie
+      │<──── sygnał: postęp / wynik ─────────┤
+      │  odświeżenie widoku                  │
 ```
 
 Kluczowe decyzje projektowe:
-- **kolejka o rozmiarze 1 z nadpisywaniem** — przy wolniejszej inferencji niż akwizycji
-  pomijamy zaległe klatki zamiast budować rosnące opóźnienie; system pokazuje stan bieżący,
-  a nie sprzed sekund,
+- inferencja w osobnym wątku roboczym, interfejs pozostaje responsywny,
 - komunikacja wyłącznie przez sygnały i sloty Qt (bezpieczne wątkowo),
-- pomiar czasu każdego etapu osobno — zasila statystyki i eksperymenty wydajnościowe.
+- pomiar czasu każdego etapu osobno — zasila statystyki i pomiar C7.
 
-Ten fragment jest dobrym materiałem na podrozdział implementacyjny, bo pokazuje realny
-problem inżynierski i jego rozwiązanie.
+Pierwotny projekt zakładał dodatkowo wątek akwizycji klatek z kamery z kolejką o rozmiarze 1;
+po wyłączeniu trybu kamery (ustalenie 5) nie jest on potrzebny.
 
 ### 12.5 Historia i eksport
 
@@ -1761,7 +1783,7 @@ Cards_Classification_Problem/
 │       ├── labels.py               # 52 karty, mapowania figura/kolor — jedno źródło prawdy
 │       │
 │       ├── io/
-│       │   ├── image_source.py     # jednolity interfejs: plik / katalog / wideo / kamera
+│       │   ├── image_source.py     # jednolity interfejs: plik / katalog
 │       │   └── writers.py          # zapis JSON/CSV/obrazów z wynikami
 │       │
 │       ├── preprocessing/
@@ -1946,8 +1968,8 @@ Scenariusze wykonywane ręcznie przed zamknięciem fazy, z zapisem wyniku w `doc
 | P6 | Karta pod kątem powyżej 45° | prostowanie działa lub następuje kontrolowany fallback |
 | P7 | Karta rewersem do góry | brak fałszywej klasyfikacji z wysoką pewnością |
 | P8 | Obiekt niebędący kartą (telefon, kubek) | odrzucony |
-| P9 | Tryb kamery, 60 s ciągłej pracy | brak wycieku pamięci, stabilny FPS |
-| P10 | Brak podłączonej kamery | czytelny komunikat, brak awarii aplikacji |
+| P9 | Katalog 100 obrazów w trybie wsadowym | raport dla wszystkich plików, brak wzrostu zużycia pamięci |
+| P10 | Uszkodzony lub nieobsługiwany plik obrazu | czytelny komunikat, brak awarii aplikacji |
 
 ---
 
@@ -1988,8 +2010,8 @@ Do wypełnienia po Fazach 4 i 5:
 | Czas treningu ResNet18 (fine-tuning, 30 epok) | `[DO ZMIERZENIA]` |
 | Czas treningu YOLO wariant `n` (100 epok) | `[DO ZMIERZENIA]` |
 | Inferencja klasyfikatora (na kartę, GPU) | `[DO ZMIERZENIA]` |
-| Inferencja detektora (na klatkę, GPU) | `[DO ZMIERZENIA]` |
-| FPS pipeline'u end-to-end, 5 kart w kadrze | `[DO ZMIERZENIA]` |
+| Inferencja detektora (na obraz, GPU) | `[DO ZMIERZENIA]` |
+| Czas przetwarzania obrazu end-to-end, 5 kart w kadrze | `[DO ZMIERZENIA]` |
 
 ### 16.4 Wariant bez wydajnego GPU
 
@@ -1998,7 +2020,7 @@ Na wypadek awarii sprzętu lub pracy na innym komputerze:
 - klasyfikator w wariancie MobileNetV3-Small przy rozdzielczości 128×91 trenuje się na CPU
   w akceptowalnym czasie,
 - detektor konturowy nie wymaga GPU w ogóle — pipeline pozostaje w pełni funkcjonalny,
-- YOLO wariant `n` w trybie inferencji działa na CPU, choć z niższym FPS,
+- YOLO wariant `n` w trybie inferencji działa na CPU, choć wolniej,
 - ostateczność: Google Colab do samego treningu, z pobraniem wag na maszynę lokalną.
 
 Ten wariant warto opisać w pracy jako analizę wymagań wdrożeniowych systemu.
@@ -2038,7 +2060,7 @@ F1 środowisko
       │    └─> F5 detektor YOLO ─┤
       │                          └─> F6 INTEGRACJA (MVP) ──┬─> F7 własne dane ─┐
       │                                                     ├─> F8 confidence  │
-      │                                                     ├─> F11 GUI ─> F12 kamera
+      │                                                     ├─> F11 GUI (F12 — wyłączona)
       │                                                     └─> F9 eksperymenty klasyfikacji
       │                                                              └─> F10 eksperymenty systemu <─┘
       └───────────────────────────────────────────────> F13 testy (równolegle)
@@ -2065,14 +2087,15 @@ obronny. Do Fazy 6 należy dojść bez zbaczania na boki.
 | F9 | Eksperymenty klasyfikacji | 20–26 h | 138 h |
 | F10 | Eksperymenty systemowe | 20–26 h | 164 h |
 | F11 | GUI | 16–20 h | 184 h |
-| F12 | Tryb kamery | 10–14 h | 198 h |
-| F13 | Testy i jakość | 8–12 h | 210 h |
-| F14 | Rozszerzenia | 0–20 h | 230 h |
-| F15 | Finalizacja | 12–16 h | 246 h |
+| ~~F12~~ | ~~Tryb kamery~~ — wyłączona z zakresu | 0 h | 184 h |
+| F13 | Testy i jakość | 8–12 h | 196 h |
+| F14 | Rozszerzenia | 0–20 h | 216 h |
+| F15 | Finalizacja | 12–16 h | 232 h |
 
 **To są szacunki nakładu pracy, nie pomiary.** Realnie należy doliczyć narzut na problemy
 techniczne — przyjmij margines 30%. Zakres obowiązkowy (F1–F10, F13, F15) to około
-150–190 h; GUI i tryb kamery (F11, F12) dokładają 26–34 h.
+150–190 h; GUI (F11) dokłada 16–20 h. Wyłączenie Fazy 12 (ustalenie 5) zmniejszyło
+całkowity budżet o 10–14 h.
 
 ---
 
@@ -2194,7 +2217,7 @@ z uczeniem detektora.
 
 | ID | Zadanie | h | Wynik |
 |---|---|---|---|
-| F3-T1 | `io/image_source.py` — jednolity interfejs źródła: plik, katalog, wideo, kamera | 2 | wspólne wejście dla całego systemu |
+| F3-T1 | `io/image_source.py` — jednolity interfejs źródła: plik, katalog | 1,5 | wspólne wejście dla całego systemu |
 | F3-T2 | `preprocessing/basic.py` — letterbox, zmiana rozmiaru, normalizacja, przeliczanie współrzędnych | 2 | podstawa preprocessingu |
 | F3-T3 | Testy jednostkowe `basic.py` — zachowanie proporcji, odwracalność przeliczenia współrzędnych | 1 | testy zielone |
 | F3-T4 | `detection/base.py` — abstrakcyjny interfejs `CardDetector` (kontrakt wejścia i wyjścia) | 1 | punkt wymienności |
@@ -2322,7 +2345,7 @@ zatrzymały się na dłużej. Wszystko dalsze podnosi jakość, ale nie warunkuj
 | F6-T2 | `pipeline/card_pipeline.py` — spięcie: preprocessing → detekcja → wycięcie → prostowanie → klasyfikacja | 3 | **serce systemu** |
 | F6-T3 | `config.py` — wczytywanie konfiguracji i budowa komponentów po nazwie z YAML | 2 | wymienność bez zmian w kodzie |
 | F6-T4 | `io/writers.py` — zapis obrazu z naniesionymi ramkami oraz wyników do JSON/CSV | 1,5 | wyjście systemu |
-| F6-T5 | `scripts/predict.py` — CLI dla pliku, katalogu i wideo | 1,5 | punkt wejścia |
+| F6-T5 | `scripts/predict.py` — CLI dla pliku i katalogu, z pomiarem czasu etapów (C7) | 1,5 | punkt wejścia |
 | F6-T6 | Test integracyjny: pełny pipeline na obrazie z zestawu testowego | 1 | test zielony |
 | F6-T7 | Testy przypadków brzegowych: brak kart, obraz czarny, plik uszkodzony | 1 | odporność |
 | F6-T8 | Uruchomienie scenariuszy P1–P4 z sekcji 15.4; zapis wyników | 1 | protokół testów |
@@ -2362,7 +2385,7 @@ i jakiego materiału naprawdę potrzeba. Korzysta z talii opisanych w `F1-T6`.
 | F7-T1 | Zaplanować sesje: macierz oświetlenie × tło × układ; przygotować `sessions.csv` z pustymi wierszami | 1 | plan akwizycji |
 | F7-T2 | Nagrać sesje 1–4: wszystkie 52 karty rozłożone, cztery warunki oświetleniowe | 1,5 | nagrania |
 | F7-T3 | Nagrać sesje 5–8: różne tła i różne kąty obserwacji | 1,5 | nagrania |
-| F7-T4 | Nagrać sesje 9–12: układy wielokartowe, wachlarz, karty nachodzące, druga talia | 1,5 | nagrania |
+| F7-T4 | Nagrać sesje 9–12: układy wielokartowe, wachlarz na stole, karty nachodzące, druga talia | 1,5 | nagrania |
 | F7-T5 | `scripts/extract_frames.py` — wyodrębnianie co N-tej klatki z zapisem identyfikatora sesji | 1,5 | klatki + metadane |
 | F7-T6 | Uzupełnić `data/metadata/sessions.csv`: oświetlenie, tło, talia, przybliżony kąt, liczba kart | 1 | metadane do E10 |
 | F7-T7 | Anotacja bounding boxów dla ~100 scen (jedna klasa „karta") w LabelImg lub CVAT | 2,5 | zbiór detekcyjny własny |
@@ -2507,9 +2530,15 @@ i statystyki, zapisuje historię.
 
 ---
 
-### FAZA 12 — Tryb kamery i praca w czasie rzeczywistym
+### FAZA 12 — Tryb kamery i praca w czasie rzeczywistym `[WYŁĄCZONA Z ZAKRESU]`
 
-**Cel:** rozpoznawanie kart na żywo ze stabilnym, zmierzonym FPS.
+> **Faza nie jest realizowana** (ustalenie 5, 2026-11-30). Powód: harmonogram — zgodnie
+> z sekcją 20.3 tryb kamery jest drugim elementem, z którego rezygnuje się przy braku czasu,
+> a nie warunkuje wartości naukowej pracy. Opis poniżej pozostawiono jako materiał do
+> rozdziału o kierunkach rozwoju. Pomiar wydajności przejmuje C7 (czas przetwarzania
+> obrazu) mierzony w Fazach 6 i 13.
+
+**Cel (pierwotny):** rozpoznawanie kart na żywo ze stabilnym, zmierzonym FPS.
 
 **Szacunek:** 10–14 h
 
@@ -2521,8 +2550,8 @@ i statystyki, zapisuje historię.
 | F12-T4 | Licznik FPS i rozbicie czasów etapów w czasie rzeczywistym | 1,5 | pomiary |
 | F12-T5 | Pomijanie klatek nieostrych (filtr z `quality.py`) | 1 | stabilniejszy wynik |
 | F12-T6 | Wybór kamery i rozdzielczości w ustawieniach | 1 | konfigurowalność |
-| F12-T7 | Scenariusze P9 i P10 — 60 s ciągłej pracy, brak kamery | 1,5 | protokół testów |
-| F12-T8 | Pomiar FPS w scenariuszach 1, 5 i 10 kart | 1 | dane do C7 `[DO ZMIERZENIA]` |
+| F12-T7 | Testy 60 s ciągłej pracy i braku kamery | 1,5 | protokół testów |
+| F12-T8 | Pomiar FPS w scenariuszach 1, 5 i 10 kart | 1 | pomiar wydajności |
 
 **DoD fazy:** tryb kamery działa przez 60 s bez wzrostu zużycia pamięci i bez zamrażania
 interfejsu; FPS zmierzony i zapisany.
@@ -2605,10 +2634,10 @@ zainstalowane od zera według własnej instrukcji.
 |---|---|---|---|---|
 | R1 | Brak zgodności Pythona 3.14 ze stosem PyTorch | **wysokie** | blokada startu | osobne środowisko na 3.12 (`F1-T1`); w razie problemów 3.11 |
 | R2 | Przeciek danych w publicznym zbiorze (duplikaty, augmentowane kopie) | **wysokie** | **wyniki w pracy zawyżone i nieprawdziwe** | obowiązkowy audyt pHash (`F2-T4`, `F2-T8`) — kryterium przejścia fazy |
-| R3 | Duży domain gap między danymi publicznymi a webcamem | **wysokie** | słabe wyniki w rzeczywistym użyciu | zaplanowane jako eksperyment E11; dostrojenie na własnych danych; opisać uczciwie w ograniczeniach |
+| R3 | Duży domain gap między danymi publicznymi a własnymi zdjęciami | **wysokie** | słabe wyniki w rzeczywistym użyciu | zaplanowane jako eksperyment E11; dostrojenie na własnych danych; opisać uczciwie w ograniczeniach |
 | R4 | Nierówne tempo pracy — utrata kontekstu po przerwie | **wysokie** | powolny restart, błędy | `docs/JOURNAL.md` z polem „następny krok"; zadania po 1–4 h; fazy jako niezależne bloki |
 | R5 | Zbiór publiczny okazuje się nieprzydatny lub o niejasnej licencji | średnie | opóźnienie 1–2 tygodni | kilku kandydatów w `F2-T1`; awaryjnie budowa wycinków ze zbioru detekcyjnego lub przyspieszenie Fazy 7 |
-| R6 | Nieosiągnięcie celu 15 FPS | średnie | cel C7 niespełniony | model MobileNet, niższa rozdzielczość, klasyfikacja wsadowa; ostatecznie eksport do ONNX (rozszerzenie X4); udokumentować rzeczywisty FPS zamiast deklarować cel |
+| R6 | ~~Nieosiągnięcie celu 15 FPS~~ | — | — | ryzyko nieaktualne po wyłączeniu Fazy 12 (ustalenie 5); C7 wymaga tylko zmierzenia i podania czasu przetwarzania obrazu |
 | R7 | Rozrost zakresu — GUI i rozszerzenia kosztem eksperymentów | średnie | słaba część badawcza pracy | sztywny priorytet: F1–F10 przed F11; rozszerzenia dopiero po F13 |
 | R8 | Karty mylone systematycznie (♠↔♣, 6↔9) | średnie | obniżona dokładność | wyższa rozdzielczość (E8), analiza macierzy pomyłek, ewentualnie ważenie klas; **wynik wart opisania niezależnie od skuteczności naprawy** |
 | R9 | Błąd w mapowaniu etykiet | niskie | **unieważnienie wszystkich wyników** | testy jednostkowe `labels.py` jako pierwsze zadanie kodowe (`F1-T8`) |
@@ -2682,7 +2711,7 @@ lepsza sytuacja niż konieczność sztucznego rozciągania tekstu.
 | E11 domain gap | rozdz. 8 — **najbardziej wartościowy wynik przy przyjętej strategii danych** |
 | Aplikacja i wielowątkowość (sekcja 12.4) | rozdz. 6 |
 | Testy (sekcja 15) | rozdz. 6 |
-| Wymagania sprzętowe i FPS | rozdz. 7 i 9 |
+| Wymagania sprzętowe i czas przetwarzania | rozdz. 7 i 9 |
 
 ### 19.4 Zasada dotycząca liczb w pracy
 
@@ -2719,7 +2748,7 @@ minimalny zestaw eksperymentów.
 | # | Element | Uzasadnienie |
 |---|---|---|
 | 13 | GUI (F11) | podnosi wartość prezentacyjną; CLI wystarcza do obrony |
-| 14 | Tryb kamery (F12) | wymieniony w celach, ale nie warunkuje wartości naukowej |
+| 14 | ~~Tryb kamery (F12)~~ | **wyłączony z zakresu** (ustalenie 5) — nie warunkuje wartości naukowej |
 | 15 | Własny zbiór testowy (F7) | **mocno rekomendowany** — bez niego praca jest znacznie słabsza, ale formalnie da się ją obronić na danych publicznych |
 | 16 | Eksperymenty E6, E7, E8, E10, E11, E12 | podnoszą jakość części badawczej |
 
@@ -2728,7 +2757,7 @@ minimalny zestaw eksperymentów.
 Gdyby okazało się, że czasu jest istotnie mniej niż zakładano, kolejność rezygnacji:
 
 1. najpierw odpada Faza 14 (rozszerzenia),
-2. następnie Faza 12 (tryb kamery),
+2. następnie Faza 12 (tryb kamery) — **zastosowane 2026-11-30**,
 3. następnie Faza 11 ograniczona do samego trybu obrazu,
 4. następnie eksperymenty E12, E10c, E8,
 5. **nigdy nie rezygnować z:** audytu danych (F2), poprawnych podziałów, testów modułów
@@ -2747,17 +2776,17 @@ rozszerzenia od ryzyk `R…` z sekcji 18.
 | ID | Rozszerzenie | Nakład | Wartość | Opis |
 |---|---|---|---|---|
 | **X1** | **Analiza pokrycia talii** | 2–3 h | **wysoka** | zliczanie rozpoznanych kart, prezentacja „4 / 52", lista kart brakujących, wykrywanie duplikatów (ta sama karta rozpoznana dwukrotnie sygnalizuje błąd). Najlepszy stosunek wartości do nakładu — mała funkcja, efektowna prezentacja, dodatkowe kryterium poprawności systemu |
-| **X2** | **Głosowanie po klatkach w trybie wideo** | 4–6 h | **wysoka** | proste śledzenie kart między klatkami (dopasowanie po IoU) i agregacja predykcji z ostatnich N klatek. Znacząco stabilizuje wynik w trybie kamery, eliminuje „migotanie" etykiet i pozwala klasyfikować tylko nowe obiekty — czyli podnosi też FPS. **Sam w sobie nadaje się na eksperyment:** wpływ agregacji czasowej na dokładność |
+| ~~X2~~ | ~~Głosowanie po klatkach w trybie wideo~~ — **nieaktualne** (wymaga trybu wideo, wyłączonego w ustaleniu 5) | 4–6 h | — | proste śledzenie kart między klatkami (dopasowanie po IoU) i agregacja predykcji z ostatnich N klatek. Znacząco stabilizuje wynik w trybie kamery, eliminuje „migotanie" etykiet i pozwala klasyfikować tylko nowe obiekty — czyli podnosi też FPS. **Sam w sobie nadaje się na eksperyment:** wpływ agregacji czasowej na dokładność |
 | X3 | Eksperyment z talią o odmiennym kroju | 3–4 h | wysoka | trening na talii A, test na talii B — pomiar generalizacji międzytaliowej; wykonalny, jeśli weryfikacja `F1-T6` wykaże drugą talię o odmiennym kroju |
-| X4 | Eksport do ONNX i pomiar przyspieszenia | 4–6 h | średnia | konieczne tylko wtedy, gdy nie uda się osiągnąć celu FPS; daje dodatkowy wynik wydajnościowy |
+| X4 | Eksport do ONNX i pomiar przyspieszenia | 4–6 h | niska | bez trybu czasu rzeczywistego niepotrzebne; daje jedynie dodatkowy wynik wydajnościowy |
 | X5 | Wizualizacja map istotności (Grad-CAM) | 3–4 h | średnia | pokazuje, na które fragmenty karty patrzy sieć. Weryfikuje hipotezę z sekcji 1.2a, że decyduje indeks narożny — bardzo dobra ilustracja do rozdziału o analizie wyników |
 | X6 | Wykrywanie rewersów jako osobnej klasy | 2–3 h | średnia | rozszerza zakres systemu o sytuację obecnie odrzucaną |
 | X7 | Tryb wsadowy z raportem PDF | 3–4 h | niska | wygodne, ale bez wartości naukowej |
 | X8 | Rozpoznawanie układów pokerowych | 4–6 h | niska | efektowne w prezentacji, ale to logika gry, a nie widzenie komputerowe — poza tematem pracy |
 
-**Rekomendacja:** jeśli czas pozwoli na dwa rozszerzenia, wybrać **X1 i X2** — oba
-bezpośrednio poprawiają działanie systemu, a X2 dodatkowo generuje wynik eksperymentalny.
-Jako trzeci wybrać **X5**, jeśli rozdział o analizie wyników wymaga wzmocnienia.
+**Rekomendacja:** jeśli czas pozwoli na dwa rozszerzenia, wybrać **X1 i X5** — X1
+bezpośrednio poprawia działanie systemu, a X5 wzmacnia rozdział o analizie wyników.
+(Pierwotnie rekomendowane X2 wypadło razem z trybem wideo.)
 
 ---
 
@@ -2842,8 +2871,9 @@ Nie blokują startu Fazy 1, ale wymagają rozstrzygnięcia:
    fazom konkretne okna czasowe i wcześniej wykryć opóźnienie.
 2. **Wymagania promotora** co do struktury pracy lub liczby stron. Struktura z sekcji 19.2
    jest propozycją i można ją dostosować.
-3. **Kamera internetowa**, na której docelowo ma działać system. Wpływa to na Fazę 12
-   i na wybór sprzętu do własnych nagrań w Fazie 7.
+3. ~~Kamera internetowa, na której docelowo ma działać system~~ — nieaktualne po
+   wyłączeniu Fazy 12 (ustalenie 5). Pozostaje wybór urządzenia do własnych nagrań
+   w Fazie 7 (telefon).
 4. **Repozytorium zdalne** (GitHub) — rekomendowane jako kopia zapasowa (ryzyko R10).
    Wymaga decyzji, czy repozytorium ma być publiczne czy prywatne.
 
