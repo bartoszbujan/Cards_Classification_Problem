@@ -11,8 +11,9 @@
 
 Struktura rozwija propozycję z `PROJECT_PLAN.md` (sekcja 19.2). Najważniejsze różnice:
 dodany podrozdział o kalibracji pewności (2.9), podrozdział o klasycznym przetwarzaniu
-obrazu (2.2), podrozdziały w rozdziałach 3–8 powiązane z eksperymentami oraz streszczenie
-i spisy.
+obrazu (2.2), podrozdziały w rozdziałach 3–8 powiązane z eksperymentami, streszczenie,
+wykaz skrótów oraz wykazy tabel i rysunków. Elementy obowiązkowe i ich kolejność wynikają
+z wymogów uczelni opisanych w `THESIS_GUIDELINES.md`.
 
 ---
 
@@ -20,6 +21,12 @@ i spisy.
 
 **Streszczenie / Abstract** (+ słowa kluczowe)
 Problem, zastosowane podejście, najważniejsze wyniki i wnioski. Pisane na końcu.
+Maksymalnie 1000 znaków, 3–5 słów kluczowych.
+
+**Spis treści** (generowany automatycznie)
+
+**Wykaz skrótów**
+Skróty używane w pracy (m.in. CNN, YOLO, mAP, IoU, ECE).
 
 ### 1. Wstęp
 Motywacja, problem, cel i zakres pracy, opis struktury pracy.
@@ -96,8 +103,9 @@ Granice działania systemu wynikające z pomiarów oraz możliwe kierunki dalszy
 ### 10. Podsumowanie
 Stopień realizacji celów, najważniejsze wnioski, wkład własny.
 
-**Bibliografia · Spis rysunków · Spis tabel · Załączniki**
-(m.in. pełna macierz pomyłek 52×52, protokół testów praktycznych)
+**Wykaz tabel · Wykaz rysunków · Bibliografia · Załączniki**
+Kolejność zgodna z wymogami uczelni (`THESIS_GUIDELINES.md`). Załączniki m.in.: pełna
+macierz pomyłek 52×52, protokół testów praktycznych.
 
 ---
 

@@ -60,7 +60,7 @@ pomiary** — do planowania sesji, nie do raportowania.
 | F9 | Eksperymenty klasyfikacji (E1–E4, E8) | 20–26 h | nierozpoczęta | |
 | F10 | Eksperymenty systemowe (E5–E7, E9–E12) | 20–26 h | nierozpoczęta | |
 | F11 | Aplikacja GUI | 16–20 h | nierozpoczęta | |
-| F12 | Tryb kamery i czas rzeczywisty | 10–14 h | nierozpoczęta | |
+| ~~F12~~ | ~~Tryb kamery i czas rzeczywisty~~ | — | **wyłączona z zakresu** | decyzja 2026-11-30, harmonogram — `PROJECT_PLAN.md`, ustalenie 5 |
 | F13 | Testy i jakość kodu | 8–12 h | nierozpoczęta | testy krytyczne powstają wcześniej |
 | F14 | Rozszerzenia | 0–20 h | nierozpoczęta | **opcjonalna** |
 | F15 | Finalizacja i materiały do pracy | 12–16 h | nierozpoczęta | |
@@ -71,8 +71,9 @@ pomiary** — do planowania sesji, nie do raportowania.
 F0 ─> F1 ─> F2 ─> F3 ─┬─> F4 ──┐
                       └─> F5 ──┴─> F6 (MVP) ─┬─> F7 ──────────────┐
                                              ├─> F8 ──> F9 ──> F10 <┘
-                                             └─> F11 ──> F12
-F13 — testy krytyczne powstają w F1, F3, F4, F5, F8; F13 je domyka po F12
+                                             └─> F11
+F12 — wyłączona z zakresu
+F13 — testy krytyczne powstają w F1, F3, F4, F5, F8; F13 je domyka po F11
 F14 — tylko po F13
 F15 — na końcu
 ```
@@ -514,13 +515,13 @@ jest jednocześnie baseline'em dla E7 i zabezpieczeniem na wypadek problemów z 
 
 ### Zadania
 
-#### F3-T1 — Jednolite źródło obrazów · 2 h
-- **Cel:** reszta systemu nie wie, czy klatka pochodzi z pliku, katalogu, wideo czy kamery.
-- **Kroki:** `io/image_source.py`: wspólny interfejs iteratora zwracającego `(klatka BGR,
-  metadane)`; implementacje: plik, katalog, wideo, kamera; czytelne błędy (brak pliku,
-  brak kamery).
+#### F3-T1 — Jednolite źródło obrazów · 1,5 h
+- **Cel:** reszta systemu nie wie, czy obraz pochodzi z pojedynczego pliku, czy z katalogu.
+- **Kroki:** `io/image_source.py`: wspólny interfejs iteratora zwracającego `(obraz BGR,
+  metadane)`; implementacje: plik, katalog; czytelne błędy (brak pliku, nieobsługiwany
+  lub uszkodzony obraz).
 - **Rezultat:** `src/cardvision/io/image_source.py`.
-- **Gotowe, gdy:** każde z czterech źródeł zwraca klatki tym samym interfejsem.
+- **Gotowe, gdy:** oba źródła zwracają obrazy tym samym interfejsem.
 - **Zależy od:** F1
 
 #### F3-T2 — Preprocessing podstawowy · 2 h
@@ -901,11 +902,11 @@ Po tej fazie projekt jest obronny.
 
 #### F6-T5 — CLI `predict.py` · 1,5 h
 - **Cel:** jedna komenda do uruchomienia systemu.
-- **Kroki:** `scripts/predict.py --input <plik|katalog|wideo> --config ... --output ...`;
-  wypisanie listy kart z pewnościami; `scripts/evaluate.py` — ewaluacja pipeline'u na
+- **Kroki:** `scripts/predict.py --input <plik|katalog> --config ... --output ...`;
+  wypisanie listy kart z pewnościami i czasów etapów (C7); `scripts/evaluate.py` — ewaluacja pipeline'u na
   zbiorze z anotacjami.
 - **Rezultat:** `scripts/{predict,evaluate}.py`.
-- **Gotowe, gdy:** komenda z sekcji „Weryfikacja" działa dla pliku, katalogu i wideo.
+- **Gotowe, gdy:** komenda z sekcji „Weryfikacja" działa dla pliku i katalogu.
 - **Zależy od:** F6-T3, F6-T4
 
 #### F6-T6 — Test integracyjny pipeline'u · 1 h
@@ -968,7 +969,7 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 #### F7-T1 — Plan sesji nagraniowych · 1 h
 - **Cel:** nagrania pokrywające wszystkie warunki potrzebne do E10.
 - **Kroki:** macierz: oświetlenie (dzienne, żarowe ciepłe, LED zimne, przyciemnione) ×
-  tło (jasne, ciemne, wzorzyste) × układ (siatka 52 kart, 2/5/10 kart, wachlarz, nachodzące);
+  tło (jasne, ciemne, wzorzyste) × układ (siatka 52 kart, 2/5/10 kart, wachlarz na stole, nachodzące);
   wybór ~12 sesji; przygotowanie `data/metadata/sessions.csv` z kolumnami: `session_id`,
   oświetlenie, tło, talia, kąt, liczba kart, układ, urządzenie, data.
 - **Rezultat:** plan i szablon `sessions.csv`.
@@ -993,7 +994,8 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 
 #### F7-T4 — Sesje 9–12: układy wielokartowe · 1,5 h
 - **Cel:** materiał do E10c i E6.
-- **Kroki:** układy 1/2/5/10 kart, wachlarz w ręce, karty nachodzące; ewentualnie druga
+- **Kroki:** układy 1/2/5/10 kart, wachlarz na stole, karty nachodzące
+  (wszystkie karty leżą na powierzchni, bez kart w dłoni); ewentualnie druga
   talia (tylko do testu, X3).
 - **Rezultat:** 4 nagrania.
 - **Gotowe, gdy:** każdy układ z planu ma nagranie.
@@ -1287,7 +1289,7 @@ i wybór konfiguracji produkcyjnej na podstawie pomiarów.
 
 #### F10-T3 — E7: detektor konturowy vs YOLO · 3 h
 - **Cel:** empiryczne uzasadnienie użycia uczenia maszynowego do detekcji.
-- **Kroki:** oba detektory na tym samym zbiorze; precision, recall, mAP@50, FPS z rozbiciem
+- **Kroki:** oba detektory na tym samym zbiorze; precision, recall, mAP@50, czas detekcji na obraz z rozbiciem
   na warunki akwizycji; przykłady błędów obu metod.
 - **Rezultat:** tabela z podziałem na warunki; ilustracje.
 - **Gotowe, gdy:** wniosek o warunkach, w których klasyczne CV wystarcza, a w których nie.
@@ -1303,9 +1305,9 @@ i wybór konfiguracji produkcyjnej na podstawie pomiarów.
 
 #### F10-T5 — E6: architektura jedno- vs dwuetapowa · 3 h
 - **Cel:** uzasadnić kluczową decyzję architektoniczną pomiarem (B4).
-- **Kroki:** oba systemy na tym samym zbiorze testowym; metryka end-to-end, FPS, łączny
-  czas treningu.
-- **Rezultat:** tabela; wykres dokładność end-to-end vs FPS.
+- **Kroki:** oba systemy na tym samym zbiorze testowym; metryka end-to-end, czas przetwarzania
+  obrazu, łączny czas treningu.
+- **Rezultat:** tabela; wykres dokładność end-to-end vs czas przetwarzania obrazu.
 - **Gotowe, gdy:** wniosek spisany niezależnie od tego, który wariant wygrał.
 - **Zależy od:** F10-T1, F10-T4
 
@@ -1392,8 +1394,9 @@ logiki — wywołuje wyłącznie pipeline.
 
 #### F11-T2 — Tryb obrazu · 2,5 h
 - **Cel:** analiza wybranego pliku.
-- **Kroki:** okno wyboru pliku; wywołanie pipeline'u; wyświetlenie obrazu z ramkami
-  i etykietami (rysowanie przez `io/writers.py`).
+- **Kroki:** okno wyboru pliku lub katalogu; wywołanie pipeline'u w wątku roboczym
+  (sekcja 12.4, sygnały Qt); wyświetlenie obrazu z ramkami i etykietami (rysowanie przez
+  `io/writers.py`).
 - **Rezultat:** działający tryb obrazu.
 - **Gotowe, gdy:** wynik w GUI jest identyczny z wynikiem `predict.py` dla tego samego pliku.
 - **Zależy od:** F11-T1
@@ -1408,7 +1411,7 @@ logiki — wywołuje wyłącznie pipeline.
 
 #### F11-T4 — Panel statystyk · 2 h
 - **Cel:** liczby z działającego systemu, nie z dokumentu.
-- **Kroki:** liczba kart, pewne, średnia pewność, czasy etapów, łączny czas, FPS (w trybie kamery).
+- **Kroki:** liczba kart, pewne, średnia pewność, czasy etapów, łączny czas przetwarzania obrazu.
 - **Rezultat:** widżet statystyk.
 - **Gotowe, gdy:** wartości pochodzą z `FrameResult`.
 - **Zależy od:** F11-T2
@@ -1456,9 +1459,15 @@ wyniki i statystyki, zapisuje historię.
 
 ---
 
-## FAZA 12 — Tryb kamery i praca w czasie rzeczywistym
+## FAZA 12 — Tryb kamery i praca w czasie rzeczywistym `[WYŁĄCZONA Z ZAKRESU]`
 
-**Cel fazy:** rozpoznawanie kart na żywo ze zmierzonym FPS (C1, C7), bez zamrażania
+> **Faza nie jest realizowana** (decyzja z 2026-11-30, `PROJECT_PLAN.md` — ustalenie 5).
+> Powód: harmonogram; zgodnie z kolejnością rezygnacji z sekcji 20.3. System działa na
+> pojedynczych obrazach, a wydajność raportowana jest jako czas przetwarzania obrazu (C7,
+> F6-T5). Zadania poniżej pozostawiono jako materiał do rozdziału o kierunkach rozwoju —
+> nie odhaczać ich.
+
+**Cel fazy (pierwotny):** rozpoznawanie kart na żywo ze zmierzonym FPS, bez zamrażania
 interfejsu.
 
 **Wejście:** ukończona F11.
@@ -1547,7 +1556,7 @@ FPS zmierzony.
 **Cel fazy:** domknięcie testów i uporządkowanie kodu przed finalizacją. Testy krytyczne
 (`labels`, geometria, metryki, kalibracja) powstały wcześniej — ta faza je uzupełnia.
 
-**Wejście:** ukończona F12 (lub F10, jeśli F11–F12 zostały ograniczone).
+**Wejście:** ukończona F11 (lub F10, jeśli F11 została ograniczona).
 
 **Szacunek:** 8–12 h
 
@@ -1620,12 +1629,13 @@ odtworzony.
 Każde rozszerzenie na osobnej gałęzi; scalenie dopiero po potwierdzeniu, że P1–P10 nadal
 przechodzą.
 
-**Kolejność rekomendowana:** X1 → X2 → X5, pozostałe w miarę czasu.
+**Kolejność rekomendowana:** X1 → X5, pozostałe w miarę czasu. X2 jest nieaktualne
+(wymaga trybu wideo, wyłączonego z zakresu).
 
 ### Postęp
 
 - [ ] F14-T1 — X1: analiza pokrycia talii
-- [ ] F14-T2 — X2: głosowanie po klatkach w trybie wideo
+- ~~F14-T2 — X2: głosowanie po klatkach w trybie wideo~~ — nieaktualne
 - [ ] F14-T3 — X5: mapy istotności (Grad-CAM)
 - [ ] F14-T4 — X3: generalizacja na talię o odmiennym kroju
 - [ ] F14-T5 — X4: eksport do ONNX
@@ -1641,7 +1651,8 @@ przechodzą.
   o duplikacie (ta sama karta dwukrotnie = sygnał błędu); panel w GUI.
 - **Gotowe, gdy:** rozłożenie pełnej talii daje 52 / 52 lub listę brakujących.
 
-#### F14-T2 — X2: głosowanie po klatkach w trybie wideo · 4–6 h
+#### F14-T2 — X2: głosowanie po klatkach w trybie wideo · 4–6 h `[NIEAKTUALNE]`
+- **Uwaga:** wymaga trybu wideo, który wyłączono z zakresu (F12).
 - **Cel:** stabilny wynik w trybie kamery i wyższy FPS.
 - **Kroki:** śledzenie kart między klatkami (dopasowanie po IoU); agregacja predykcji
   z ostatnich N klatek; klasyfikacja tylko nowych obiektów; pomiar wpływu na dokładność
@@ -1661,7 +1672,8 @@ przechodzą.
 - **Gotowe, gdy:** różnica zmierzona i opisana.
 
 #### F14-T5 — X4: eksport do ONNX · 4–6 h
-- **Cel:** przyspieszenie inferencji, jeśli F12-T8 nie osiągnął 15 FPS.
+- **Cel:** pomiar przyspieszenia inferencji (bez trybu czasu rzeczywistego — wyłącznie
+  dodatkowy wynik wydajnościowy).
 - **Kroki:** eksport klasyfikatora i detektora; inferencja przez ONNX Runtime; pomiar.
 - **Gotowe, gdy:** zmierzone przyspieszenie i zgodność wyników z PyTorch.
 
@@ -1747,13 +1759,13 @@ przechodzą.
 #### F15-T8 — Zestawienie ograniczeń systemu · 1,5 h
 - **Cel:** uczciwa ocena rozwiązania do rozdziału 9.
 - **Kroki:** granice z E10 (oświetlenie, kąt, liczba kart), domain gap z E11, jedna talia
-  (jeśli X3 niewykonane), FPS.
+  (jeśli X3 niewykonane), czas przetwarzania obrazu, brak trybu wideo i kamery na żywo.
 - **Gotowe, gdy:** każde ograniczenie poparte pomiarem.
 
 #### F15-T9 — Kierunki rozwoju · 1 h
 - **Cel:** zakończenie rozdziału 9.
 - **Kroki:** zestawienie na podstawie napotkanych problemów i niezrealizowanych rozszerzeń
-  (architektura C, X-y niewykonane).
+  (architektura C, tryb kamery w czasie rzeczywistym z Fazy 12, X-y niewykonane).
 - **Gotowe, gdy:** każdy kierunek wynika z konkretnej obserwacji w projekcie.
 
 **DoD projektu:** działający system, komplet eksperymentów, materiały do pracy z pokryciem
@@ -1763,8 +1775,8 @@ w zapisanych przebiegach, repozytorium instalowalne od zera według własnej ins
 
 ## Ścieżka minimalna przy braku czasu
 
-Kolejność rezygnacji (sekcja 20.3): F14 → F12 → F11 ograniczona do trybu obrazu →
-E12, E10c, E8.
+Kolejność rezygnacji (sekcja 20.3): F14 → F12 (**zastosowane 2026-11-30**) → F11
+ograniczona do trybu obrazu → E12, E10c, E8.
 
 **Nigdy nie rezygnować z:** F2 (audyt i poprawne podziały), testów modułów krytycznych,
 eksperymentów E1–E5 i E9.

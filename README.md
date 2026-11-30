@@ -11,7 +11,7 @@ klasyfikacji kart do gry"** (Polsko-Japońska Akademia Technik Komputerowych).
 
 ## 1. O czym jest ten projekt
 
-System wykrywa karty do gry na obrazie z pliku lub ze strumienia kamery, wycina je,
+System wykrywa karty do gry leżące na płaskiej powierzchni na obrazie z pliku, wycina je,
 prostuje perspektywicznie i klasyfikuje do jednej z 52 klas, podając **skalibrowaną miarę
 pewności**. Rozpoznania niepewne są jawnie oznaczane jako odrzucone, a nie zgadywane.
 
@@ -37,21 +37,22 @@ założeniem — zob. [PROJECT_PLAN.md, sekcja 1.3](docs/PROJECT_PLAN.md#13-dlac
 2. **Próg pewności wyznaczony z krzywej ryzyko–pokrycie**, a nie przyjęty arbitralnie
    (typowe „0,5, bo tak").
 3. **Pomiar domain gap (E11)** — zamienia główne ograniczenie strategii danych (trening na
-   danych publicznych, użycie na własnej kamerze) w wynik naukowy.
+   danych publicznych, użycie na własnych zdjęciach) w wynik naukowy.
 
 ### Czego projekt świadomie nie obejmuje
 
-Rozpoznawania rewersów (mają być wykrywane i odrzucane jako nierozpoznawalne), jokerów
-i talii nietypowych, śledzenia kart w czasie, logiki reguł gry, wdrożenia mobilnego.
+Rozpoznawania rewersów (mają być wykrywane i odrzucane jako nierozpoznawalne), kart
+trzymanych w dłoni, jokerów i talii nietypowych, analizy strumienia wideo i pracy z kamerą
+na żywo, śledzenia kart w czasie, logiki reguł gry, wdrożenia mobilnego.
 
 ---
 
 ## 2. Cele
 
-**Inżynierskie (C1–C9):** wczytywanie obrazu i strumienia z kamery, detekcja wszystkich kart
+**Inżynierskie (C1–C9):** wczytywanie obrazu z pliku lub katalogu, detekcja wszystkich kart
 w kadrze, normalizacja geometryczna wycinków, klasyfikacja do 52 klas, skalibrowana pewność
-z odrzucaniem, obsługa wielu kart i częściowych zasłonięć, czas rzeczywisty
-(cel ≥ 15 FPS `[DO ZMIERZENIA]`), GUI z historią, **odmowa odpowiedzi zamiast zgadywania**.
+z odrzucaniem, obsługa wielu kart i częściowych zasłonięć, zmierzony czas przetwarzania
+jednego obrazu `[DO ZMIERZENIA]`, GUI z historią, **odmowa odpowiedzi zamiast zgadywania**.
 
 **Badawcze (B1–B8):** porównanie co najmniej trzech architektur klasyfikatora, wpływ
 dekompozycji problemu, wpływ korekcji perspektywy, porównanie architektury jedno-
@@ -72,7 +73,7 @@ Pipeline **dwuetapowy**: detektor odpowiada wyłącznie na pytanie *gdzie jest k
 klasyfikator na pytanie *jaka to karta*.
 
 ```
-obraz / kamera
+obraz (plik / katalog)
    → preprocessing
    → detekcja kart (YOLO, 1 klasa | detektor konturowy)
    → wycięcie
@@ -180,7 +181,7 @@ z rozdziału wprowadzającego.
 **E6 — Architektura jednoetapowa kontra dwuetapowa.**
 YOLO z 52 klasami trenowany na tym samym zbiorze detekcyjnym i porównany z pełnym
 pipeline'em dwuetapowym na tym samym zbiorze testowym, przy pomiarze dokładności end-to-end
-i FPS. To **najważniejszy eksperyment z punktu widzenia rozdziału o projekcie systemu**:
+i czasu przetwarzania obrazu. To **najważniejszy eksperyment z punktu widzenia rozdziału o projekcie systemu**:
 uzasadnia kluczową decyzję architektoniczną pomiarem, a nie deklaracją.
 
 **E7 — Detektor klasyczny kontra uczony.**
@@ -205,7 +206,7 @@ spadnie przede wszystkim dokładność **koloru**, a nie figury, bo rozróżnien
 czerwony–czarny zależy od barwy światła (sprawdzane jest też, czy CLAHE i korekta balansu
 bieli to niwelują). *E10b — kąt obserwacji*: wyznaczenie granicy stosowalności systemu.
 *E10c — liczba kart i przesłonięcia*: układy 1/2/5/10 kart oraz karty nachodzące, z pomiarem
-recallu detekcji i czasu przetwarzania klatki — wprost wpływa na budżet czasu rzeczywistego.
+recallu detekcji i czasu przetwarzania obrazu.
 
 ### 5.4 Dane
 
@@ -282,7 +283,7 @@ Pełny opis wraz z uzasadnieniem:
 
 ## 8. Plan realizacji
 
-15 faz, około 200–250 h nakładu, zadania rozbite na porcje 1–4 h.
+14 faz realizowanych (Faza 12 wyłączona z zakresu), zadania rozbite na porcje 1–4 h.
 **Kamień milowy w Fazie 6** — po jej zakończeniu istnieje działający system end-to-end,
 a wszystko dalsze (eksperymenty, kalibracja, GUI, ewaluacja) jest jego ulepszaniem, a nie
 warunkiem, żeby cokolwiek w ogóle zadziałało.
@@ -293,7 +294,8 @@ warunkiem, żeby cokolwiek w ogóle zadziałało.
 | 3–5 | geometria i korekcja perspektywy, klasyfikator, detektor i generator scen |
 | 6 | **integracja pipeline'u end-to-end — kamień milowy** |
 | 7–9 | własny zbiór testowy, kalibracja i próg pewności, eksperymenty E1–E9 |
-| 10–12 | eksperymenty E10–E12, GUI, optymalizacja czasu rzeczywistego |
+| 10–11 | eksperymenty E10–E12, GUI (tryb obrazu) |
+| 12 | ~~tryb kamery i czas rzeczywisty~~ — wyłączone z zakresu |
 | 13–15 | ewaluacja końcowa, analiza błędów, redakcja pracy |
 
 Harmonogram zadaniowy: [PROJECT_PLAN.md, sekcje 14–20](docs/PROJECT_PLAN.md).
@@ -334,6 +336,7 @@ pytest
 | Plik | Zawartość |
 |---|---|
 | [PROJECT_PLAN.md](docs/PROJECT_PLAN.md) | pełny plan projektu: architektura, dane, eksperymenty, 15 faz z zadaniami |
+| `docs/LESSONS_LEARNED.md` | rejestr zmian podejścia i ślepych uliczek |
 | `docs/DATASET.md` | raport z audytu danych — powstaje w Fazie 2 |
 | `docs/EXPERIMENTS.md` | rejestr przeprowadzonych eksperymentów i wniosków |
 | `docs/JOURNAL.md` | dziennik prac — co zrobiono, co nie działa, następny krok |
