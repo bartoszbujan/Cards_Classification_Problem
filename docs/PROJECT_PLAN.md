@@ -1734,6 +1734,8 @@ Cards_Classification_Problem/
 │
 ├── docs/
 │   ├── PROJECT_PLAN.md             # ten dokument
+│   ├── TASKS.md                    # rozpiska zadań wszystkich faz
+│   ├── THESIS_GUIDELINES.md        # wymogi uczelni dotyczące formy pracy
 │   ├── DATASET.md                  # raport z audytu danych (Faza 2)
 │   ├── EXPERIMENTS.md              # rejestr przeprowadzonych eksperymentów
 │   ├── JOURNAL.md                  # dziennik prac — kluczowy przy nierównym tempie

@@ -336,6 +336,8 @@ pytest
 | Plik | Zawartość |
 |---|---|
 | [PROJECT_PLAN.md](docs/PROJECT_PLAN.md) | pełny plan projektu: architektura, dane, eksperymenty, 15 faz z zadaniami |
+| [TASKS.md](docs/TASKS.md) | rozpiska zadań wszystkich faz: cel, kroki, kryterium ukończenia |
+| [THESIS_GUIDELINES.md](docs/THESIS_GUIDELINES.md) | wymogi uczelni dotyczące formy i formatowania pracy |
 | `docs/DATASET.md` | raport z audytu danych — powstaje w Fazie 2 |
 | `docs/EXPERIMENTS.md` | rejestr przeprowadzonych eksperymentów i wniosków |
 | `docs/JOURNAL.md` | dziennik prac — co zrobiono, co nie działa, następny krok |
