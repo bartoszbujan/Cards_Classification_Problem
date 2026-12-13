@@ -431,7 +431,7 @@ pytest
 | [PROJECT_PLAN.md](docs/PROJECT_PLAN.md) | pełny plan projektu: architektura, dane, eksperymenty, 15 faz z zadaniami |
 | [TASKS.md](docs/TASKS.md) | rozpiska zadań wszystkich faz: cel, kroki, kryterium ukończenia |
 | [THESIS_GUIDELINES.md](docs/THESIS_GUIDELINES.md) | wymogi uczelni dotyczące formy i formatowania pracy |
-| [DATASET.md](docs/DATASET.md) | opis talii, wybór zbiorów publicznych, raport z audytu danych (uzupełniany w Fazie 2) |
+| [DATASET.md](docs/DATASET.md) | opis talii, wybór zbiorów publicznych, audyt i czyszczenie danych, podziały train / val / test i dowód ich rozłączności |
 | `docs/EXPERIMENTS.md` | rejestr przeprowadzonych eksperymentów i wniosków — powstaje wraz z eksperymentami |
 | `docs/Zastosowanie narzędzi...docx` | tekst pracy inżynierskiej |
 
