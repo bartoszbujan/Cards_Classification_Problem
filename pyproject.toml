@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cardvision"
+dynamic = ["version"]
+description = "Detekcja i klasyfikacja kart do gry na zdjęciach"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+authors = [{ name = "Bartosz Bujanowicz" }]
+# Wersje przypięte są w requirements.txt. PyTorch z CUDA trzeba zainstalować
+# z indeksu PyTorcha przed tym pakietem, inaczej pip pobierze wariant CPU.
+dependencies = [
+    "torch",
+    "torchvision",
+    "ultralytics",
+    "opencv-python",
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "matplotlib",
+    "albumentations",
+    "pyyaml",
+    "imagehash",
+    "pyside6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.dynamic]
+version = { attr = "cardvision.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

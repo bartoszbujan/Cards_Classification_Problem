@@ -269,6 +269,7 @@ porównaniem z alternatywami w [PROJECT_PLAN.md, sekcja 4](docs/PROJECT_PLAN.md#
 ├── configs/             wszystkie parametry systemu (YAML)
 ├── data/                dane — poza gitem, oprócz splits/ i metadata/
 ├── docs/                dokumentacja i tekst pracy inżynierskiej
+├── examples/            przykładowe zdjęcia do szybkiego sprawdzenia systemu
 ├── experiments/         wyniki przebiegów: config + metryki + wykresy
 ├── models/              wagi modeli (poza gitem)
 ├── scripts/             punkty wejścia CLI

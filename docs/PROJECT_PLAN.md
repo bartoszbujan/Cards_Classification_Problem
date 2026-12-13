@@ -3,8 +3,8 @@
 **Praca inżynierska:** „Zastosowanie narzędzi sztucznej inteligencji do klasyfikacji kart do gry"
 **Autor:** Bartosz Bujanowicz
 **Uczelnia:** Polsko-Japońska Akademia Technik Komputerowych
-**Wersja dokumentu:** 1.1
-**Data:** 2026-09-11
+**Wersja dokumentu:** 1.2
+**Data:** 2026-09-11 (ostatnia zmiana: 2026-12-13)
 **Status:** plan przyjęty do realizacji — obowiązuje od Fazy 1
 
 ---
@@ -62,8 +62,8 @@ uzasadnieniem — sekcje 3.1, 8.1, 13.1, 17.0 i 19.1.
 
 ## Założenia przyjęte na podstawie ustaleń
 
-Plan został dostosowany do pięciu ustaleń — trzech poczynionych przed jego napisaniem
-i dwóch doprecyzowujących zakres w trakcie realizacji (punkty 4 i 5):
+Plan został dostosowany do sześciu ustaleń — trzech poczynionych przed jego napisaniem
+i trzech doprecyzowujących zakres w trakcie realizacji (punkty 4–6):
 
 1. **Dane pochodzą głównie z publicznych datasetów**, uzupełnione własnymi zdjęciami tam,
    gdzie okaże się to konieczne. Sekcja 5 opiera się więc na strategii „publiczny dataset
@@ -100,6 +100,12 @@ i dwóch doprecyzowujących zakres w trakcie realizacji (punkty 4 i 5):
    wyłącznie **metodą zbierania własnego zbioru testowego** (wycinanie klatek, sekcja 5),
    a nie funkcją systemu. Treść Fazy 12 pozostawiono w planie jako materiał do rozdziału
    o kierunkach rozwoju.
+
+6. **System ma dać się uruchomić osobie sprawdzającej pracę** (promotor, recenzent)
+   bez trenowania modeli (decyzja z 2026-12-13). Repozytorium zawiera instrukcję
+   instalacji, przykładowe obrazy i skrypt pobierający wytrenowane wagi; pełne odtworzenie
+   treningu i eksperymentów pozostaje możliwe, ale nie jest warunkiem sprawdzenia działania
+   systemu. Szczegóły w sekcji 14.6.
 
 ---
 
@@ -1092,7 +1098,7 @@ z ciekawszych w całej pracy. Hipoteza wyjściowa jest taka, że C wypadnie najl
 liczbą przykładów na każdą z 52 klas przewaga dekompozycji może okazać się pozorna.
 
 Klucz techniczny: **wspólne mapowanie klas**. Jedno źródło prawdy
-(`src/cardvision/classification/labels.py`) definiuje 52 karty i przekłada je w obie strony
+(`src/cardvision/labels.py`) definiuje 52 karty i przekłada je w obie strony
 na parę (figura, kolor). Wszystkie trzy podejścia korzystają z tego samego mapowania,
 co gwarantuje porównywalność wyników i jest oczywistym kandydatem na test jednostkowy.
 
@@ -1692,6 +1698,8 @@ Cards_Classification_Problem/
 ├── pyproject.toml                  # metadane pakietu + konfiguracja narzędzi
 ├── requirements.txt                # zależności z przypiętymi wersjami
 │
+├── examples/                       # kilka zdjęć do szybkiej demonstracji systemu (sekcja 14.6)
+│
 ├── configs/                        # WSZYSTKIE parametry — żadnych liczb w kodzie
 │   ├── paths.yaml                  # ścieżki lokalne (nie wersjonowane, wzór w repo)
 │   ├── detector/
@@ -1753,7 +1761,7 @@ Cards_Classification_Problem/
 │       ├── plots/                  # wykresy — trafiają wprost do pracy
 │       └── weights/                # (ignorowane przez git)
 │
-├── models/                         # wagi produkcyjne (ignorowane, konfiguracje śledzone)
+├── models/                         # wagi produkcyjne (ignorowane; publikowane w GitHub Release, sekcja 14.6)
 │   ├── detector/
 │   └── classifier/
 │
@@ -1767,6 +1775,7 @@ Cards_Classification_Problem/
 │
 ├── scripts/                        # punkty wejścia CLI
 │   ├── download_data.py
+│   ├── download_models.py          # pobranie opublikowanych wag + kontrola SHA-256
 │   ├── audit_dataset.py            # audyt z sekcji 5.3
 │   ├── extract_frames.py           # klatki z nagrań własnych
 │   ├── build_splits.py             # generowanie podziałów
@@ -1828,7 +1837,6 @@ Cards_Classification_Problem/
 │       │
 │       ├── app/                    # GUI (PySide6)
 │       │   ├── main_window.py
-│       │   ├── camera_worker.py    # wątek akwizycji
 │       │   ├── inference_worker.py # wątek inferencji
 │       │   └── widgets/
 │       │
@@ -1920,6 +1928,46 @@ Format wpisu:
 **Problemy:** zbiór zawiera jokery (53. klasa) — usunięte.
 **Następny krok:** F2-T4 — zbudować podział train/val/test i zweryfikować rozłączność.
 ```
+
+### 14.6 Uruchomienie systemu przez osobę sprawdzającą
+
+Wymaganie (ustalenie 6): promotor lub recenzent ma móc uruchomić działający system
+i sprawdzić jego wynik, bez pobierania zbiorów danych i bez trenowania modeli.
+Przewidziane są dwa poziomy weryfikacji:
+
+| Poziom | Co sprawdza | Czego wymaga |
+|---|---|---|
+| **Demonstracja** | czy system działa i rozpoznaje karty | instalacja z `requirements.txt`, `download_models.py`, obrazy z `examples/` |
+| **Odtworzenie wyników** | czy liczby w pracy wynikają z kodu i danych | dodatkowo: pobranie danych, trening, ewaluacja — wg sekcji „Odtworzenie wyników" w README |
+
+Elementy, które to umożliwiają:
+
+1. **Wagi modeli w GitHub Release.** Wytrenowane wagi detektora i klasyfikatora nie trafiają
+   do gita, lecz są dołączane jako pliki do wydania (release) repozytorium. Mieszczą się
+   w limicie rozmiaru pliku wydania (ResNet18 rzędu kilkudziesięciu MB, YOLO-n kilka MB).
+   Pierwsze wydanie powstaje po MVP (`F6-T9`), finalne w Fazie 15 (`F15-T10`).
+2. **`scripts/download_models.py`** — pobiera wagi wskazane w `configs/pipeline/default.yaml`
+   do `models/` i sprawdza sumy SHA-256 zapisane w repozytorium. Bez tego kroku system
+   kończy działanie czytelnym komunikatem, a nie wyjątkiem.
+3. **Katalog `examples/`** — kilka własnych zdjęć kart (pojedyncza karta, kilka kart,
+   karty nachodzące, ujęcie pod kątem), wersjonowanych w gicie. README zawiera jedną komendę
+   demonstracyjną: `python scripts/predict.py --input examples/`.
+4. **Sekcja „Odtworzenie wyników" w README** — kolejne komendy od pobrania danych do
+   wygenerowania wykresów (`F15-T4`), sprawdzona na świeżym klonie (`F15-T5`).
+5. **Zbiór własny** — decyzja o jego publikacji zapada w Fazie 7 (`F7-T11`). Jeżeli nie
+   zostanie opublikowany, README i rozdział o ograniczeniach wskazują wprost, których
+   eksperymentów nie da się odtworzyć z zewnątrz (E5–E7, E10–E12).
+
+Zastrzeżenia:
+
+- **Dostęp do repozytorium.** Jeżeli repozytorium pozostaje prywatne, osoba sprawdzająca
+  musi otrzymać do niego dostęp — dotyczy to także plików wydania.
+- **Dostęp do danych publicznych.** Pobranie zbiorów z Kaggle lub Roboflow może wymagać
+  konta i klucza API; README opisuje ten krok. Poziom „Demonstracja" go nie wymaga.
+- **Licencja wag YOLO.** Wagi wytrenowane przy użyciu Ultralytics podlegają warunkom
+  licencji AGPL-3.0 (sekcja 4) `[DO WERYFIKACJI]` — sprawdzić przed publikacją wydania.
+- **Brak GPU.** Demonstracja musi działać na CPU (wolniej); `requirements.txt` opisuje
+  wariant instalacji PyTorcha bez CUDA.
 
 ---
 
@@ -2351,6 +2399,7 @@ zatrzymały się na dłużej. Wszystko dalsze podnosi jakość, ale nie warunkuj
 | F6-T6 | Test integracyjny: pełny pipeline na obrazie z zestawu testowego | 1 | test zielony |
 | F6-T7 | Testy przypadków brzegowych: brak kart, obraz czarny, plik uszkodzony | 1 | odporność |
 | F6-T8 | Uruchomienie scenariuszy P1–P4 z sekcji 15.4; zapis wyników | 1 | protokół testów |
+| F6-T9 | Katalog `examples/`, `scripts/download_models.py`, pierwsze wydanie z wagami MVP (sekcja 14.6) | 2 | system uruchamialny bez treningu |
 
 **Weryfikacja:**
 ```
@@ -2394,6 +2443,7 @@ i jakiego materiału naprawdę potrzeba. Korzysta z talii opisanych w `F1-T6`.
 | F7-T8 | Wygenerowanie wycinków klasyfikacyjnych i **ręczne nadanie im etykiet** | 2 | zbiór klasyfikacyjny własny |
 | F7-T9 | Budowa `data/splits/own_test_v1.json` z zachowaniem rozłączności **na poziomie sesji** | 1 | podział własny |
 | F7-T10 | Pierwsza ewaluacja obecnego systemu na własnym zbiorze — punkt odniesienia dla E11 | 1 | wynik `[DO ZMIERZENIA]` |
+| F7-T11 | Decyzja o publikacji zbioru własnego (wydanie / Zenodo) albo opis, których eksperymentów nie da się odtworzyć bez niego | 0,5 | decyzja zapisana w `DATASET.md` |
 
 **Weryfikacja:** liczba obrazów na sesję, kompletność metadanych, rozłączność sesji między
 podziałami.
@@ -2617,12 +2667,13 @@ scenariusze P1–P10 nadal przechodzą.
 | F15-T1 | Wygenerowanie wszystkich finalnych wykresów i tabel jednym przebiegiem `make_report.py` | 2 | spójne materiały |
 | F15-T2 | Weryfikacja: **każda liczba przeznaczona do pracy ma pokrycie w katalogu eksperymentu** | 2 | brak liczb bez źródła |
 | F15-T3 | Rysunek architektury systemu do pracy (schemat pipeline'u) | 2 | ilustracja |
-| F15-T4 | Uzupełnienie `README.md` — instrukcja instalacji i uruchomienia od zera | 1,5 | dokumentacja |
-| F15-T5 | Weryfikacja instrukcji: instalacja na czystym środowisku wg własnego README | 2 | dowód kompletności |
+| F15-T4 | Uzupełnienie `README.md` — instalacja, demonstracja na `examples/`, sekcja „Odtworzenie wyników" | 2 | dokumentacja |
+| F15-T5 | Weryfikacja instrukcji na świeżym klonie: poziom „Demonstracja" (także na CPU) i „Odtworzenie wyników" | 2 | dowód kompletności |
 | F15-T6 | Mapowanie wyników projektu na rozdziały pracy | 1,5 | plan pisania |
 | F15-T7 | Uporządkowanie repozytorium: usunięcie plików roboczych, sprawdzenie `.gitignore` | 1 | czyste repozytorium |
 | F15-T8 | Zestawienie ograniczeń systemu na podstawie wyników E10 — do rozdziału o ograniczeniach | 1,5 | uczciwa ocena rozwiązania |
 | F15-T9 | Zestawienie kierunków rozwoju na podstawie napotkanych problemów | 1 | rozdział o rozwoju |
+| F15-T10 | Finalne wydanie z wagami modeli i sumami SHA-256; aktualizacja `download_models.py` | 1 | wersja do sprawdzenia |
 
 **DoD projektu:** działający system, komplet wykonanych eksperymentów, wszystkie materiały
 do pracy wygenerowane i mające pokrycie w zapisanych przebiegach, repozytorium

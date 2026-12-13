@@ -125,13 +125,25 @@ data/**
 *.7z
 *.rar
 
-# Wyjatek: grafiki uzywane w dokumentacji i wykresy do pracy inzynierskiej
+# Wyjatek: grafiki uzywane w dokumentacji, zdjecia demonstracyjne
+# i male obrazy do testow
 !docs/**/*.png
 !docs/**/*.jpg
 !docs/**/*.svg
-!results/**/*.png
-!results/**/*.svg
-!results/**/*.pdf
+!examples/**
+!tests/fixtures/**
+
+# -----------------------------------------------------------------------------
+# Wyniki uzytkowe aplikacji (historia, eksporty) - lokalne, nie do repozytorium
+# -----------------------------------------------------------------------------
+results/**
+!results/**/
+!results/**/.gitkeep
+
+# -----------------------------------------------------------------------------
+# Lokalne sciezki - kazdy tworzy wlasny plik na podstawie paths.example.yaml
+# -----------------------------------------------------------------------------
+configs/paths.yaml
 
 # -----------------------------------------------------------------------------
 # Wagi modeli i artefakty treningu — za duze na repozytorium.

@@ -2,7 +2,7 @@
 
 **Projekt:** „Zastosowanie narzędzi sztucznej inteligencji do klasyfikacji kart do gry"
 **Dokument nadrzędny:** [`PROJECT_PLAN.md`](PROJECT_PLAN.md)
-**Wersja:** 1.0 (2026-10-06)
+**Wersja:** 1.1 (2026-10-06, ostatnia zmiana: 2026-12-13)
 
 ---
 
@@ -49,7 +49,7 @@ pomiary** — do planowania sesji, nie do raportowania.
 | Faza | Temat | Szacunek | Status | Uwagi |
 |---|---|---|---|---|
 | F0 | Analiza wymagań i plan | — | **ukończona** | `PROJECT_PLAN.md`, `README.md` |
-| F1 | Środowisko i szkielet projektu | 8–10 h | nierozpoczęta | **następna do realizacji** |
+| F1 | Środowisko i szkielet projektu | 8–10 h | w toku | bieżąca |
 | F2 | Dane: pozyskanie i audyt | 10–14 h | nierozpoczęta | kryterium: zero kolizji pHash |
 | F3 | Preprocessing, geometria, detektor klasyczny | 12–16 h | nierozpoczęta | |
 | F4 | Klasyfikator kart | 14–18 h | nierozpoczęta | rdzeń tematu pracy |
@@ -223,16 +223,16 @@ można pisać kod bez późniejszej reorganizacji.
 
 ### Postęp
 
-- [ ] F1-T1 — Python 3.12 i środowisko wirtualne
-- [ ] F1-T2 — PyTorch z obsługą CUDA
-- [ ] F1-T3 — Pozostałe zależności i `requirements.txt`
-- [ ] F1-T4 — Struktura katalogów i `.gitignore`
-- [ ] F1-T5 — Pakiet instalowalny (`pyproject.toml`)
+- [x] F1-T1 — Python 3.12 i środowisko wirtualne
+- [x] F1-T2 — PyTorch z obsługą CUDA
+- [x] F1-T3 — Pozostałe zależności i `requirements.txt`
+- [x] F1-T4 — Struktura katalogów i `.gitignore`
+- [x] F1-T5 — Pakiet instalowalny (`pyproject.toml`)
 - [ ] F1-T6 — Weryfikacja posiadanych talii
-- [ ] F1-T7 — Moduł etykiet `labels.py`
-- [ ] F1-T8 — Testy jednostkowe `labels.py`
-- [ ] F1-T9 — Ziarno losowe i katalog przebiegu
-- [ ] F1-T10 — Konfiguracja `pytest` i dziennik prac
+- [x] F1-T7 — Moduł etykiet `labels.py`
+- [x] F1-T8 — Testy jednostkowe `labels.py`
+- [x] F1-T9 — Ziarno losowe i katalog przebiegu
+- [x] F1-T10 — Konfiguracja `pytest` i dziennik prac
 - [ ] F1-T11 — Pierwszy commit kodu i repozytorium zdalne
 
 ### Zadania
@@ -858,6 +858,7 @@ Po tej fazie projekt jest obronny.
 - [ ] F6-T6 — Test integracyjny pipeline'u
 - [ ] F6-T7 — Testy przypadków brzegowych
 - [ ] F6-T8 — Scenariusze praktyczne P1–P4
+- [ ] F6-T9 — Przykłady i pierwsze wydanie z wagami
 
 ### Zadania
 
@@ -931,6 +932,21 @@ Po tej fazie projekt jest obronny.
 - **Gotowe, gdy:** P1 i P2 przechodzą.
 - **Zależy od:** F6-T5
 
+#### F6-T9 — Przykłady i pierwsze wydanie z wagami · 2 h
+- **Cel:** system uruchamialny przez osobę sprawdzającą bez trenowania modeli (sekcja 14.6).
+- **Kroki:**
+  1. `examples/`: 4–6 własnych zdjęć (pojedyncza karta, kilka kart, karty nachodzące,
+     ujęcie pod kątem), małe pliki JPG.
+  2. `scripts/download_models.py`: pobranie wag wskazanych w `configs/pipeline/default.yaml`
+     do `models/`, kontrola SHA-256 z pliku w repozytorium.
+  3. `predict.py` bez wag kończy się czytelnym komunikatem z poleceniem pobrania.
+  4. Sprawdzić licencję wag YOLO (AGPL-3.0) przed publikacją.
+  5. Wydanie `v0.1-mvp` na GitHubie z plikami wag MVP.
+- **Rezultat:** `examples/`, `scripts/download_models.py`, wydanie z wagami.
+- **Gotowe, gdy:** na świeżym klonie wystarczą: instalacja, `download_models.py`
+  i `predict.py --input examples/`, żeby dostać listę kart.
+- **Zależy od:** F6-T5
+
 **Weryfikacja fazy:**
 ```
 python scripts/predict.py --input przyklad.jpg --config configs/pipeline/default.yaml
@@ -963,6 +979,7 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 - [ ] F7-T8 — Etykietowanie wycinków klasyfikacyjnych
 - [ ] F7-T9 — Podział własny rozłączny na poziomie sesji
 - [ ] F7-T10 — Pierwsza ewaluacja na zbiorze własnym
+- [ ] F7-T11 — Decyzja o publikacji zbioru własnego
 
 ### Zadania
 
@@ -1046,6 +1063,15 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 - **Kroki:** `evaluate.py` na `test_own` i na `test_public` tym samym modelem; zapis obu wyników.
 - **Rezultat:** wpis w `EXPERIMENTS.md`.
 - **Gotowe, gdy:** oba wyniki zapisane w katalogu przebiegu.
+- **Zależy od:** F7-T9
+
+#### F7-T11 — Decyzja o publikacji zbioru własnego · 0,5 h
+- **Cel:** jasność, co osoba z zewnątrz może odtworzyć (sekcja 14.6).
+- **Kroki:** zdecydować: publikacja (plik wydania lub Zenodo, z licencją) albo brak
+  publikacji; w drugim przypadku wypisać eksperymenty, których nie da się odtworzyć
+  z zewnątrz (E5–E7, E10–E12).
+- **Rezultat:** sekcja „Udostępnienie" w `docs/DATASET.md`.
+- **Gotowe, gdy:** decyzja zapisana i uwzględniona w planie README (F15-T4).
 - **Zależy od:** F7-T9
 
 **Kryterium przejścia:** każda z 52 klas ma reprezentantów w `test_own`; metadane kompletne.
@@ -1713,6 +1739,7 @@ przechodzą.
 - [ ] F15-T7 — Uporządkowanie repozytorium
 - [ ] F15-T8 — Zestawienie ograniczeń systemu
 - [ ] F15-T9 — Kierunki rozwoju
+- [ ] F15-T10 — Finalne wydanie z wagami modeli
 
 ### Zadania
 
@@ -1732,16 +1759,19 @@ przechodzą.
 - **Kroki:** diagram etapów i interfejsów wymiennych w formacie wektorowym w `docs/img/`.
 - **Gotowe, gdy:** rysunek zgodny z faktycznym kodem.
 
-#### F15-T4 — Uzupełnienie `README.md` · 1,5 h
-- **Cel:** instrukcja instalacji i uruchomienia od zera.
-- **Kroki:** wymagania, instalacja, pobranie danych, trening, uruchomienie CLI i GUI,
-  odtworzenie eksperymentów; aktualizacja statusu projektu.
+#### F15-T4 — Uzupełnienie `README.md` · 2 h
+- **Cel:** instrukcja instalacji i uruchomienia od zera na dwóch poziomach z sekcji 14.6.
+- **Kroki:** wymagania (z GPU i bez); instalacja; **„Szybkie sprawdzenie"** — pobranie wag
+  i jedna komenda na `examples/` oraz uruchomienie GUI; **„Odtworzenie wyników"** — kolejne
+  komendy: pobranie danych (z opisem kont/kluczy API), podziały, trening, ewaluacja,
+  `make_report.py`; informacja o dostępności zbioru własnego (F7-T11); aktualizacja
+  statusu projektu.
 - **Gotowe, gdy:** README opisuje stan faktyczny, a nie docelowy.
 
 #### F15-T5 — Instalacja od zera według README · 2 h
 - **Cel:** dowód kompletności dokumentacji.
 - **Kroki:** świeży klon repozytorium w nowym katalogu, nowe środowisko, wykonanie instrukcji
-  krok po kroku; poprawienie każdej luki.
+  krok po kroku; poziom „Szybkie sprawdzenie" także w wariancie CPU; poprawienie każdej luki.
 - **Gotowe, gdy:** system działa po wykonaniu wyłącznie kroków z README.
 
 #### F15-T6 — Mapowanie wyników projektu na rozdziały pracy · 1,5 h
@@ -1767,6 +1797,12 @@ przechodzą.
 - **Kroki:** zestawienie na podstawie napotkanych problemów i niezrealizowanych rozszerzeń
   (architektura C, tryb kamery w czasie rzeczywistym z Fazy 12, X-y niewykonane).
 - **Gotowe, gdy:** każdy kierunek wynika z konkretnej obserwacji w projekcie.
+
+#### F15-T10 — Finalne wydanie z wagami modeli · 1 h
+- **Cel:** wersja repozytorium, którą sprawdza promotor i recenzent (sekcja 14.6).
+- **Kroki:** wydanie z finalnymi wagami detektora i klasyfikatora; aktualizacja sum SHA-256
+  i `download_models.py`; tag wersji finalnej wskazujący ten sam commit.
+- **Gotowe, gdy:** F15-T5 przechodzi na finalnym wydaniu.
 
 **DoD projektu:** działający system, komplet eksperymentów, materiały do pracy z pokryciem
 w zapisanych przebiegach, repozytorium instalowalne od zera według własnej instrukcji.

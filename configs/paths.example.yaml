@@ -1,0 +1,8 @@
+# Wzór lokalnych ścieżek. Skopiować jako configs/paths.yaml (plik nie trafia do gita)
+# i zmienić, jeśli dane lub wagi leżą poza katalogiem projektu.
+# Ścieżki względne liczone są od katalogu głównego repozytorium.
+
+data_root: data
+models_root: models
+experiments_root: experiments
+results_root: results
