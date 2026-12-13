@@ -1,0 +1,45 @@
+# Parametry audytu danych (scripts/audit_dataset.py, F2-T4).
+# Ścieżki względne liczone są od katalogu głównego repozytorium.
+
+output_dir: data/interim/audit
+seed: 42
+
+# pHash 8x8 = 64 bity; większy rozmiar wymagałby zmiany porównań w hashing.find_pairs
+hash_size: 8
+
+# obraz o krótszym boku poniżej tej wartości jest zgłaszany jako zbyt mały
+min_side_px: 64
+# liczba losowych obrazów w siatce do ręcznego przeglądu etykiet
+sample_size: 100
+
+# Duplikaty wykrywane dwuetapowo: pHash wybiera kandydatów, porównanie pikselowe
+# rozstrzyga. Sam pHash łączy różne karty z tej samej talii (F2-T4, LESSONS_LEARNED).
+duplicates:
+  # luźny próg kandydatów - ma nie gubić prawdziwych duplikatów
+  phash_max_distance: 10
+  # progi pHash raportowane tylko dla porównania z etapem 2
+  phash_thresholds: [0, 2, 4, 6, 8, 10]
+  # porównanie pikselowe: obrazy RGB skalowane do pixel_size x pixel_size,
+  # miara = podany percentyl różnicy pikseli (0-255)
+  pixel_size: 112
+  pixel_percentile: 99
+  # progi raportowane w etapie 2; próg roboczy ustalany po ręcznej ocenie par (F2-T5)
+  pixel_thresholds: [10, 20, 30, 40, 60, 80, 100]
+  # siatka par do ręcznej oceny: przedziały odległości pikselowej od 0 do review_max
+  review_max: 150
+  review_bins: 10
+  review_pairs_per_bin: 5
+
+detection:
+  # minimalne pole ramki jako ułamek pola obrazu (0,1%)
+  min_box_area: 0.001
+  # dwie ramki na jednym obrazie o IoU powyżej progu traktowane są jako zdublowane
+  iou_duplicate: 0.9
+  # zdjęcia z nazwą IMG_<data>_<czas> wykonane w odstępie <= tylu sekund tworzą jedną serię
+  session_gap_s: 60
+
+datasets:
+  classification:
+    root: data/raw/public_classification
+  detection:
+    root: data/raw/public_detection
