@@ -1,0 +1,28 @@
+# Parametry budowy podziałów (scripts/build_splits.py, F2-T7).
+# Wykluczenia, katalogi zbiorów i parametry wykrywania kopii brane są z audit.yaml,
+# żeby audyt i podział łączyły obrazy w ten sam sposób.
+
+audit_config: configs/data/audit.yaml
+output_dir: data/splits
+version: v1
+seed: 42
+
+ratios:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+classification:
+  # grupy = kopie jednego obrazu (reguła duplicates.group_pixel_max z audit.yaml);
+  # podział osobno w każdej klasie, pula = train + valid + test autora zbioru
+  grouping: duplicates
+
+detection:
+  # grupy = serie zdjęć (detection.session_gap_s z audit.yaml)
+  grouping: sessions
+  # pokrycie 52 klas w każdym podziale jest tu niemożliwe (6S, 7S i 8S występują
+  # w jednej serii), a detektor jest jednoklasowy - obecność klas tylko raportowana
+  require_all_classes: false
+  max_attempts: 20000
+  # dopuszczalne odchylenie udziału podziału od celu (liczone w obrazach)
+  tolerance: 0.05

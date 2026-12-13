@@ -36,7 +36,7 @@ from PIL import Image
 
 from cardvision import labels
 from cardvision.datasets import checks
-from cardvision.datasets.hashing import find_pairs
+from cardvision.datasets.duplicates import candidate_pairs, rule_pairs, verify_candidates
 from cardvision.datasets.index import (
     SPLITS,
     ImageRecord,
@@ -45,7 +45,6 @@ from cardvision.datasets.index import (
     index_detection,
     load_exclusions,
 )
-from cardvision.datasets.similarity import load_thumbnail, verify_pairs
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = REPO_ROOT / "configs" / "data" / "audit.yaml"
@@ -68,37 +67,6 @@ def scan_all(root: Path, records, hash_size: int) -> list[checks.ImageInfo]:
 
 # --- duplikaty -------------------------------------------------------------------------
 
-def candidate_pairs(infos, max_distance: int) -> dict[str, list[tuple[int, int, int]]]:
-    """Kandydaci z pHash: oryginał-oryginał oraz oryginał-odbicie (bez par już znalezionych)."""
-    valid = [i for i, info in enumerate(infos) if info.error is None]
-
-    def remap(pairs):
-        return [(valid[i], valid[j], d) for i, j, d in pairs]
-
-    orig = [infos[i].hashes["orig"] for i in valid]
-    flip = [infos[i].hashes["flip"] for i in valid]
-    plain = remap(find_pairs(orig, max_distance=max_distance))
-    known = {(i, j) for i, j, _ in plain}
-    best: dict[tuple[int, int], int] = {}
-    for i, j, d in remap(find_pairs(orig, flip, max_distance=max_distance)):
-        key = (min(i, j), max(i, j))
-        if key not in known:
-            best[key] = min(d, best.get(key, d))
-    return {"orig": plain, "flip": [(i, j, d) for (i, j), d in sorted(best.items())]}
-
-
-def verify_candidates(root: Path, records, candidates, size: int, percentile: float):
-    """Odległość pikselowa dla każdej pary kandydatów: krotki (i, j, pHash, piksele)."""
-    needed = sorted({k for pairs in candidates.values() for i, j, _ in pairs for k in (i, j)})
-    print(f"Porównanie pikselowe: {sum(map(len, candidates.values()))} par, "
-          f"{len(needed)} obrazów")
-    thumbs = {k: load_thumbnail(root / records[k].rel, size) for k in needed}
-    return {
-        "orig": verify_pairs(candidates["orig"], thumbs, percentile),
-        "flip": verify_pairs(candidates["flip"], thumbs, percentile, mirror=True),
-    }
-
-
 def label_conflicts(pairs, label_of, threshold: float) -> int:
     """Pary podobnych obrazów z różnymi etykietami - błąd etykiety albo fałszywe dopasowanie."""
     return sum(1 for i, j, d in pairs if d <= threshold and label_of[i] != label_of[j])
@@ -115,13 +83,10 @@ def duplicate_analysis(root: Path, records, infos, label_of, title_of, cfg: dict
     splits = [r.split for r in records]
     print("Szukanie kandydatów na duplikaty (pHash)")
     candidates = candidate_pairs(infos, dup["phash_max_distance"])
-    verified = verify_candidates(root, records, candidates, dup["pixel_size"],
-                                 dup["pixel_percentile"])
+    verified = verify_candidates(root, [r.rel for r in records], candidates,
+                                 dup["pixel_size"], dup["pixel_percentile"])
     orig_pix = [(i, j, pix) for i, j, _, pix in verified["orig"]]
-    # reguła robocza z F2-T5: odbicie lustrzane też jest kopią, a różna etykieta
-    # w ocenionej próbce zawsze oznaczała różne karty
-    same_label = [(i, j, pix) for pairs in verified.values() for i, j, _, pix in pairs
-                  if label_of[i] == label_of[j]]
+    same_label = rule_pairs(verified, label_of, dup["group_pixel_max"])
     exact = checks.exact_duplicates(infos)
 
     write_pairs_csv(out_dir / "duplicates.csv", verified, exact, records, title_of)

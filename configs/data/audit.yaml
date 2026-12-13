@@ -13,7 +13,7 @@ min_side_px: 64
 sample_size: 100
 
 # Duplikaty wykrywane dwuetapowo: pHash wybiera kandydatów, porównanie pikselowe
-# rozstrzyga. Sam pHash łączy różne karty z tej samej talii (F2-T4, LESSONS_LEARNED).
+# rozstrzyga. Sam pHash łączy różne karty z tej samej talii (F2-T4).
 duplicates:
   # luźny próg kandydatów - ma nie gubić prawdziwych duplikatów
   phash_max_distance: 10
