@@ -1,8 +1,9 @@
 # DATASET.md — dane projektu
 
 Opis danych używanych w projekcie. Sekcja „Talie" powstała w zadaniu `F1-T6`
-(lista kontrolna z sekcji 5.7 `PROJECT_PLAN.md`); audyt zbiorów publicznych
-zostanie dopisany w Fazie 2 (`F2-T9`).
+(lista kontrolna z sekcji 5.7 `PROJECT_PLAN.md`), sekcja „Zbiory publiczne — wybór"
+w zadaniu `F2-T1`; audyt zbiorów publicznych zostanie dopisany w dalszej części Fazy 2
+(`F2-T9`).
 
 ---
 
@@ -28,8 +29,8 @@ Weryfikacja wykonana 2026-12-13 na podstawie zdjęć referencyjnych
 | Stan | nowa, karty proste, bez zagięć | nowa, karty proste, bez zagięć |
 
 Wymiary pochodzą z oznaczeń na opakowaniach i wartości nominalnych dla danego formatu.
-Pomiar orientacyjny aplikacją w telefonie dla talii 1 dał ok. 6×8 cm, co jest zgodne
-z formatem bridge, ale nie jest pomiarem dokładnym. `[DO WERYFIKACJI — pomiar linijką]`
+Dla talii 1 przyjęto nominalne wymiary formatu bridge; talia służy wyłącznie do testów,
+więc dokładny pomiar nie wpływa na żadną decyzję projektową.
 
 ### Ocena według listy kontrolnej (sekcja 5.7)
 
@@ -85,3 +86,54 @@ augmentacja odwzorowuje rzeczywistą zmienność, a nie zakłada symetrii.
 5. **Odblaski.** Zdjęcia referencyjne wykonano w świetle dziennym; silnych odblasków nie
    zaobserwowano. Odporność na odblaski lampy zostanie sprawdzona podczas nagrań w F7
    i odnotowana w `sessions.csv`.
+
+---
+
+## Zbiory publiczne — wybór (`F2-T1`)
+
+Przegląd wykonany 2026-12-13 na Kaggle i Roboflow Universe według kryteriów z sekcji 5.2
+planu (licencja → brak augmentacji → standardowa talia → rozdzielczość → zrównoważenie).
+Dane o zbiorach z Kaggle odczytano z metadanych zbioru (API Kaggle), dane o zbiorach
+z Roboflow — ze stron projektów i podglądu obrazów. Liczby podane przez autorów zostaną
+sprawdzone po pobraniu (`F2-T2`, `F2-T3`).
+
+### Kandydaci
+
+| Zbiór | Źródło | Licencja | Obrazy | Klasy | Charakter danych i anotacji |
+|---|---|---|---|---|---|
+| Cards Image Dataset-Classification (autor: Gerry) | Kaggle, `gpiosenka/cards-image-datasetclassification` | CC0: Public Domain | 7624 / 265 / 265 (train / val / test) | 53 (52 karty + joker) | wycinki pojedynczych kart, 224×224×3, JPG; karta zajmuje ponad 50% kadru; pochodzenie zdjęć i ewentualna augmentacja nieopisane |
+| Playing Cards Object Detection Dataset (autor: andy8744) | Kaggle, `andy8744/playing-cards-object-detection-dataset` | CC0: Public Domain | wg opisu podział 70/20/10, liczba do sprawdzenia | 52 | syntetyczny: karty z nagrań wideo wklejone na tekstury DTD; 416×416; format YOLOv5; generator oparty na projekcie `geaxgx/playing-card-detection` |
+| Playing Cards (Augmented Startups) | Roboflow Universe, `augmented-startups/playing-cards-ow27d` | do sprawdzenia | 10 100 | 52 | ramki **tylko na indeksach narożnych** |
+| Play_cards_standard | Roboflow Universe, `roboflow-support-wwf5e/play_cards_standard-ipfvd` | Public Domain | 10 100 | 52 | ramki **tylko na indeksach narożnych**; karty wklejone na sztuczne tło |
+| poker cards | Roboflow Universe, `roboflow-jvuqo/poker-cards-fmjio` | CC BY 4.0 | 442 | 52 | prawdziwe zdjęcia na rzeczywistym tle, karty pod różnym kątem, po kilka kart na zdjęciu; ramki **wokół całych kart** |
+
+### Decyzja
+
+- **Zbiór klasyfikacyjny: Cards Image Dataset-Classification.** Licencja CC0, gotowe
+  wycinki pojedynczych kart, rozdzielczość wystarczająca do odczytu indeksu. Klasa joker
+  zostanie usunięta (`F2-T6`). Brak opisu pochodzenia zdjęć oznacza, że kontrola
+  duplikatów i augmentowanych kopii między gotowymi podziałami (`F2-T4`) jest tu
+  szczególnie ważna. **Zapas:** wycinki kart ze zbioru detekcyjnego z ramkami wokół
+  całych kart.
+- **Zbiór detekcyjny: poker cards (Roboflow).** Jedyny z przejrzanych kandydatów, w którym
+  ramka obejmuje całą kartę — tylko taka anotacja pasuje do potoku „detekcja karty →
+  wycinek → korekcja perspektywy". Zdjęcia rzeczywiste, z kilkoma kartami w kadrze
+  i perspektywą, są bliższe docelowemu zastosowaniu niż sceny syntetyczne. Licencja
+  CC BY 4.0 wymaga podania autora i źródła w pracy. Wada: mała liczebność (442 obrazy)
+  — uzupełnieniem mają być sceny syntetyczne z sekcji 5.4 planu. Pobrano wersję 3
+  (eksport YOLOv8): bez augmentacji; preprocessing autora to Auto-Orient oraz
+  **Resize: Stretch to 640×640**. Rozciąganie zmienia proporcje zdjęć, a więc i kart
+  na zdjęciach — ma to znaczenie przy wycinaniu kart z tego zbioru i korekcji
+  perspektywy (F3), mniejsze dla samego detektora. Wstępne zliczenie po pobraniu:
+  1952 ramki (1563 / 197 / 192 w train / valid / test), średnio ok. 4,4 karty na obraz;
+  wszystkie anotacje są prostokątami (5 kolumn YOLO, bez poligonów). Detektor w projekcie
+  ma jedną klasę „karta", więc 52 klasy zbioru zostaną zredukowane do jednej; nazwy klas
+  zawierają literówkę (`jack  of clubs` — podwójna spacja), co trzeba uwzględnić
+  w mapowaniu etykiet.
+- **Odrzucone do roli detekcyjnej:** zbiory z ramkami na indeksach narożnych (Playing
+  Cards, Play_cards_standard; według opisu także zbiór andy8744, wygenerowany tą samą
+  metodą — zbioru nie pobierano, więc nie zostało to potwierdzone). Detektor uczony na takich ramkach wskazuje
+  położenie indeksu, a nie konturu karty, więc nie dostarcza wycinka do korekcji
+  perspektywy. Zbiory te pozostają ewentualnym źródłem pomysłów dla generatora scen
+  syntetycznych.
+
