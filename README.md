@@ -3,9 +3,11 @@
 Projekt inżynierski realizujący temat **„Zastosowanie narzędzi sztucznej inteligencji do
 klasyfikacji kart do gry"** (Polsko-Japońska Akademia Technik Komputerowych).
 
-> **Status: Faza 0 — plan zaakceptowany do realizacji.**
-> Kod źródłowy jeszcze nie istnieje. Sekcja „Uruchomienie" opisuje stan docelowy i będzie
-> uzupełniana wraz z postępem prac.
+> **Status: Faza 2 — pozyskanie i audyt danych (w toku).**
+> Ukończona Faza 1: środowisko, szkielet pakietu `cardvision`, moduł etykiet i narzędzia
+> reprodukowalności (195 testów). W Fazie 2 wybrano i pobrano zbiory publiczne
+> (sekcja 9); kolejny krok to audyt danych (`F2-T4`). System rozpoznawania jeszcze
+> nie działa — komendy predykcji i GUI w sekcji 10 opisują stan docelowy.
 
 ---
 
@@ -303,9 +305,74 @@ Harmonogram zadaniowy: [PROJECT_PLAN.md, sekcje 14–20](docs/PROJECT_PLAN.md).
 
 ---
 
-## 9. Uruchomienie
+## 9. Dane
 
-> Sekcja docelowa — komendy zaczną działać po Fazie 6.
+Zbiory danych nie są przechowywane w repozytorium (rozmiar i licencje). Repozytorium
+zawiera natomiast wszystko, co pozwala odtworzyć je dokładnie w tej samej postaci:
+opis pochodzenia z sumami kontrolnymi (`data/metadata/sources.md`), skrypt pobierający
+(`scripts/download_data.py`) oraz — od `F2-T7` — listy plików podziałów train/val/test
+(`data/splits/`). Do uruchomienia demonstracji systemu (po Fazie 6) dane nie są potrzebne;
+wymaga ich wyłącznie odtworzenie treningu i wyników eksperymentów.
+
+### Użyte zbiory
+
+| Zbiór | Rola | Źródło | Licencja | Wersja |
+|---|---|---|---|---|
+| Cards Image Dataset-Classification (Gerry) | klasyfikacja | [Kaggle](https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification) | CC0: Public Domain | stan z 2022-11-17 |
+| poker cards (roboflow-jvuqo) | detekcja | [Roboflow Universe](https://universe.roboflow.com/roboflow-jvuqo/poker-cards-fmjio) | CC BY 4.0 | wersja 3, eksport YOLOv8 |
+
+Uzasadnienie wyboru i odrzuceni kandydaci: [DATASET.md](docs/DATASET.md).
+
+### Pobranie
+
+**1. Zbiór klasyfikacyjny (Kaggle)** — pobierany automatycznie przez API Kaggle, co wymaga
+darmowego konta:
+
+1. Na kaggle.com: *Settings → API → Create New Token*.
+2. Zapisać token w pliku `%USERPROFILE%\.kaggle\access_token` (token w nowym formacie)
+   albo pobrany plik `kaggle.json` w `%USERPROFILE%\.kaggle\kaggle.json` (format starszy).
+3. Uruchomić:
+
+```bash
+python scripts/download_data.py classification
+```
+
+**2. Zbiór detekcyjny (Roboflow)** — pobranie wymaga zalogowania, dlatego archiwum pobiera
+się ręcznie:
+
+1. Otworzyć stronę zbioru, zalogować się, wybrać **wersję 3**.
+2. *Download Dataset* → format **YOLOv8** → *Download zip to computer*.
+3. Wskazać pobrane archiwum skryptowi:
+
+```bash
+python scripts/download_data.py detection --archive "poker cards.v3i.yolov8.zip"
+```
+
+Skrypt kopiuje archiwum do `data/raw/archives/`, rozpakowuje je do `data/raw/<zbiór>/`,
+liczy SHA-256 i liczbę plików oraz zapisuje wpis w `data/metadata/sources.md`. Istniejących
+danych nie nadpisuje bez opcji `--force`.
+
+### Weryfikacja
+
+Suma SHA-256 wypisana przez skrypt musi być identyczna z zapisaną poniżej i w
+`data/metadata/sources.md` — oznacza to bit w bit te same dane, na których powstały wyniki
+w pracy. Inna suma oznacza, że autor zbioru zmienił jego zawartość; wyników nie należy
+wtedy uznawać za porównywalne.
+
+| Archiwum | SHA-256 |
+|---|---|
+| `cards-image-datasetclassification.zip` | `f824641f1cedc5fa9996342cd09b0314de26a5f3fd34fc1e9103197bbd50ac63` |
+| `poker cards.v3i.yolov8.zip` | `c3a210f45945d459fd5db17196628bd48e19f7eda3149599f63fc985d0d7b5f7` |
+
+Gdyby zbiór zniknął ze źródła, można użyć kopii archiwum z innego nośnika — opcja
+`--archive` działa dla obu zbiorów, bez potrzeby zakładania kont.
+
+---
+
+## 10. Uruchomienie
+
+> Instalacja, pobranie danych i testy działają już teraz; predykcja, GUI i eksperymenty —
+> od Fazy 6.
 
 ```bash
 # instalacja
@@ -316,6 +383,9 @@ pip install -e .
 
 # weryfikacja środowiska
 python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+
+# pobranie danych (sekcja 9)
+python scripts/download_data.py classification
 
 # rozpoznanie kart na zdjęciu
 python scripts/predict.py --input obraz.jpg --config configs/pipeline/default.yaml
@@ -332,21 +402,21 @@ pytest
 
 ---
 
-## 10. Dokumentacja
+## 11. Dokumentacja
 
 | Plik | Zawartość |
 |---|---|
 | [PROJECT_PLAN.md](docs/PROJECT_PLAN.md) | pełny plan projektu: architektura, dane, eksperymenty, 15 faz z zadaniami |
 | [TASKS.md](docs/TASKS.md) | rozpiska zadań wszystkich faz: cel, kroki, kryterium ukończenia |
 | [THESIS_GUIDELINES.md](docs/THESIS_GUIDELINES.md) | wymogi uczelni dotyczące formy i formatowania pracy |
-| `docs/DATASET.md` | raport z audytu danych — powstaje w Fazie 2 |
-| `docs/EXPERIMENTS.md` | rejestr przeprowadzonych eksperymentów i wniosków |
+| [DATASET.md](docs/DATASET.md) | opis talii, wybór zbiorów publicznych, raport z audytu danych (uzupełniany w Fazie 2) |
+| `docs/EXPERIMENTS.md` | rejestr przeprowadzonych eksperymentów i wniosków — powstaje wraz z eksperymentami |
 | `docs/JOURNAL.md` | dziennik prac — co zrobiono, co nie działa, następny krok |
 | `docs/Zastosowanie narzędzi...docx` | tekst pracy inżynierskiej |
 
 ---
 
-## 11. Zasady projektu
+## 12. Zasady projektu
 
 1. **Żadnych wymyślonych wyników.** Każda liczba w pracy ma pokrycie w zapisanym katalogu
    eksperymentu. Wartości nieznane są oznaczane jako `[DO ZMIERZENIA]`.
