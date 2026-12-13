@@ -86,7 +86,8 @@ def duplicate_analysis(root: Path, records, infos, label_of, title_of, cfg: dict
     verified = verify_candidates(root, [r.rel for r in records], candidates,
                                  dup["pixel_size"], dup["pixel_percentile"])
     orig_pix = [(i, j, pix) for i, j, _, pix in verified["orig"]]
-    same_label = rule_pairs(verified, label_of, dup["group_pixel_max"])
+    same_label = rule_pairs(verified, label_of, dup["group_pixel_max"],
+                            dup["group_phash_max"])
     exact = checks.exact_duplicates(infos)
 
     write_pairs_csv(out_dir / "duplicates.csv", verified, exact, records, title_of)
@@ -117,8 +118,9 @@ def duplicate_analysis(root: Path, records, infos, label_of, title_of, cfg: dict
                             for t in dup["pixel_thresholds"]},
         "mirrored": {str(t): sum(1 for p in verified["flip"] if p[3] <= t)
                      for t in dup["pixel_thresholds"]},
-        "duplicate_groups": checks.near_duplicate_stats(
-            same_label, splits, [dup["group_pixel_max"]], SPLITS),
+        # pary są już wybrane regułą, więc bez dodatkowego progu (odległość = 0)
+        "duplicate_groups": {"reguła": checks.near_duplicate_stats(
+            [(i, j, 0) for i, j, _ in same_label], splits, [0], SPLITS)["0"]},
     }
 
 
@@ -382,7 +384,8 @@ def write_markdown(path: Path, report: dict) -> None:
         "### Etap 2 — po potwierdzeniu pikselowym (próg = odległość pikselowa 0-255)",
         report["near_duplicates"], report["label_conflicts"], report["mirrored"])
     lines += stats_table(
-        "### Reguła robocza grupowania (ta sama etykieta, oryginał i odbicie)",
+        "### Reguła robocza grupowania (ta sama etykieta i piksele ≤ progu "
+        "albo pHash ≤ group_phash_max; oryginał i odbicie)",
         report["duplicate_groups"], {t: 0 for t in report["duplicate_groups"]})
     lines += [
         "## Nazwy plików",

@@ -30,6 +30,10 @@ duplicates:
   # miały odległość 7-149, a różne karty od 54, więc sam próg ich nie rozdziela.
   # Próg jest wysoki celowo - zbędne połączenie kosztuje mniej niż przeciek.
   group_pixel_max: 150
+  # druga ścieżka tej samej reguły (F2-T8): ta sama etykieta i pHash <= group_phash_max,
+  # bez względu na odległość pikselową - przeskalowana lub przycięta kopia ma odległość
+  # pikselową powyżej 150, ale prawie ten sam pHash
+  group_phash_max: 4
   # siatka par do ręcznej oceny: przedziały odległości pikselowej od 0 do review_max
   review_max: 150
   review_bins: 10

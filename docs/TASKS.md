@@ -395,7 +395,7 @@ skąd pochodzi i że nie ma w nim przecieku między podziałami.
 - [x] F2-T5 — Uruchomienie audytu i ręczny przegląd próbki
 - [x] F2-T6 — Czyszczenie zbioru
 - [x] F2-T7 — Budowa podziałów train / val / test
-- [ ] F2-T8 — Weryfikacja rozłączności podziałów
+- [x] F2-T8 — Weryfikacja rozłączności podziałów
 - [ ] F2-T9 — Raport `docs/DATASET.md`
 
 ### Zadania

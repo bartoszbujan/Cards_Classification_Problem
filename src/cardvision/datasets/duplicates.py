@@ -47,16 +47,20 @@ def verify_candidates(root: Path, rel_paths: list[str], candidates, size: int,
     }
 
 
-def rule_pairs(verified, label_of, max_pixel: float) -> list[tuple[int, int, float]]:
-    """Pary uznane za kopie regułą roboczą z F2-T5: ta sama etykieta i odległość <= progu.
+def rule_pairs(verified, label_of, max_pixel: float,
+               max_phash: int) -> list[tuple[int, int, float]]:
+    """Pary uznane za kopie regułą roboczą: ta sama etykieta i (piksele <= progu albo pHash <= progu).
 
-    Odbicie lustrzane też jest kopią. Różna etykieta w ocenionej próbce zawsze
-    oznaczała różne karty, a sam próg pikselowy ich nie rozdzielał.
+    Odbicie lustrzane też jest kopią. Różna etykieta w ocenionej próbce (F2-T5) zawsze
+    oznaczała różne karty, a sam próg pikselowy ich nie rozdzielał. Warunek pHash
+    dodano w F2-T8 - łapie kopie przeskalowane i przycięte, dla których odległość
+    pikselowa jest duża.
     """
-    return [(i, j, pix) for pairs in verified.values() for i, j, _, pix in pairs
-            if label_of[i] == label_of[j] and pix <= max_pixel]
+    return [(i, j, pix) for pairs in verified.values() for i, j, hd, pix in pairs
+            if label_of[i] == label_of[j] and (pix <= max_pixel or hd <= max_phash)]
 
 
-def duplicate_groups(n: int, verified, label_of, max_pixel: float) -> np.ndarray:
+def duplicate_groups(n: int, verified, label_of, max_pixel: float,
+                     max_phash: int) -> np.ndarray:
     """Numer grupy kopii dla każdego z n obrazów (obraz bez kopii - grupa jednoelementowa)."""
-    return group_pairs(n, rule_pairs(verified, label_of, max_pixel))
+    return group_pairs(n, rule_pairs(verified, label_of, max_pixel, max_phash))

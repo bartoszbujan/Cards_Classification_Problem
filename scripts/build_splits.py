@@ -68,7 +68,8 @@ def classification_split(root: Path, records, audit: dict, cfg: dict):
     candidates = candidate_pairs(infos, dup["phash_max_distance"])
     verified = verify_candidates(root, [r.rel for r in records], candidates,
                                  dup["pixel_size"], dup["pixel_percentile"])
-    groups = duplicate_groups(len(records), verified, card_of, dup["group_pixel_max"]).tolist()
+    groups = duplicate_groups(len(records), verified, card_of, dup["group_pixel_max"],
+                              dup["group_phash_max"]).tolist()
 
     split_of = stratified_group_split(groups, card_of, cfg["ratios"], cfg["seed"])
     entries = [{"file": r.rel, "label": c, "group": g}
@@ -76,8 +77,9 @@ def classification_split(root: Path, records, audit: dict, cfg: dict):
     per_class = {s: Counter(c for c, sp in zip(card_of, split_of) if sp == s)
                  for s in SPLIT_NAMES}
     summary = {
-        "grouping": (f"kopie: pHash <= {dup['phash_max_distance']}, odległość pikselowa "
-                     f"<= {dup['group_pixel_max']}, ta sama etykieta (także odbicie)"),
+        "grouping": (f"kopie: ta sama etykieta i (pHash <= {dup['group_phash_max']} albo "
+                     f"pHash <= {dup['phash_max_distance']} i odległość pikselowa "
+                     f"<= {dup['group_pixel_max']}), także przez odbicie"),
         "images_per_class": {s: {"min": min(per_class[s][c] for c in labels.CARDS),
                                  "max": max(per_class[s][c] for c in labels.CARDS)}
                              for s in SPLIT_NAMES},

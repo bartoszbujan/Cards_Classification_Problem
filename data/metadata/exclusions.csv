@@ -120,6 +120,7 @@ classification,train/joker/112.jpg,joker,klasa spoza 52 kart standardowej talii
 classification,train/joker/113.jpg,joker,klasa spoza 52 kart standardowej talii
 classification,train/joker/114.jpg,joker,klasa spoza 52 kart standardowej talii
 classification,train/joker/115.jpg,joker,klasa spoza 52 kart standardowej talii
+classification,train/queen of diamonds/025.jpg,label_error,prawie identyczny z train/queen of spades/023.jpg (odległość pikselowa 5); obraz przedstawia damę pik
 classification,train/three of diamonds/080.jpg,exact_duplicate,identyczny (MD5) z train/three of diamonds/079.jpg
 classification,valid/joker/1.jpg,joker,klasa spoza 52 kart standardowej talii
 classification,valid/joker/2.jpg,joker,klasa spoza 52 kart standardowej talii
