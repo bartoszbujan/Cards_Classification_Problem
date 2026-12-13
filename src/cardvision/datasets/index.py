@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -104,3 +105,31 @@ def index_detection(root: str | Path) -> tuple[list[DetectionRecord], list[str]]
     if not records:
         raise FileNotFoundError(f"Brak obrazów w {root}")
     return records, orphan_labels
+
+
+EXCLUSION_COLUMNS = ("dataset", "file", "reason", "comment")
+
+
+def load_exclusions(path: str | Path, dataset: str) -> dict[str, str]:
+    """Wykluczenia jednego zbioru z ``exclusions.csv``: ścieżka pliku -> powód (F2-T6)."""
+    with Path(path).open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        if tuple(reader.fieldnames or ()) != EXCLUSION_COLUMNS:
+            raise ValueError(f"{path}: oczekiwane kolumny {EXCLUSION_COLUMNS}")
+        excluded = {}
+        for row in reader:
+            if row["dataset"] != dataset:
+                continue
+            if row["file"] in excluded:
+                raise ValueError(f"{path}: plik {row['file']} wykluczony dwa razy")
+            excluded[row["file"]] = row["reason"]
+    return excluded
+
+
+def apply_exclusions(records, excluded: dict[str, str]):
+    """Rekordy bez wykluczonych plików; wpis bez pliku w zbiorze to błąd listy, nie cisza."""
+    present = {r.rel for r in records}
+    unknown = sorted(set(excluded) - present)
+    if unknown:
+        raise ValueError(f"Wykluczenia wskazują pliki spoza zbioru: {unknown[:5]}")
+    return [r for r in records if r.rel not in excluded]

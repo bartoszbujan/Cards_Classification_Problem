@@ -9,6 +9,10 @@ w kolorze rozstrzyga, czy to ten sam obraz (opis w ``cardvision.datasets.similar
 
     python scripts/audit_dataset.py classification
     python scripts/audit_dataset.py detection
+    python scripts/audit_dataset.py classification --clean   # po wykluczeniach (F2-T6)
+
+Z ``--clean`` pliki z ``data/metadata/exclusions.csv`` są pomijane, a wyniki trafiają do
+``data/interim/audit/<zbiór>_clean/``, żeby nie nadpisać audytu surowego zbioru.
 """
 
 from __future__ import annotations
@@ -37,7 +41,9 @@ from cardvision.datasets.index import (
     SPLITS,
     ImageRecord,
     index_classification,
+    apply_exclusions,
     index_detection,
+    load_exclusions,
 )
 from cardvision.datasets.similarity import load_thumbnail, verify_pairs
 
@@ -112,6 +118,10 @@ def duplicate_analysis(root: Path, records, infos, label_of, title_of, cfg: dict
     verified = verify_candidates(root, records, candidates, dup["pixel_size"],
                                  dup["pixel_percentile"])
     orig_pix = [(i, j, pix) for i, j, _, pix in verified["orig"]]
+    # reguła robocza z F2-T5: odbicie lustrzane też jest kopią, a różna etykieta
+    # w ocenionej próbce zawsze oznaczała różne karty
+    same_label = [(i, j, pix) for pairs in verified.values() for i, j, _, pix in pairs
+                  if label_of[i] == label_of[j]]
     exact = checks.exact_duplicates(infos)
 
     write_pairs_csv(out_dir / "duplicates.csv", verified, exact, records, title_of)
@@ -142,6 +152,8 @@ def duplicate_analysis(root: Path, records, infos, label_of, title_of, cfg: dict
                             for t in dup["pixel_thresholds"]},
         "mirrored": {str(t): sum(1 for p in verified["flip"] if p[3] <= t)
                      for t in dup["pixel_thresholds"]},
+        "duplicate_groups": checks.near_duplicate_stats(
+            same_label, splits, [dup["group_pixel_max"]], SPLITS),
     }
 
 
@@ -174,14 +186,25 @@ def select_review_pairs(verified, dup: dict, rng: random.Random):
     return sorted(chosen, key=lambda p: p[4])
 
 
+def open_review_csv(path: Path):
+    """Plik CSV do ręcznego wypełnienia w Excelu.
+
+    Polski Excel rozdziela kolumny średnikiem i rozpoznaje UTF-8 dopiero po znaczniku BOM,
+    dlatego te pliki (w odróżnieniu od pozostałych wyników) zapisuję w tym formacie.
+    """
+    f = path.open("w", encoding="utf-8-sig", newline="")
+    return f, csv.writer(f, delimiter=";")
+
+
 def write_review_csv(path: Path, chosen, records, title_of) -> None:
-    with path.open("w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
+    f, w = open_review_csv(path)
+    with f:
         w.writerow(["nr", "kind", "phash_distance", "pixel_distance", "label_a", "label_b",
-                    "file_a", "file_b", "same_image"])
+                    "file_a", "file_b", "same_image", "comment"])
+        # odległość jako liczba całkowita - Excel zamieniłby "12.5" na datę
         for k, (kind, i, j, hd, pix) in enumerate(chosen, 1):
-            w.writerow([k, kind, hd, f"{pix:.1f}", title_of[i], title_of[j],
-                        records[i].rel, records[j].rel, ""])
+            w.writerow([k, kind, hd, round(pix), title_of[i], title_of[j],
+                        records[i].rel, records[j].rel, "", ""])
 
 
 # --- wykresy i siatki ----------------------------------------------------------------
@@ -254,11 +277,11 @@ def plot_sample_grid(path: Path, root: Path, records, title_of, indices,
 
 
 def write_sample_csv(path: Path, records, title_of, indices) -> None:
-    with path.open("w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["nr", "file", "split", "label", "label_ok"])
+    f, w = open_review_csv(path)
+    with f:
+        w.writerow(["nr", "file", "split", "label", "label_ok", "comment"])
         for n, idx in enumerate(indices, 1):
-            w.writerow([n, records[idx].rel, records[idx].split, title_of[idx], ""])
+            w.writerow([n, records[idx].rel, records[idx].split, title_of[idx], "", ""])
 
 
 def plot_review_grid(path: Path, root: Path, records, title_of, chosen) -> None:
@@ -321,6 +344,7 @@ def write_markdown(path: Path, report: dict) -> None:
         f"- Rozdzielczości: {', '.join(f'{k}: {v}' for k, v in list(s['sizes'].items())[:5])}",
         f"- Tryby kolorów: {s['modes']}",
         f"- Etykiety spoza standardu: {report['nonstandard_labels'] or 'brak'}",
+        f"- Wykluczone (exclusions.csv): {report.get('excluded') or 'brak'}",
         "",
         f"## Liczność klas ({report['class_unit']})",
         "",
@@ -392,6 +416,9 @@ def write_markdown(path: Path, report: dict) -> None:
     lines += stats_table(
         "### Etap 2 — po potwierdzeniu pikselowym (próg = odległość pikselowa 0-255)",
         report["near_duplicates"], report["label_conflicts"], report["mirrored"])
+    lines += stats_table(
+        "### Reguła robocza grupowania (ta sama etykieta, oryginał i odbicie)",
+        report["duplicate_groups"], {t: 0 for t in report["duplicate_groups"]})
     lines += [
         "## Nazwy plików",
         "",
@@ -400,6 +427,15 @@ def write_markdown(path: Path, report: dict) -> None:
         "",
     ]
     path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def exclude(records, cfg: dict, dataset: str, clean: bool):
+    """Rekordy po wykluczeniach i liczba wykluczonych plików według powodu."""
+    if not clean:
+        return records, {}
+    excluded = load_exclusions(REPO_ROOT / cfg["exclusions"], dataset)
+    print(f"Wykluczenia: {len(excluded)} plików")
+    return apply_exclusions(records, excluded), dict(Counter(excluded.values()))
 
 
 def base_report(name: str, root: Path, cfg: dict, records, infos) -> dict:
@@ -426,12 +462,12 @@ def finish(report: dict, out_dir: Path) -> None:
 
 # --- zbiory --------------------------------------------------------------------------
 
-def audit_classification(cfg: dict, out_dir: Path) -> None:
+def audit_classification(cfg: dict, out_dir: Path, clean: bool) -> None:
     root = REPO_ROOT / cfg["datasets"]["classification"]["root"]
     rng = random.Random(cfg["seed"])
 
     print(f"Indeksowanie {root}")
-    records = index_classification(root)
+    records, excluded = exclude(index_classification(root), cfg, "classification", clean)
     print(f"Skanowanie {len(records)} obrazów (MD5, pHash)")
     infos = scan_all(root, records, cfg["hash_size"])
 
@@ -442,6 +478,7 @@ def audit_classification(cfg: dict, out_dir: Path) -> None:
     report |= {
         "label_mapping": mapping,
         "nonstandard_labels": nonstandard,
+        "excluded": excluded,
         "class_unit": "obrazów",
         "class_counts": checks.class_counts(records, mapping),
         "csv": checks.check_classification_csv(root, records),
@@ -458,13 +495,14 @@ def audit_classification(cfg: dict, out_dir: Path) -> None:
     finish(report, out_dir)
 
 
-def audit_detection(cfg: dict, out_dir: Path) -> None:
+def audit_detection(cfg: dict, out_dir: Path, clean: bool) -> None:
     root = REPO_ROOT / cfg["datasets"]["detection"]["root"]
     det = cfg["detection"]
     rng = random.Random(cfg["seed"])
 
     print(f"Indeksowanie {root}")
     records, orphan_labels = index_detection(root)
+    records, excluded = exclude(records, cfg, "detection", clean)
     with (root / "data.yaml").open(encoding="utf-8") as f:
         class_names = yaml.safe_load(f)["names"]
     print(f"Skanowanie {len(records)} obrazów (MD5, pHash)")
@@ -487,6 +525,7 @@ def audit_detection(cfg: dict, out_dir: Path) -> None:
         "class_names": class_names,
         "label_mapping": mapping,
         "nonstandard_labels": nonstandard,
+        "excluded": excluded,
         "class_unit": "ramek",
         "class_counts": checks.class_counts(box_records, mapping),
         "orphan_labels": orphan_labels,
@@ -522,12 +561,15 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("dataset", choices=sorted(AUDITS))
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    parser.add_argument("--clean", action="store_true",
+                        help="pomiń pliki z listy wykluczeń (zbiór oczyszczony)")
     args = parser.parse_args(argv)
 
     cfg = load_config(args.config)
-    out_dir = REPO_ROOT / cfg["output_dir"] / args.dataset
+    name = f"{args.dataset}_clean" if args.clean else args.dataset
+    out_dir = REPO_ROOT / cfg["output_dir"] / name
     out_dir.mkdir(parents=True, exist_ok=True)
-    AUDITS[args.dataset](cfg, out_dir)
+    AUDITS[args.dataset](cfg, out_dir, args.clean)
 
     print((out_dir / "report.md").read_text(encoding="utf-8"))
     return 0

@@ -23,8 +23,13 @@ duplicates:
   # miara = podany percentyl różnicy pikseli (0-255)
   pixel_size: 112
   pixel_percentile: 99
-  # progi raportowane w etapie 2; próg roboczy ustalany po ręcznej ocenie par (F2-T5)
+  # progi raportowane w etapie 2
   pixel_thresholds: [10, 20, 30, 40, 60, 80, 100]
+  # reguła robocza grupowania (F2-T5): para jest kopią, gdy ma tę samą etykietę
+  # i odległość pikselową <= group_pixel_max. W ocenionej próbce te same obrazy
+  # miały odległość 7-149, a różne karty od 54, więc sam próg ich nie rozdziela.
+  # Próg jest wysoki celowo - zbędne połączenie kosztuje mniej niż przeciek.
+  group_pixel_max: 150
   # siatka par do ręcznej oceny: przedziały odległości pikselowej od 0 do review_max
   review_max: 150
   review_bins: 10
@@ -37,6 +42,9 @@ detection:
   iou_duplicate: 0.9
   # zdjęcia z nazwą IMG_<data>_<czas> wykonane w odstępie <= tylu sekund tworzą jedną serię
   session_gap_s: 60
+
+# lista wykluczeń (F2-T6), stosowana przy uruchomieniu z --clean
+exclusions: data/metadata/exclusions.csv
 
 datasets:
   classification:
