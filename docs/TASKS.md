@@ -50,7 +50,7 @@ pomiary** — do planowania sesji, nie do raportowania.
 |---|---|---|---|---|
 | F0 | Analiza wymagań i plan | — | **ukończona** | `PROJECT_PLAN.md`, `README.md` |
 | F1 | Środowisko i szkielet projektu | 8–10 h | **ukończona** | |
-| F2 | Dane: pozyskanie i audyt | 10–14 h | **w toku** | kryterium: zero kolizji pHash |
+| F2 | Dane: pozyskanie i audyt | 10–14 h | **ukończona** | kryterium: zero kolizji między podziałami — spełnione |
 | F3 | Preprocessing, geometria, detektor klasyczny | 12–16 h | nierozpoczęta | |
 | F4 | Klasyfikator kart | 14–18 h | nierozpoczęta | rdzeń tematu pracy |
 | F5 | Detektor YOLO | 12–16 h | nierozpoczęta | |
@@ -396,7 +396,7 @@ skąd pochodzi i że nie ma w nim przecieku między podziałami.
 - [x] F2-T6 — Czyszczenie zbioru
 - [x] F2-T7 — Budowa podziałów train / val / test
 - [x] F2-T8 — Weryfikacja rozłączności podziałów
-- [ ] F2-T9 — Raport `docs/DATASET.md`
+- [x] F2-T9 — Raport `docs/DATASET.md`
 
 ### Zadania
 

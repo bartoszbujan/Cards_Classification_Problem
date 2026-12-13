@@ -3,11 +3,13 @@
 Projekt inżynierski realizujący temat **„Zastosowanie narzędzi sztucznej inteligencji do
 klasyfikacji kart do gry"** (Polsko-Japońska Akademia Technik Komputerowych).
 
-> **Status: Faza 2 — pozyskanie i audyt danych (w toku).**
-> Ukończona Faza 1: środowisko, szkielet pakietu `cardvision`, moduł etykiet i narzędzia
-> reprodukowalności (195 testów). W Fazie 2 wybrano i pobrano zbiory publiczne
-> (sekcja 9); kolejny krok to audyt danych (`F2-T4`). System rozpoznawania jeszcze
-> nie działa — komendy predykcji i GUI w sekcji 10 opisują stan docelowy.
+> **Status: ukończone Fazy 1–2; następna — Faza 3 (preprocessing i geometria).**
+> Faza 1: środowisko, szkielet pakietu `cardvision`, moduł etykiet i narzędzia
+> reprodukowalności. Faza 2: zbiory publiczne pobrane, zaudytowane i oczyszczone,
+> podziały train / val / test rozłączne na poziomie kopii obrazów i serii zdjęć,
+> z weryfikacją braku przecieku (sekcja 9, [DATASET.md](docs/DATASET.md)); 241 testów.
+> System rozpoznawania jeszcze nie działa — komendy predykcji i GUI w sekcji 10 opisują
+> stan docelowy.
 
 ---
 
@@ -310,8 +312,8 @@ Harmonogram zadaniowy: [PROJECT_PLAN.md, sekcje 14–20](docs/PROJECT_PLAN.md).
 Zbiory danych nie są przechowywane w repozytorium (rozmiar i licencje). Repozytorium
 zawiera natomiast wszystko, co pozwala odtworzyć je dokładnie w tej samej postaci:
 opis pochodzenia z sumami kontrolnymi (`data/metadata/sources.md`), skrypt pobierający
-(`scripts/download_data.py`) oraz — od `F2-T7` — listy plików podziałów train/val/test
-(`data/splits/`). Do uruchomienia demonstracji systemu (po Fazie 6) dane nie są potrzebne;
+(`scripts/download_data.py`), listę wykluczonych plików (`data/metadata/exclusions.csv`)
+oraz listy plików podziałów train/val/test (`data/splits/`). Do uruchomienia demonstracji systemu (po Fazie 6) dane nie są potrzebne;
 wymaga ich wyłącznie odtworzenie treningu i wyników eksperymentów.
 
 ### Użyte zbiory
@@ -367,6 +369,26 @@ wtedy uznawać za porównywalne.
 Gdyby zbiór zniknął ze źródła, można użyć kopii archiwum z innego nośnika — opcja
 `--archive` działa dla obu zbiorów, bez potrzeby zakładania kont.
 
+### Audyt, podziały i ich weryfikacja
+
+Pliki podziałów są w repozytorium, więc do treningu wystarczy pobranie danych. Poniższe
+komendy pozwalają odtworzyć podziały i sprawdzić ich rozłączność:
+
+```bash
+python scripts/audit_dataset.py classification --clean   # raport w data/interim/audit/
+python scripts/build_splits.py classification            # data/splits/classification_v1.json
+python scripts/build_splits.py detection                 # data/splits/detection_v1.json
+python scripts/verify_splits.py classification           # kod wyjścia 1 = przeciek
+python scripts/verify_splits.py detection
+```
+
+| Zbiór | train | val | test | Jednostka podziału |
+|---|---|---|---|---|
+| klasyfikacyjny (po wykluczeniach) | 5623 | 1214 | 1189 | grupa kopii jednego obrazu |
+| detekcyjny | 302 | 65 | 75 | seria zdjęć |
+
+Metoda, wyniki audytu i decyzje: [DATASET.md](docs/DATASET.md).
+
 ---
 
 ## 10. Uruchomienie
@@ -411,7 +433,6 @@ pytest
 | [THESIS_GUIDELINES.md](docs/THESIS_GUIDELINES.md) | wymogi uczelni dotyczące formy i formatowania pracy |
 | [DATASET.md](docs/DATASET.md) | opis talii, wybór zbiorów publicznych, raport z audytu danych (uzupełniany w Fazie 2) |
 | `docs/EXPERIMENTS.md` | rejestr przeprowadzonych eksperymentów i wniosków — powstaje wraz z eksperymentami |
-| `docs/JOURNAL.md` | dziennik prac — co zrobiono, co nie działa, następny krok |
 | `docs/Zastosowanie narzędzi...docx` | tekst pracy inżynierskiej |
 
 ---

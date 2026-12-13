@@ -1,9 +1,9 @@
 # DATASET.md — dane projektu
 
-Opis danych używanych w projekcie. Sekcja „Talie" powstała w zadaniu `F1-T6`
-(lista kontrolna z sekcji 5.7 `PROJECT_PLAN.md`), sekcja „Zbiory publiczne — wybór"
-w zadaniu `F2-T1`; audyt zbiorów publicznych zostanie dopisany w dalszej części Fazy 2
-(`F2-T9`).
+Opis danych używanych w projekcie: talie własne (`F1-T6`), wybór zbiorów publicznych
+(`F2-T1`), ich audyt i ręczny przegląd (`F2-T4`, `F2-T5`), czyszczenie (`F2-T6`), podziały
+train / val / test (`F2-T7`) oraz dowód ich rozłączności (`F2-T8`). Ostatnia sekcja opisuje
+odtworzenie zbioru od zera.
 
 ---
 
@@ -137,3 +137,240 @@ sprawdzone po pobraniu (`F2-T2`, `F2-T3`).
   perspektywy. Zbiory te pozostają ewentualnym źródłem pomysłów dla generatora scen
   syntetycznych.
 
+---
+
+## Audyt zbiorów publicznych (`F2-T4`, `F2-T5`)
+
+Audyt wykonuje `scripts/audit_dataset.py` z parametrami z `configs/data/audit.yaml`.
+Wyniki (raport, wykresy, listy par) trafiają do `data/interim/audit/` i nie są wersjonowane,
+bo powstają z danych w kilka minut. Dane w `data/raw/` nie są modyfikowane.
+
+### Metoda
+
+- **Kontrole podstawowe:** czytelność plików, rozdzielczość i tryb koloru, zgodność etykiet
+  z 52 klasami standardowej talii, liczność klas w podziałach autora; dla zbioru
+  detekcyjnego dodatkowo poprawność anotacji YOLO (brakujący lub pusty plik, wiersz
+  nieczytelny, klasa spoza listy, ramka poza kadrem, ramka o zerowym lub ujemnym rozmiarze,
+  ramka mniejsza niż 0,1% pola obrazu, dwie ramki o IoU > 0,9).
+- **Kopie identyczne:** suma MD5 zawartości pliku.
+- **Kopie podobne — dwa etapy.** Etap 1: kandydaci z hasha percepcyjnego pHash (64 bity,
+  odległość Hamminga ≤ 10), także dla odbicia lustrzanego. Etap 2: porównanie pikseli
+  w kolorze — obrazy skalowane do 112×112, miara to 99. percentyl różnicy pikseli
+  (0–255). Sam pHash okazał się nieprzydatny: łączy różne karty jednej talii, bo opisuje
+  obraz globalnie, a karty tej samej talii różnią się kilkoma procentami powierzchni
+  (indeks i oczka). Przy pHash ≤ 2 aż 112 z 248 par miało różne etykiety.
+- **Serie zdjęć (zbiór detekcyjny):** nazwy plików zawierają czas wykonania zdjęcia
+  (`IMG_<data>_<czas>`); zdjęcia wykonane w odstępie ≤ 60 s tworzą jedną serię.
+- **Ręczny przegląd:** losowa próbka 100 obrazów z każdego zbioru (poprawność etykiety
+  lub ramek) i pary podobnych obrazów losowane równomiernie z przedziałów odległości
+  pikselowej 0–150 (czy to ten sam obraz). Wypełnione arkusze przeglądu są w
+  `data/metadata/audit_review/`. Podczas oceny par etykiety były widoczne, więc ocena
+  nie była ślepa.
+
+### Wyniki — zbiór klasyfikacyjny (Cards Image Dataset-Classification)
+
+| Kontrola | Wynik | Decyzja |
+|---|---|---|
+| Obrazy | 8154 (7624 / 265 / 265 w train / valid / test autora) | — |
+| Pliki uszkodzone, krótszy bok < 64 px | 0, 0 | akceptacja |
+| Rozdzielczość, tryb koloru | wszystkie 224×224, RGB | akceptacja |
+| Klasy spoza standardu | joker: 125 obrazów | wykluczenie |
+| Liczność klas (train autora) | 108–181 obrazów na klasę, średnio 144,4 | akceptacja |
+| Liczność klas (valid, test autora) | po 5 obrazów na klasę | podział autora odrzucony (za mały test, przeciek — niżej) |
+| Zgodność `cards.csv` z plikami | 1 wiersz bez pliku (`train/ace of clubs/output`) | odnotowane; plik CSV nie jest używany |
+| Kopie identyczne (MD5) | 2 pary: 3♦ `079`/`080`; 4♣ `127` = 4♠ `120` | wykluczenie po jednym pliku z pary |
+| Kopie podobne wg reguły roboczej (niżej) | 837 par, 1170 obrazów w 474 grupach, największa grupa 26 | grupowanie przy podziale |
+| Kopie rozdzielone między podziały autora | 100 par (57 train×valid, 43 train×test) | podział autora odrzucony |
+| Ręczny przegląd etykiet (100 obrazów) | 0 błędów | akceptacja |
+| Ręczny przegląd par (50 par) | 36 to ten sam obraz, 14 różne karty | podstawa reguły roboczej |
+
+W przeglądzie etykiet jeden obraz (`train/ace of hearts/056.jpg`) zakwestionowano wstępnie:
+as kier z talii, w której as ma w rogu cyfrę „1” zamiast litery „A”. Etykieta jest poprawna,
+a karta pokazuje rzeczywistą różnorodność talii, więc obraz pozostał w zbiorze.
+
+**Ręczna ocena par i reguła robocza.** Kopie tego samego obrazu miały odległość pikselową
+7–149, różne karty — od 54:
+
+| Odległość pikselowa | Ten sam obraz | Różne karty |
+|---|---|---|
+| 0–50 | 17 | 0 |
+| 50–100 | 11 | 9 |
+| 100–150 | 8 | 5 |
+
+Kopie o dużej odległości to głównie te same grafiki stockowe różniące się znakiem wodnym,
+kadrem lub ramką. Jeden próg nie rozdziela więc obu grup, natomiast wszystkie 14 par różnych
+kart miało różne etykiety, a wszystkie 36 kopii — tę samą. Przyjęta reguła:
+
+> para obrazów jest kopią, gdy ma **tę samą etykietę** oraz
+> **(pHash ≤ 4)** albo **(pHash ≤ 10 i odległość pikselowa ≤ 150)**; dotyczy to także
+> porównania z odbiciem lustrzanym.
+
+Ścieżkę „pHash ≤ 4” dodano w `F2-T8`, gdy weryfikacja podziałów wykazała kopie
+przeskalowane i przycięte o odległości pikselowej 184 i 224 (sekcja „Weryfikacja”).
+Progi są wysokie celowo: koszty pomyłek są niesymetryczne. Zbędne połączenie dwóch
+różnych zdjęć tej samej karty jedynie umieszcza je w tym samym podziale, a przeoczona kopia
+oznacza przeciek między treningiem a testem i zawyżony wynik.
+
+### Wyniki — zbiór detekcyjny (poker cards v3)
+
+| Kontrola | Wynik | Decyzja |
+|---|---|---|
+| Obrazy | 442 (354 / 44 / 44 w train / valid / test autora) | — |
+| Pliki uszkodzone, rozdzielczość | 0; wszystkie 640×640 RGB | akceptacja |
+| Klasy spoza standardu | brak (52 klasy; nazwa `jack  of clubs` z podwójną spacją) | mapowanie nazw |
+| Ramki | 1952; na obraz: 4 (263 obrazy), 5 (176), 6 (2), 8 (1) | — |
+| Problemy z anotacjami | 0 we wszystkich kontrolach; pliki anotacji bez obrazu: 0 | akceptacja |
+| Pole ramki / pole obrazu | min 0,0125, mediana 0,1015, max 0,3285 | akceptacja |
+| Proporcja ramki wys./szer. | mediana 1,49, p5–p95 0,91–2,25 | ramki osiowe, przy obróconej karcie proporcja ramki ≠ proporcja karty |
+| Kopie identyczne (MD5) | 0 | — |
+| Kopie podobne wg reguły roboczej | 9 par, 17 obrazów w 8 grupach | pokryte podziałem po seriach |
+| Serie zdjęć | 31 serii (1–50 zdjęć, mediana 6) | jednostka podziału |
+| Serie rozdzielone między podziały autora | 21 serii, 413 z 442 obrazów | podział autora odrzucony |
+| Ręczny przegląd ramek (100 obrazów) | 0 błędów | akceptacja |
+| Ręczny przegląd par (9 par) | 6 to ten sam obraz, 3 różne zdjęcia | — |
+
+Wszystkie 6 par ocenionych jako ten sam obraz pochodzi z tej samej serii zdjęć. Seria to
+kilka ujęć tych samych kart na tym samym stole, zmienionych kątem, odległością lub
+ekspozycją — nie są to kopie pikselowe, ale model oceniany na takiej serii ocenia scenę
+widzianą w treningu. Dlatego jednostką podziału jest seria, a nie plik. Zero błędów
+w próbce 100 obrazów oznacza, że odsetek błędnych ramek w całym zbiorze jest z 95%
+pewnością mniejszy niż ok. 3% (reguła trzech).
+
+---
+
+## Czyszczenie (`F2-T6`)
+
+Zbiór oczyszczony = zbiór surowy minus lista `data/metadata/exclusions.csv` (kolumny:
+`dataset`, `file`, `reason`, `comment`). Pliki w `data/raw/` pozostają nietknięte.
+
+| Powód | Plików | Opis |
+|---|---|---|
+| `joker` | 125 | klasa spoza 52 kart (115 train, 5 valid, 5 test autora) |
+| `label_error` | 2 | `train/four of clubs/127.jpg` — identyczny z obrazem 4♠; `train/queen of diamonds/025.jpg` — przedstawia damę pik (wykryty w `F2-T8`) |
+| `exact_duplicate` | 1 | `train/three of diamonds/080.jpg` — identyczny z `079.jpg` |
+
+Zbiór detekcyjny nie ma wykluczeń. Po czyszczeniu zbiór klasyfikacyjny liczy 8026 obrazów;
+ponowny audyt (`audit_dataset.py --clean`) nie zgłasza kopii identycznych ani klas spoza
+standardu. Kopie podobne pozostają w zbiorze — każda grupa kopii trafia w całości do
+jednego podziału. Usunięcie ich zmniejszyłoby zbiór o kilkaset obrazów bez korzyści dla
+rozłączności.
+
+---
+
+## Podziały train / val / test (`F2-T7`)
+
+Podziały buduje `scripts/build_splits.py` (parametry: `configs/data/splits.yaml`, ziarno 42,
+udziały 70 / 15 / 15%). Wynik to listy plików w `data/splits/<zbiór>_v1.json` — z etykietą
+i numerem grupy dla każdego pliku. Podziały autorów zbiorów nie są używane.
+
+### Zbiór klasyfikacyjny — `data/splits/classification_v1.json`
+
+Pula to wszystkie obrazy po czyszczeniu (train, valid i test autora razem). Grupy kopii
+wyznacza reguła robocza; każda grupa ma jedną etykietę, więc podział wykonano osobno
+w każdej klasie. Grupy przydzielane są w losowej kolejności do podziału, któremu najwięcej
+brakuje do udziału docelowego. (Pierwsza wersja przydzielała grupy od największych; wtedy
+wszystkie obrazy mające kopie trafiały do train, a val i test różniły się rozkładem od train.)
+
+| | train | val | test |
+|---|---|---|---|
+| Obrazy | 5623 (70,1%) | 1214 (15,1%) | 1189 (14,8%) |
+| Grupy | 5127 | 1107 | 1100 |
+| Obrazy na klasę | 82–134 | 18–29 | 18–28 |
+| Klasy obecne | 52 | 52 | 52 |
+
+Zamiast 5 obrazów testowych na klasę w podziale autora jest ich 18–28, co zawęża przedziały
+ufności metryk dla pojedynczych klas.
+
+![Liczność klas w podziałach zbioru klasyfikacyjnego](img/dataset/classification_v1_classes.png)
+
+### Zbiór detekcyjny — `data/splits/detection_v1.json`
+
+Grupą jest seria zdjęć. Pełne pokrycie 52 klas w każdym podziale jest tu niemożliwe: karty
+6♠, 7♠ i 8♠ występują tylko w jednej serii, 23 kolejne — w dwóch, a seria zawiera 4–10 kart.
+Detektor w projekcie jest jednoklasowy („karta”), więc rozkład 52 klas nie wpływa na jego
+ocenę; rozpoznawanie klas oceniane jest na zbiorze klasyfikacyjnym. Kryterium dla tego zbioru
+to udział każdego podziału w granicach ±5 pp od 70 / 15 / 15%. Przydział serii jest losowany
+(ziarno 42); przyjęto pierwszy spełniający kryterium (próba nr 1, licząc od 0).
+
+| | train | val | test |
+|---|---|---|---|
+| Obrazy | 302 (68,3%) | 65 (14,7%) | 75 (17,0%) |
+| Serie | 23 | 4 | 4 |
+| Ramki | 1320 | 317 | 315 |
+| Klasy obecne | 52 | 21 | 17 |
+
+Ograniczenie: test detektora obejmuje tylko 4 niezależne sceny.
+
+![Liczność klas w podziałach zbioru detekcyjnego](img/dataset/detection_v1_classes.png)
+
+---
+
+## Weryfikacja rozłączności (`F2-T8`)
+
+Weryfikację wykonuje `scripts/verify_splits.py`. Jest niezależna od numerów grup zapisanych
+w plikach podziałów: MD5, pHash i odległości pikselowe liczone są od nowa z obrazów
+wskazanych w pliku podziału. Pełne raporty: `data/splits/classification_v1_verification.md`
+i `data/splits/detection_v1_verification.md`.
+
+| Kontrola (wymagane zero) | Klasyfikacja | Detekcja |
+|---|---|---|
+| Plik w więcej niż jednym podziale | 0 | 0 |
+| Plik z listy nieobecny na dysku | 0 | 0 |
+| Identyczne pliki (MD5) w różnych podziałach | 0 | 0 |
+| Kopie wg reguły roboczej w różnych podziałach | 0 | 0 |
+| Seria zdjęć w więcej niż jednym podziale | — | 0 |
+
+**Wynik: brak przecieku w obu zbiorach.**
+
+Pary podobne między podziałami pozostają, ale wszystkie mają różne etykiety — to różne karty
+o podobnym wyglądzie całego obrazu (np. karty jednej talii z tym samym tłem):
+
+| Zbiór | pHash ≤ 4 | pHash ≤ 10 | odległość pikselowa ≤ 150 | w tym z tą samą etykietą |
+|---|---|---|---|---|
+| Klasyfikacja | 211 | 8117 | 134 | 0 przy pHash ≤ 4 i przy odległości ≤ 150 |
+| Detekcja | 0 | 2 | 2 | 0 |
+
+Przy pHash 6–10 występują pary o tej samej etykiecie (1621 przy pHash ≤ 10); to różne
+zdjęcia tej samej karty, odróżnialne pikselowo (odległość > 150). Obejrzano 9 najbliższych
+par między podziałami (pHash 0 lub odległość ≤ 60) — wszystkie to różne karty jednej talii
+z poprawnymi etykietami.
+
+Pierwsza wersja weryfikacji przeszła wszystkie kontrole, ale stosowała tę samą regułę, którą
+zbudowano podział, więc nie mogła wykazać jej błędów. Dopiero przegląd par z innego
+kryterium (identyczny pHash) ujawnił 2 kopie przeskalowane lub przycięte w train i val
+oraz obraz damy pik w katalogu Q♦. Reguła została rozszerzona, plik wykluczony, a podział
+zbudowany i zweryfikowany ponownie.
+
+---
+
+## Odtworzenie zbioru od zera
+
+Wymagania: środowisko z `requirements.txt`, token API Kaggle (README, sekcja 9) oraz
+archiwum zbioru detekcyjnego pobrane ręcznie z Roboflow Universe (wersja 3, eksport YOLOv8).
+
+```bash
+# 1. pobranie i rozpakowanie (sumy SHA-256 zapisywane w data/metadata/sources.md)
+python scripts/download_data.py classification
+python scripts/download_data.py detection --archive "poker cards.v3i.yolov8.zip"
+
+# 2. audyt surowego i oczyszczonego zbioru (opcjonalnie - do wglądu)
+python scripts/audit_dataset.py classification
+python scripts/audit_dataset.py classification --clean
+python scripts/audit_dataset.py detection
+
+# 3. podziały i ich weryfikacja
+python scripts/build_splits.py classification
+python scripts/build_splits.py detection
+python scripts/verify_splits.py classification
+python scripts/verify_splits.py detection
+```
+
+Sumy kontrolne archiwów:
+
+| Zbiór | SHA-256 archiwum |
+|---|---|
+| klasyfikacyjny | `f824641f1cedc5fa9996342cd09b0314de26a5f3fd34fc1e9103197bbd50ac63` |
+| detekcyjny | `c3a210f45945d459fd5db17196628bd48e19f7eda3149599f63fc985d0d7b5f7` |
+
+Przy tych samych archiwach, liście wykluczeń i konfiguracji skrypt `build_splits.py`
+odtwarza pliki podziałów bajt w bajt (sprawdzone dwukrotnym uruchomieniem).

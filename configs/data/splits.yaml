@@ -4,6 +4,8 @@
 
 audit_config: configs/data/audit.yaml
 output_dir: data/splits
+# wykresy liczności klas do dokumentacji zbioru
+figure_dir: docs/img/dataset
 version: v1
 seed: 42
 

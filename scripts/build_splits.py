@@ -16,6 +16,10 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import yaml
 
 from cardvision import labels
@@ -133,6 +137,25 @@ def check_disjoint(groups: list[int], split_of: list[str]) -> None:
             raise AssertionError(f"Grupa {g} w podziałach {seen[g]} i {s}")
 
 
+def plot_classes(path: Path, entries, split_of, unit: str) -> None:
+    """Liczność klas w każdym podziale - wykres do opisu zbioru w pracy (F2-T9)."""
+    fig, axes = plt.subplots(len(SPLIT_NAMES), 1, figsize=(14, 2.6 * len(SPLIT_NAMES)))
+    for ax, name in zip(axes, SPLIT_NAMES):
+        counts = Counter()
+        for e, s in zip(entries, split_of):
+            if s == name:
+                counts.update(e["classes"] if "classes" in e else [e["label"]])
+        values = [counts[c] for c in labels.CARDS]
+        ax.bar(range(len(values)), values, color="#4c72b0")
+        ax.set_xticks(range(len(values)), labels.CARDS, rotation=90, fontsize=7)
+        ax.set_ylabel(unit)
+        ax.set_title(f"{name}: {sum(s == name for s in split_of)} obrazów, "
+                     f"na klasę min {min(values)}, max {max(values)}", fontsize=9)
+    fig.tight_layout()
+    fig.savefig(path, dpi=120)
+    plt.close(fig)
+
+
 def write_split(path: Path, header: dict, entries, split_of) -> None:
     """JSON z jednym plikiem na wiersz - czytelny w diffie przy zmianie podziału."""
     lines = ["{"]
@@ -188,6 +211,10 @@ def main(argv: list[str] | None = None) -> int:
     out = REPO_ROOT / cfg["output_dir"] / f"{args.dataset}_{cfg['version']}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     write_split(out, header, entries, split_of)
+    figure = REPO_ROOT / cfg["figure_dir"] / f"{args.dataset}_{cfg['version']}_classes.png"
+    figure.parent.mkdir(parents=True, exist_ok=True)
+    unit = "obrazy" if args.dataset == "classification" else "obrazy z daną kartą"
+    plot_classes(figure, entries, split_of, unit)
     print(json.dumps(header, ensure_ascii=False, indent=2))
     print(f"Zapisano {out.relative_to(REPO_ROOT).as_posix()}")
     return 0
