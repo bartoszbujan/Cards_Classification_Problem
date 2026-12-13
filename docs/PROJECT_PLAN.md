@@ -795,7 +795,11 @@ zasadność augmentacji obrotem o 180° (sekcja 6.2), porównywalność z public
   „wyniki zmierzone na jednym wzorze talii" trafia wprost do rozdziału o ograniczeniach
   pracy — jest to uczciwy wynik, nie brak.
 
-`[DO WERYFIKACJI]` — liczba i właściwości posiadanych talii; uzupełnić po wykonaniu `F1-T6`.
+**Wynik weryfikacji (`F1-T6`, 2026-12-13):** dwie talie — Piatnik „Wheels" Bridge (format
+bridge, indeksy w czterech rogach) i Bicycle Standard (format poker, indeksy w dwóch rogach),
+obie dwukolorowe, papierowe, nowe. Talią główną jest Bicycle; Piatnik służy wyłącznie
+do testu generalizacji międzytaliowej (X3 wykonalne). Szczegóły i konsekwencje
+(m.in. różne proporcje kart) w `docs/DATASET.md`.
 
 ### 5.8 Licencje i uczciwość źródeł
 
@@ -823,13 +827,16 @@ osobno.
 #### Obrót o 180° — **TAK, kluczowa**
 
 - **Sens:** karta leżąca na stole jest równie prawdopodobna „do góry nogami".
-- **Dlaczego bezpieczna:** standardowe karty są projektowane jako **symetryczne względem
-  obrotu o 180°** — figury są dwugłowe, a układ oczek na kartach numerycznych jest
-  zaprojektowany tak, by po obrocie wyglądał tak samo. Obrót o 180° daje więc obraz
-  wizualnie prawidłowy.
-- **Ryzyko:** żadne, przy założeniu standardowej talii. **`[DO WERYFIKACJI]` — sprawdź
-  wizualnie na posiadanych taliach (`F1-T6`), czy obrót o 180° faktycznie nie zmienia
-  wyglądu**; nietypowe talie bywają asymetryczne.
+- **Dlaczego bezpieczna:** korekcja perspektywy ustawia kartę pionowo, ale nie rozróżnia
+  góry od dołu, więc w danych wejściowych klasyfikatora występują obie orientacje.
+  Obraz obrócony o 180° jest dokładnie tym, co system zobaczy dla odwróconej karty —
+  augmentacja odwzorowuje rzeczywistą zmienność i **nie wymaga symetrii karty**.
+- **Uwaga (weryfikacja `F1-T6`):** karty nie są w całości symetryczne — symetryczne są
+  figury, indeksy narożne i karty o parzystej liczbie oczek, natomiast karty o nieparzystej
+  liczbie oczek (łącznie z asami) i asy pik z logo producenta wyglądają po obrocie inaczej.
+  Pierwotne uzasadnienie „pełną symetrią kart" było więc nieścisłe; wniosek o stosowaniu
+  augmentacji pozostaje bez zmian (`docs/DATASET.md`, sekcja „Talie").
+- **Ryzyko:** brak przy klasyfikatorze uczonym na wycinkach w obu orientacjach.
 - **Parametry:** prawdopodobieństwo 0,5.
 
 #### Odbicie lustrzane poziome / pionowe — **NIE**

@@ -49,8 +49,8 @@ pomiary** — do planowania sesji, nie do raportowania.
 | Faza | Temat | Szacunek | Status | Uwagi |
 |---|---|---|---|---|
 | F0 | Analiza wymagań i plan | — | **ukończona** | `PROJECT_PLAN.md`, `README.md` |
-| F1 | Środowisko i szkielet projektu | 8–10 h | w toku | bieżąca |
-| F2 | Dane: pozyskanie i audyt | 10–14 h | nierozpoczęta | kryterium: zero kolizji pHash |
+| F1 | Środowisko i szkielet projektu | 8–10 h | **ukończona** | |
+| F2 | Dane: pozyskanie i audyt | 10–14 h | **następna do realizacji** | kryterium: zero kolizji pHash |
 | F3 | Preprocessing, geometria, detektor klasyczny | 12–16 h | nierozpoczęta | |
 | F4 | Klasyfikator kart | 14–18 h | nierozpoczęta | rdzeń tematu pracy |
 | F5 | Detektor YOLO | 12–16 h | nierozpoczęta | |
@@ -228,12 +228,12 @@ można pisać kod bez późniejszej reorganizacji.
 - [x] F1-T3 — Pozostałe zależności i `requirements.txt`
 - [x] F1-T4 — Struktura katalogów i `.gitignore`
 - [x] F1-T5 — Pakiet instalowalny (`pyproject.toml`)
-- [ ] F1-T6 — Weryfikacja posiadanych talii
+- [x] F1-T6 — Weryfikacja posiadanych talii
 - [x] F1-T7 — Moduł etykiet `labels.py`
 - [x] F1-T8 — Testy jednostkowe `labels.py`
 - [x] F1-T9 — Ziarno losowe i katalog przebiegu
 - [x] F1-T10 — Konfiguracja `pytest` i dziennik prac
-- [ ] F1-T11 — Pierwszy commit kodu i repozytorium zdalne
+- [x] F1-T11 — Pierwszy commit kodu i repozytorium zdalne
 
 ### Zadania
 
