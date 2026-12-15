@@ -7,6 +7,7 @@ import pytest
 import yaml
 
 from cardvision.detection.base import Detection
+from cardvision.detection.contour import ContourDetector
 from cardvision.geometry.corners import CornerConfig, card_angle, find_corners, order_corners
 from cardvision.geometry.rectify import RectifyConfig, crop_card, rectify, warp_card
 
@@ -146,12 +147,13 @@ def test_corner_config_rejects_invalid(kwargs):
 # prostowanie (F3-T7)
 
 def _quadrant_card(w=200, h=280) -> np.ndarray:
-    """Karta w pionie z różnymi kolorami ćwiartek - pozwala sprawdzić obrót i odbicie."""
-    card = np.zeros((h, w, 3), np.uint8)
-    card[: h // 2, : w // 2] = (0, 0, 255)       # lewa górna: czerwona
-    card[: h // 2, w // 2:] = (0, 255, 0)        # prawa górna: zielona
-    card[h // 2:, : w // 2] = (255, 0, 0)        # lewa dolna: niebieska
-    card[h // 2:, w // 2:] = (255, 255, 255)     # prawa dolna: biała
+    """Biała karta w pionie z plamą innego koloru w każdej ćwiartce - pozwala sprawdzić
+    obrót i odbicie. Tło jasne jak w prawdziwej karcie, żeby wykrył ją detektor konturowy."""
+    card = np.full((h, w, 3), 235, np.uint8)
+    colors = [(0, 0, 255), (0, 255, 0), (255, 0, 0), (0, 0, 0)]   # czerw., ziel., nieb., czarna
+    for (fx, fy), color in zip([(1, 1), (3, 1), (1, 3), (3, 3)], colors):
+        cx, cy = fx * w // 4, fy * h // 4
+        card[cy - h // 8: cy + h // 8, cx - w // 8: cx + w // 8] = color
     return card
 
 
@@ -241,3 +243,126 @@ def test_rectify_config_from_repo_yaml():
 def test_rectify_config_rejects_invalid(kwargs):
     with pytest.raises(ValueError):
         RectifyConfig(**kwargs)
+
+
+# odtworzenie karty zniekształconej znaną homografią (F3-T8)
+
+CARD_W, CARD_H = 200, 280
+OUT = (160, 224)
+
+# czworokąty, na które rzutowana jest karta (TL, TR, BR, BL) - obrót, skos, silna perspektywa
+KNOWN_QUADS = {
+    "na_wprost": [[300, 210], [500, 210], [500, 490], [300, 490]],
+    "obrot_30": _card(400, 350, short=200, angle=30).tolist(),
+    "perspektywa_gora": [[330, 180], [470, 180], [540, 520], [260, 520]],
+    "perspektywa_bok": [[280, 220], [520, 170], [520, 560], [280, 480]],
+    "skos": [[250, 200], [450, 240], [520, 520], [320, 480]],
+    "poziomo": _card(400, 350, short=200, angle=90).tolist(),
+    "poziomo_perspektywa": [[220, 400], [230, 250], [580, 230], [570, 430]],
+}
+
+
+def _project(quad_name: str, size=(800, 700)):
+    """Scena z kartą zniekształconą znaną homografią H (karta -> scena)."""
+    card = _quadrant_card(CARD_W, CARD_H)
+    src = np.array([[0, 0], [CARD_W, 0], [CARD_W, CARD_H], [0, CARD_H]], np.float32)
+    dst = np.array(KNOWN_QUADS[quad_name], np.float32)
+    h_known = cv2.getPerspectiveTransform(src, dst)
+    scene = cv2.warpPerspective(card, h_known, size, borderValue=(40, 40, 40))
+    return scene, dst, h_known
+
+
+def _rot180(colors):
+    return [colors[3], colors[2], colors[1], colors[0]]
+
+
+def _scene_contour(scene: np.ndarray) -> np.ndarray:
+    """Największy kontur maski sceny - kontur rzeczywisty (piksele), bez filtrów detektora."""
+    mask = ContourDetector().binarize(scene)
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    return max(contours, key=cv2.contourArea).reshape(-1, 2)
+
+
+def _assert_recovered(res, dst, h_known):
+    """Narożniki przy znanych, homografia odwrotna do znanej, obraz zgodny z kartą."""
+    assert res.rectified and res.method == "polygon"
+
+    # tolerancja 4 px (~2% boku karty) - kontur pikselowy nie leży dokładnie na czworokącie
+    err = np.linalg.norm(np.sort(res.corners, axis=0) - np.sort(dst, axis=0), axis=1)
+    assert err.max() < 4.0, err
+
+    # złożenie: karta -> scena (znana H) -> wycinek (wyznaczona) to skalowanie karty
+    # do rozmiaru wycinka, z dokładnością do obrotu o 180 stopni
+    composed = res.homography @ h_known
+    composed /= composed[2, 2]
+    card_corners = np.array([[0, 0], [CARD_W, 0], [CARD_W, CARD_H], [0, CARD_H]], np.float64)
+    mapped = cv2.perspectiveTransform(card_corners.reshape(-1, 1, 2), composed).reshape(-1, 2)
+    target = np.array([[0, 0], [OUT[0], 0], [OUT[0], OUT[1]], [0, OUT[1]]], np.float64)
+    errs = [np.abs(mapped - t).max() for t in (target, np.roll(target, 2, axis=0))]
+    assert min(errs) < 4.0, errs
+
+    # obraz: ćwiartki na swoich miejscach (albo całość obrócona o 180 stopni, nigdy o 90
+    # ani odbita), a średnia różnica pikseli niewielka
+    reference = cv2.resize(_quadrant_card(CARD_W, CARD_H), OUT, interpolation=cv2.INTER_AREA)
+    got = _quadrant_colors(res.image)
+    expected = _quadrant_colors(reference)
+    assert got in (expected, _rot180(expected)), got
+    if got != expected:
+        reference = cv2.rotate(reference, cv2.ROTATE_180)
+    diff = np.abs(res.image.astype(int) - reference.astype(int)).mean()
+    assert diff < 8, diff
+
+
+@pytest.mark.parametrize("quad_name", list(KNOWN_QUADS))
+def test_known_homography_is_recovered(quad_name):
+    """Kontur z obrazu -> narożniki -> prostowanie odtwarza kartę sprzed zniekształcenia."""
+    scene, dst, h_known = _project(quad_name)
+    contour = _scene_contour(scene)
+    bbox = tuple(contour.min(axis=0)) + tuple(contour.max(axis=0))
+    _assert_recovered(rectify(scene, Detection(bbox, 1.0, contour=contour)), dst, h_known)
+
+
+@pytest.mark.parametrize("quad_name", ["na_wprost", "obrot_30", "poziomo"])
+def test_known_homography_is_recovered_through_detector(quad_name):
+    """Cały przepływ z detektorem konturowym. Tylko przypadki bez silnej perspektywy:
+    filtry prostokątności i proporcji odnoszą się do obróconego prostokąta i odrzucają
+    trapez widziany pod dużym kątem (ograniczenie z F3-T8, do decyzji)."""
+    scene, dst, h_known = _project(quad_name)
+    dets = ContourDetector().detect(scene)
+    assert len(dets) == 1
+    _assert_recovered(rectify(scene, dets[0]), dst, h_known)
+
+
+@pytest.mark.parametrize("quad_name", ["poziomo", "poziomo_perspektywa"])
+def test_horizontal_card_is_not_left_lying(quad_name):
+    """Regresja z tabeli problemów Fazy 3: karta leżąca poziomo ma wyjść w pionie."""
+    scene, dst, _ = _project(quad_name)
+    bbox = tuple(dst.min(axis=0)) + tuple(dst.max(axis=0))
+    res = rectify(scene, Detection(bbox, 0.9, contour=dst))
+    expected = _quadrant_colors(cv2.resize(_quadrant_card(CARD_W, CARD_H), OUT))
+    assert _quadrant_colors(res.image) in (expected, _rot180(expected))
+
+
+def test_mirrored_corner_order_would_be_detected():
+    """Kontrola samego testu: odbite narożniki dają obraz, który test odrzuca."""
+    scene, dst, _ = _project("obrot_30")
+    corners = order_corners(dst)
+    mirrored = corners[[1, 0, 3, 2]]
+    out, _ = warp_card(scene, mirrored, OUT)
+    expected = _quadrant_colors(cv2.resize(_quadrant_card(CARD_W, CARD_H), OUT))
+    assert _quadrant_colors(out) not in (expected, _rot180(expected))
+
+
+@pytest.mark.parametrize(
+    "contour",
+    [
+        [[100, 100], [200, 200], [300, 300], [400, 400]],   # współliniowe
+        [[100, 100], [100, 100], [100, 100], [100, 100]],   # jeden punkt
+        cv2.ellipse2Poly((300, 300), (120, 160), 0, 0, 360, 5).tolist(),   # bez narożników
+    ],
+)
+def test_degenerate_contour_falls_back_to_crop(contour):
+    scene = np.full((600, 600, 3), 40, np.uint8)
+    res = rectify(scene, Detection((100, 100, 420, 470), 0.5, contour=contour))
+    assert not res.rectified and res.method == "crop"
+    assert res.image.shape == (OUT[1], OUT[0], 3)
