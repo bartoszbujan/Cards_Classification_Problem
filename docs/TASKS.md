@@ -505,7 +505,7 @@ jest jednocześnie baseline'em dla E7 i zabezpieczeniem na wypadek problemów z 
 - [x] F3-T1 — Jednolite źródło obrazów
 - [x] F3-T2 — Preprocessing podstawowy
 - [x] F3-T3 — Testy preprocessingu
-- [ ] F3-T4 — Interfejs `CardDetector`
+- [x] F3-T4 — Interfejs `CardDetector`
 - [ ] F3-T5 — Detektor konturowy
 - [ ] F3-T6 — Wykrywanie i porządkowanie narożników
 - [ ] F3-T7 — Prostowanie perspektywy
