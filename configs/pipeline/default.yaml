@@ -18,7 +18,8 @@ geometry:
     pad_value: 114
 
 quality:
-  # wartości startowe z pomiaru na 39 wycinkach zdjęć własnych (F3-T9): ostre karty >= 210,
-  # rozmyte sigma >= 2 <= 37; jasność oryginałów >= 107, przyciemnionych do 30% <= 62
-  min_sharpness: 100      # wariancja laplasjanu wycinka 160x224
+  # wartości startowe z pomiaru na 39 wycinkach zdjęć własnych (F3-T9). Ostrość względem
+  # kontrastu: ostre karty >= 0,135, rozmyte sigma = 1 <= 0,154 (mediana 0,05), sigma = 2
+  # <= 0,024. Jasność: oryginały >= 107, przyciemnione do 30% <= 62
+  min_sharpness: 0.12     # wariancja laplasjanu / wariancja jasności wycinka 160x224
   min_brightness: 70      # średnia jasność wycinka, 0-255

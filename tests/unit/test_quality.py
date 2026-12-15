@@ -11,6 +11,7 @@ from cardvision.preprocessing.quality import (
     QualityConfig,
     assess,
     brightness,
+    laplacian_variance,
     sharpness,
 )
 
@@ -46,6 +47,17 @@ def test_uniform_image_has_zero_sharpness():
     assert sharpness(np.full((50, 50, 3), 128, np.uint8)) == 0.0
 
 
+@pytest.mark.parametrize("factor", [0.5, 0.3, 0.15])
+def test_sharpness_does_not_depend_on_brightness(factor):
+    """Przyciemniony, ale ostry wycinek nie może wyglądać na rozmyty."""
+    img = _card_crop()
+    dark = np.round(img * factor).astype(np.uint8)
+    assert sharpness(dark) == pytest.approx(sharpness(img), rel=0.1)
+    assert not assess(dark, QualityConfig(min_brightness=0)).warnings
+    # surowa wariancja laplasjanu spada z kwadratem kontrastu - stąd normalizacja
+    assert laplacian_variance(dark) < (factor + 0.05) ** 2 * laplacian_variance(img)
+
+
 def test_brightness():
     assert brightness(np.full((10, 10, 3), 200, np.uint8)) == pytest.approx(200)
     assert brightness(np.zeros((10, 10), np.uint8)) == 0.0
@@ -56,7 +68,7 @@ def test_brightness():
 def test_assess_sharp_card_is_ok():
     report = assess(_card_crop())
     assert report.ok and report.warnings == ()
-    assert report.sharpness > 100 and report.brightness > 70
+    assert report.sharpness > 0.12 and report.brightness > 70
 
 
 def test_assess_warnings():
@@ -71,7 +83,7 @@ def test_assess_warnings():
 def test_config_from_repo_yaml():
     data = yaml.safe_load((REPO_ROOT / "configs" / "pipeline" / "default.yaml").read_text("utf-8"))
     cfg = QualityConfig(**data["quality"])
-    assert (cfg.min_sharpness, cfg.min_brightness) == (100, 70)
+    assert (cfg.min_sharpness, cfg.min_brightness) == (0.12, 70)
 
 
 @pytest.mark.parametrize("kwargs", [{"min_sharpness": -1}, {"min_brightness": 300}, {"min_brightness": -5}])
