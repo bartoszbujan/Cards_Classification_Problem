@@ -2,7 +2,7 @@
 
 **Projekt:** „Zastosowanie narzędzi sztucznej inteligencji do klasyfikacji kart do gry"
 **Dokument nadrzędny:** [`PROJECT_PLAN.md`](PROJECT_PLAN.md)
-**Wersja:** 1.1 (2026-10-06, ostatnia zmiana: 2026-12-13)
+**Wersja:** 1.2 (2026-10-06, ostatnia zmiana: 2026-12-15)
 
 ---
 
@@ -54,16 +54,16 @@ pomiary** — do planowania sesji, nie do raportowania.
 | F3 | Preprocessing, geometria, detektor klasyczny | 12–16 h | nierozpoczęta | |
 | F4 | Klasyfikator kart | 14–18 h | nierozpoczęta | rdzeń tematu pracy |
 | F5 | Detektor YOLO | 12–16 h | nierozpoczęta | |
-| **F6** | **Integracja end-to-end** | 10–12 h | nierozpoczęta | **kamień milowy: MVP** |
+| **F6** | **Integracja end-to-end** | 13–16 h | nierozpoczęta | **kamień milowy: MVP** |
 | F7 | Własny zbiór testowy | 10–14 h | nierozpoczęta | wymaga talii z `F1-T6` |
 | F8 | Confidence, kalibracja, obsługa błędów | 10–12 h | nierozpoczęta | |
 | F9 | Eksperymenty klasyfikacji (E1–E4, E8) | 20–26 h | nierozpoczęta | |
 | F10 | Eksperymenty systemowe (E5–E7, E9–E12) | 20–26 h | nierozpoczęta | |
 | F11 | Aplikacja GUI | 16–20 h | nierozpoczęta | |
 | ~~F12~~ | ~~Tryb kamery i czas rzeczywisty~~ | — | **wyłączona z zakresu** | decyzja 2026-11-30, harmonogram — `PROJECT_PLAN.md`, ustalenie 5 |
-| F13 | Testy i jakość kodu | 8–12 h | nierozpoczęta | testy krytyczne powstają wcześniej |
+| F13 | Testy i jakość kodu | 9–13 h | nierozpoczęta | testy krytyczne powstają wcześniej |
 | F14 | Rozszerzenia | 0–20 h | nierozpoczęta | **opcjonalna** |
-| F15 | Finalizacja i materiały do pracy | 12–16 h | nierozpoczęta | |
+| F15 | Finalizacja i materiały do pracy | 15–19 h | nierozpoczęta | |
 
 ### Kolejność i zależności
 
@@ -859,6 +859,8 @@ Po tej fazie projekt jest obronny.
 - [ ] F6-T7 — Testy przypadków brzegowych
 - [ ] F6-T8 — Scenariusze praktyczne P1–P4
 - [ ] F6-T9 — Przykłady i pierwsze wydanie z wagami
+- [ ] F6-T10 — Zapasowe źródło danych publicznych w wydaniu
+- [ ] F6-T11 — Automatyczne sprawdzenie na CPU (GitHub Actions)
 
 ### Zadania
 
@@ -946,6 +948,36 @@ Po tej fazie projekt jest obronny.
 - **Gotowe, gdy:** na świeżym klonie wystarczą: instalacja, `download_models.py`
   i `predict.py --input examples/`, żeby dostać listę kart.
 - **Zależy od:** F6-T5
+
+#### F6-T10 — Zapasowe źródło danych publicznych w wydaniu · 1,5 h
+- **Cel:** odtworzenie wyników niezależne od dostępności Kaggle i Roboflow oraz od kluczy
+  API (sekcja 14.6, punkt 4).
+- **Kroki:**
+  1. Ponownie sprawdzić licencje obu zbiorów (CC0, CC BY 4.0) pod kątem redystrybucji.
+  2. Dołączyć archiwa z `data/raw/archives/` do wydania repozytorium; w opisie wydania
+     podać źródło, autorów i licencję każdego zbioru.
+  3. `download_data.py --source release`: pobranie archiwów z wydania, kontrola SHA-256
+     z `data/metadata/sources.md`, dalej ta sama ścieżka co przy imporcie archiwum.
+  4. README, sekcja „Dane": opis obu źródeł pobierania.
+- **Rezultat:** archiwa w wydaniu, opcja `--source release`.
+- **Gotowe, gdy:** na świeżym klonie, bez konta Kaggle, `download_data.py --source release`
+  odtwarza `data/raw/` z sumami zgodnymi z `sources.md`.
+- **Zależy od:** F6-T9
+
+#### F6-T11 — Automatyczne sprawdzenie na CPU (GitHub Actions) · 2 h
+- **Cel:** wychwytywanie zależności od lokalnej maszyny na bieżąco, a nie dopiero w F15-T5.
+- **Kroki:**
+  1. Workflow w `.github/workflows/`: Python 3.12, PyTorch w wariancie CPU, instalacja
+     z `requirements.txt` i pakietu, pamięć podręczna pip.
+  2. Uruchomienie `pytest` (bez testów wymagających GPU lub pełnych danych — oznaczyć je
+     markerem i pomijać).
+  3. `download_models.py` i `predict.py --input examples/` — sprawdzenie, że demonstracja
+     kończy się bez błędu i wypisuje karty.
+  4. Status sprawdzenia widoczny w README.
+- **Rezultat:** plik workflow, znaczek statusu w README.
+- **Gotowe, gdy:** sprawdzenie przechodzi na `main`; celowo usunięta zależność
+  z `requirements.txt` powoduje jego niepowodzenie.
+- **Zależy od:** F6-T9
 
 **Weryfikacja fazy:**
 ```
@@ -1067,8 +1099,10 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 
 #### F7-T11 — Decyzja o publikacji zbioru własnego · 0,5 h
 - **Cel:** jasność, co osoba z zewnątrz może odtworzyć (sekcja 14.6).
-- **Kroki:** zdecydować: publikacja (plik wydania lub Zenodo, z licencją) albo brak
-  publikacji; w drugim przypadku wypisać eksperymenty, których nie da się odtworzyć
+- **Kroki:** zdecydować: publikacja (rekomendowana: plik wydania repozytorium, licencja
+  CC BY 4.0; alternatywnie Zenodo) albo brak publikacji; przed publikacją sprawdzić, że
+  zdjęcia nie zawierają danych osobowych ani elementów otoczenia, których nie można
+  upublicznić; w razie braku publikacji wypisać eksperymenty, których nie da się odtworzyć
   z zewnątrz (E5–E7, E10–E12).
 - **Rezultat:** sekcja „Udostępnienie" w `docs/DATASET.md`.
 - **Gotowe, gdy:** decyzja zapisana i uwzględniona w planie README (F15-T4).
@@ -1205,7 +1239,8 @@ procedurą opartą na danych (cele C5, C9, B6).
 - **Cel:** tabele i wykresy publikacyjne generowane z zapisanych wyników, nie ręcznie.
 - **Kroki:** agregacja `summary.json` z przebiegów eksperymentu; średnia ± odchylenie;
   `evaluation/plots.py` — wykresy w PDF/PNG o czcionce dopasowanej do pracy; tabele
-  w Markdown i CSV.
+  w Markdown i CSV; przy każdej tabeli i wykresie plik z listą przebiegów i commitem,
+  z których powstały (sekcja 14.6, punkt 5).
 - **Rezultat:** `scripts/make_report.py`, `src/cardvision/evaluation/plots.py`.
 - **Gotowe, gdy:** raport mini-eksperymentu z F9-T1 generuje tabelę i wykres.
 - **Zależy od:** F9-T1
@@ -1594,6 +1629,7 @@ FPS zmierzony.
 - [ ] F13-T4 — Linter, formater, martwy kod
 - [ ] F13-T5 — Pełny przebieg scenariuszy P1–P10
 - [ ] F13-T6 — Weryfikacja odtwarzalności
+- [ ] F13-T7 — Test deterministycznej ewaluacji
 
 ### Zadania
 
@@ -1640,9 +1676,20 @@ FPS zmierzony.
 - **Kroki:** powtórzyć wybrany przebieg (np. jeden z E1) z zapisanego `config.yaml`;
   porównać metryki.
 - **Rezultat:** wynik porównania w `JOURNAL.md`.
-- **Gotowe, gdy:** wynik jest identyczny (lub różnica mieści się w udokumentowanym
-  niedeterminizmie GPU).
+- **Gotowe, gdy:** wynik mieści się w przedziale średnia ± odchylenie z 3 ziaren
+  zapisanym dla tego wariantu (sekcja 14.6); przy tym samym GPU i trybie deterministycznym
+  oczekiwany jest wynik identyczny.
 - **Zależy od:** —
+
+#### F13-T7 — Test deterministycznej ewaluacji · 1 h
+- **Cel:** podstawa poziomu „Weryfikacja wyników" — te same wagi i dane dają te same metryki.
+- **Kroki:** test: dwie ewaluacje tych samych wag na tym samym podziale dają identyczne
+  `summary.json`; ewaluacja na CPU i GPU daje metryki równe w granicach zaokrąglenia
+  używanego w pracy; usunięcie źródeł losowości w ewaluacji (kolejność plików, tryb
+  `eval()`, brak augmentacji).
+- **Rezultat:** test w `tests/`, opis wyniku w `JOURNAL.md`.
+- **Gotowe, gdy:** test przechodzi; różnica CPU/GPU udokumentowana.
+- **Zależy od:** F10-T10
 
 **Kryterium przejścia:** `pytest` przechodzi w całości; P1–P10 udokumentowane; eksperyment
 odtworzony.
@@ -1740,6 +1787,7 @@ przechodzą.
 - [ ] F15-T8 — Zestawienie ograniczeń systemu
 - [ ] F15-T9 — Kierunki rozwoju
 - [ ] F15-T10 — Finalne wydanie z wagami modeli
+- [ ] F15-T11 — Skrypt `reproduce.py` i trzy poziomy weryfikacji
 
 ### Zadania
 
@@ -1751,7 +1799,8 @@ przechodzą.
 #### F15-T2 — Weryfikacja źródeł liczb · 2 h
 - **Cel:** zasada z sekcji 19.4 — żadnej liczby bez pokrycia.
 - **Kroki:** dla każdej liczby w tekście pracy wskazać katalog w `experiments/`; usunąć
-  lub poprawić liczby bez źródła.
+  lub poprawić liczby bez źródła; przy każdej tabeli i wykresie w pracy podać
+  identyfikator eksperymentu.
 - **Gotowe, gdy:** lista kontrolna liczb jest kompletna.
 
 #### F15-T3 — Rysunek architektury systemu · 2 h
@@ -1760,19 +1809,25 @@ przechodzą.
 - **Gotowe, gdy:** rysunek zgodny z faktycznym kodem.
 
 #### F15-T4 — Uzupełnienie `README.md` · 2 h
-- **Cel:** instrukcja instalacji i uruchomienia od zera na dwóch poziomach z sekcji 14.6.
-- **Kroki:** wymagania (z GPU i bez); instalacja; **„Szybkie sprawdzenie"** — pobranie wag
-  i jedna komenda na `examples/` oraz uruchomienie GUI; **„Odtworzenie wyników"** — kolejne
-  komendy: pobranie danych (z opisem kont/kluczy API), podziały, trening, ewaluacja,
-  `make_report.py`; informacja o dostępności zbioru własnego (F7-T11); aktualizacja
-  statusu projektu.
+- **Cel:** instrukcja instalacji i uruchomienia od zera na trzech poziomach z sekcji 14.6.
+- **Kroki:** wymagania (z GPU i bez); instalacja; **„Demonstracja"** — pobranie wag
+  i jedna komenda na `examples/` oraz uruchomienie GUI; **„Weryfikacja wyników"** —
+  `reproduce.py --level verify` i opis, które liczby w pracy potwierdza; **„Pełne
+  odtworzenie"** — kolejne komendy: pobranie danych (z wydania lub ze źródeł, z opisem
+  kont/kluczy API), podziały, trening, ewaluacja, `make_report.py`, oczekiwany przedział
+  wyników; informacja o dostępności zbioru własnego (F7-T11); aktualizacja statusu
+  projektu.
 - **Gotowe, gdy:** README opisuje stan faktyczny, a nie docelowy.
 
 #### F15-T5 — Instalacja od zera według README · 2 h
 - **Cel:** dowód kompletności dokumentacji.
 - **Kroki:** świeży klon repozytorium w nowym katalogu, nowe środowisko, wykonanie instrukcji
-  krok po kroku; poziom „Szybkie sprawdzenie" także w wariancie CPU; poprawienie każdej luki.
-- **Gotowe, gdy:** system działa po wykonaniu wyłącznie kroków z README.
+  krok po kroku; poziomy „Demonstracja" i „Weryfikacja wyników" w całości, także w wariancie
+  CPU; poziom „Pełne odtworzenie" — pobranie danych, podziały i jeden pełny przebieg
+  treningu (powtarzalność pozostałych potwierdza F13-T6); poprawienie każdej luki.
+- **Gotowe, gdy:** poziomy 1–2 działają po wykonaniu wyłącznie kroków z README, a przebieg
+  z poziomu 3 mieści się w zapisanym przedziale wyników.
+- **Zależy od:** F15-T4, F15-T11
 
 #### F15-T6 — Mapowanie wyników projektu na rozdziały pracy · 1,5 h
 - **Cel:** plan pisania pracy oparty na wynikach.
@@ -1800,9 +1855,28 @@ przechodzą.
 
 #### F15-T10 — Finalne wydanie z wagami modeli · 1 h
 - **Cel:** wersja repozytorium, którą sprawdza promotor i recenzent (sekcja 14.6).
-- **Kroki:** wydanie z finalnymi wagami detektora i klasyfikatora; aktualizacja sum SHA-256
-  i `download_models.py`; tag wersji finalnej wskazujący ten sam commit.
+- **Kroki:** wydanie `v1.0-praca` z finalnymi wagami detektora i klasyfikatora, archiwami
+  zbiorów publicznych (F6-T10) i — jeśli zapadła taka decyzja w F7-T11 — zbiorem własnym;
+  aktualizacja sum SHA-256 i `download_models.py`; tag `v1.0-praca` wskazujący ten sam
+  commit i powołanie się na niego w pracy; sprawdzenie, czy uczelnia wymaga dołączenia
+  kodu do pracy (jeśli tak — archiwum tej wersji).
 - **Gotowe, gdy:** F15-T5 przechodzi na finalnym wydaniu.
+
+#### F15-T11 — Skrypt `reproduce.py` i trzy poziomy weryfikacji · 3 h
+- **Cel:** jedno polecenie dla każdego poziomu z sekcji 14.6.
+- **Kroki:**
+  1. `--level demo`: pobranie wag, `predict.py --input examples/`.
+  2. `--level verify`: dodatkowo pobranie danych (domyślnie z wydania), ewaluacja wag
+     konfiguracji produkcyjnej na zbiorach testowych, porównanie z `summary.json`
+     z katalogu eksperymentu; wypisanie zgodności lub różnic.
+  3. `--level full`: podziały, trening modeli finalnych, ewaluacja, `make_report.py`;
+     porównanie z przedziałem średnia ± odchylenie.
+  4. Każdy krok sprawdza warunki wstępne i przy braku czegoś kończy się czytelnym
+     komunikatem z poleceniem naprawczym.
+- **Rezultat:** `scripts/reproduce.py`.
+- **Gotowe, gdy:** poziomy `demo` i `verify` przechodzą lokalnie i na CPU; `verify`
+  zgłasza różnicę po celowej podmianie wag.
+- **Zależy od:** F10-T10, F13-T7
 
 **DoD projektu:** działający system, komplet eksperymentów, materiały do pracy z pokryciem
 w zapisanych przebiegach, repozytorium instalowalne od zera według własnej instrukcji.

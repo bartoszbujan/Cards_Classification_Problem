@@ -3,8 +3,8 @@
 **Praca inżynierska:** „Zastosowanie narzędzi sztucznej inteligencji do klasyfikacji kart do gry"
 **Autor:** Bartosz Bujanowicz
 **Uczelnia:** Polsko-Japońska Akademia Technik Komputerowych
-**Wersja dokumentu:** 1.2
-**Data:** 2026-09-11 (ostatnia zmiana: 2026-12-13)
+**Wersja dokumentu:** 1.3
+**Data:** 2026-09-11 (ostatnia zmiana: 2026-12-15)
 **Status:** plan przyjęty do realizacji — obowiązuje od Fazy 1
 
 ---
@@ -102,10 +102,11 @@ i trzech doprecyzowujących zakres w trakcie realizacji (punkty 4–6):
    o kierunkach rozwoju.
 
 6. **System ma dać się uruchomić osobie sprawdzającej pracę** (promotor, recenzent)
-   bez trenowania modeli (decyzja z 2026-12-13). Repozytorium zawiera instrukcję
-   instalacji, przykładowe obrazy i skrypt pobierający wytrenowane wagi; pełne odtworzenie
-   treningu i eksperymentów pozostaje możliwe, ale nie jest warunkiem sprawdzenia działania
-   systemu. Szczegóły w sekcji 14.6.
+   bez trenowania modeli (decyzja z 2026-12-13), a także sprawdzić wyniki podane w pracy
+   i w razie potrzeby odtworzyć cały proces od surowych danych (doprecyzowanie
+   z 2026-12-15). Przewidziane są trzy poziomy: demonstracja, weryfikacja wyników
+   na opublikowanych wagach oraz pełne odtworzenie z treningiem — każdy z jednym poleceniem
+   i ścieżką opisaną w README. Szczegóły w sekcji 14.6.
 
 ---
 
@@ -1701,6 +1702,7 @@ Struktura zaproponowana w koncepcji wyjściowej jest sensowna, ale wymaga trzech
 Cards_Classification_Problem/
 │
 ├── README.md                       # opis projektu i instrukcja uruchomienia
+├── .github/workflows/              # automatyczne sprawdzenie na CPU (sekcja 14.6)
 ├── .gitignore                      # (istnieje)
 ├── pyproject.toml                  # metadane pakietu + konfiguracja narzędzi
 ├── requirements.txt                # zależności z przypiętymi wersjami
@@ -1792,6 +1794,7 @@ Cards_Classification_Problem/
 │   ├── evaluate.py
 │   ├── run_experiment.py           # uruchamia eksperyment z pliku YAML
 │   ├── make_report.py              # wykresy i tabele do pracy
+│   ├── reproduce.py                # trzy poziomy weryfikacji z sekcji 14.6
 │   └── run_app.py                  # start GUI
 │
 ├── src/
@@ -1906,6 +1909,11 @@ jąder obliczeniowych, co spowalnia trening. Rekomendacja: włączyć determiniz
 eksperymentów raportowanych w pracy, a dla wstępnych prób pozostawić tryb szybki — i **ten
 fakt odnotować w pracy**, zamiast deklarować pełną powtarzalność bez pokrycia.
 
+Rozróżnienie przyjęte w projekcie: **ewaluacja** gotowych wag ma być w pełni
+deterministyczna (sprawdzane testem `F13-T7`), natomiast wynik **treningu** jest raportowany
+jako średnia ± odchylenie z 3 ziaren i to ten przedział jest kryterium udanego odtworzenia
+(sekcja 14.6).
+
 ### 14.3 Wersjonowanie danych
 
 Bez narzędzi typu DVC, prosto i wystarczająco:
@@ -1938,16 +1946,24 @@ Format wpisu:
 
 ### 14.6 Uruchomienie systemu przez osobę sprawdzającą
 
-Wymaganie (ustalenie 6): promotor lub recenzent ma móc uruchomić działający system
-i sprawdzić jego wynik, bez pobierania zbiorów danych i bez trenowania modeli.
-Przewidziane są dwa poziomy weryfikacji:
+Wymaganie (ustalenie 6): promotor lub recenzent ma móc samodzielnie uruchomić system,
+sprawdzić, że liczby podane w pracy wynikają z udostępnionych modeli, a w razie potrzeby
+odtworzyć cały proces od surowych danych. Przewidziane są trzy poziomy weryfikacji,
+każdy z osobną, sprawdzoną ścieżką w README i jednym poleceniem
+`python scripts/reproduce.py --level <poziom>`:
 
-| Poziom | Co sprawdza | Czego wymaga |
-|---|---|---|
-| **Demonstracja** | czy system działa i rozpoznaje karty | instalacja z `requirements.txt`, `download_models.py`, obrazy z `examples/` |
-| **Odtworzenie wyników** | czy liczby w pracy wynikają z kodu i danych | dodatkowo: pobranie danych, trening, ewaluacja — wg sekcji „Odtworzenie wyników" w README |
+| Poziom | Pytanie, na które odpowiada | Czego wymaga | Orientacyjny czas |
+|---|---|---|---|
+| **1. Demonstracja** (`demo`) | czy system działa i rozpoznaje karty | instalacja z `requirements.txt`, pobranie wag, obrazy z `examples/`; działa na CPU | kilkanaście minut |
+| **2. Weryfikacja wyników** (`verify`) | czy liczby w pracy wynikają z udostępnionych modeli | dodatkowo: pobranie zbiorów testowych i ewaluacja opublikowanych wag; bez treningu | do godziny |
+| **3. Pełne odtworzenie** (`full`) | czy z kodu i danych da się dojść do tych samych wyników | dodatkowo: podziały, trening, ewaluacja, `make_report.py`; zalecane GPU | wiele godzin |
 
-Elementy, które to umożliwiają:
+Poziom 2 jest najważniejszy z punktu widzenia osoby sprawdzającej: nie wymaga treningu,
+a pozwala potwierdzić wyniki modeli finalnych co do cyfry. Obejmuje modele konfiguracji
+produkcyjnej (`F10-T10`); wyniki wariantów porównywanych w eksperymentach E1–E12
+weryfikuje się na poziomie 3.
+
+#### Elementy, które to umożliwiają
 
 1. **Wagi modeli w GitHub Release.** Wytrenowane wagi detektora i klasyfikatora nie trafiają
    do gita, lecz są dołączane jako pliki do wydania (release) repozytorium. Mieszczą się
@@ -1959,22 +1975,61 @@ Elementy, które to umożliwiają:
 3. **Katalog `examples/`** — kilka własnych zdjęć kart (pojedyncza karta, kilka kart,
    karty nachodzące, ujęcie pod kątem), wersjonowanych w gicie. README zawiera jedną komendę
    demonstracyjną: `python scripts/predict.py --input examples/`.
-4. **Sekcja „Odtworzenie wyników" w README** — kolejne komendy od pobrania danych do
-   wygenerowania wykresów (`F15-T4`), sprawdzona na świeżym klonie (`F15-T5`).
-5. **Zbiór własny** — decyzja o jego publikacji zapada w Fazie 7 (`F7-T11`). Jeżeli nie
-   zostanie opublikowany, README i rozdział o ograniczeniach wskazują wprost, których
-   eksperymentów nie da się odtworzyć z zewnątrz (E5–E7, E10–E12).
+4. **Zapasowe źródło danych publicznych** (`F6-T10`). Zbiory z Kaggle i Roboflow mogą
+   zostać usunięte lub zmienione, a ich pobranie wymaga konta i klucza API. Oba mają
+   licencje dopuszczające redystrybucję (CC0 oraz CC BY 4.0 — z podaniem autorstwa),
+   dlatego archiwa w wersji użytej w projekcie są dołączone do wydania repozytorium.
+   `download_data.py --source release` pobiera je stamtąd, a sumy SHA-256 z `sources.md`
+   potwierdzają, że są to te same pliki co w źródle.
+5. **Każda liczba w pracy ma źródło w repozytorium.** Tabele i wykresy do pracy generuje
+   `make_report.py` z plików `experiments/<ID>/metrics/` (`F9-T2`), a nie są one
+   przepisywane ręcznie. Wygenerowane pliki zawierają listę przebiegów i commit, z których
+   powstały, a w pracy przy każdej tabeli i wykresie podany jest identyfikator eksperymentu
+   (`F15-T2`).
+6. **`scripts/reproduce.py`** (`F15-T11`) — jedno polecenie dla każdego poziomu: wykonuje
+   kolejne kroki, a przy braku czegoś (wag, danych, klucza API) zatrzymuje się z czytelnym
+   komunikatem. Na poziomie 2 porównuje uzyskane metryki z zapisanymi w katalogu
+   eksperymentu i wypisuje ewentualne różnice.
+7. **Automatyczne sprawdzenie na czystym środowisku** (`F6-T11`). GitHub Actions przy każdym
+   wypchnięciu instaluje projekt na CPU, uruchamia `pytest` i demonstrację na `examples/`.
+   Wychwytuje to zależności od lokalnej maszyny (ścieżki, niezadeklarowane pakiety) na
+   bieżąco, a nie dopiero przy końcowej instalacji od zera (`F15-T5`).
+8. **Zbiór własny** — decyzja zapada w Fazie 7 (`F7-T11`); rekomendowana jest publikacja
+   w wydaniu repozytorium na licencji CC BY 4.0. Bez niego z zewnątrz nie da się odtworzyć
+   eksperymentów E5–E7 i E10–E12. Jeżeli nie zostanie opublikowany, README i rozdział
+   o ograniczeniach wskazują to wprost.
+9. **Zamrożona wersja do oceny.** Finalne wydanie jest oznaczone tagiem `v1.0-praca`
+   (`F15-T10`); praca powołuje się na ten tag, a nie na gałąź `main`, która może się dalej
+   zmieniać.
 
-Zastrzeżenia:
+#### Co jest powtarzalne, a co nie
+
+- **Ewaluacja jest deterministyczna.** Te same wagi i te same dane dają identyczne metryki,
+  także między CPU a GPU w granicach zaokrąglenia raportowanego w pracy. Jest to
+  sprawdzane testem (`F13-T7`) i stanowi podstawę poziomu 2.
+- **Trening nie jest powtarzalny co do bitu**, nawet przy ustalonym ziarnie (sekcja 14.2) —
+  zwłaszcza na innym modelu GPU lub w innej wersji sterownika. Dlatego eksperymenty
+  raportowane w pracy są wykonywane z 3 ziarnami (sekcja 11.1), a README podaje, że
+  ponowny trening powinien dać wynik w przedziale średnia ± odchylenie, a nie identyczną
+  liczbę (`F13-T6`).
+
+#### Zastrzeżenia
 
 - **Dostęp do repozytorium.** Jeżeli repozytorium pozostaje prywatne, osoba sprawdzająca
   musi otrzymać do niego dostęp — dotyczy to także plików wydania.
-- **Dostęp do danych publicznych.** Pobranie zbiorów z Kaggle lub Roboflow może wymagać
-  konta i klucza API; README opisuje ten krok. Poziom „Demonstracja" go nie wymaga.
+- **Dostęp do danych publicznych.** Pobranie zbiorów bezpośrednio z Kaggle lub Roboflow
+  może wymagać konta i klucza API; README opisuje ten krok. Poziomy 1–2 korzystają
+  z kopii w wydaniu repozytorium i go nie wymagają.
 - **Licencja wag YOLO.** Wagi wytrenowane przy użyciu Ultralytics podlegają warunkom
   licencji AGPL-3.0 (sekcja 4) `[DO WERYFIKACJI]` — sprawdzić przed publikacją wydania.
-- **Brak GPU.** Demonstracja musi działać na CPU (wolniej); `requirements.txt` opisuje
+- **Brak GPU.** Poziomy 1–2 muszą działać na CPU (wolniej); `requirements.txt` opisuje
   wariant instalacji PyTorcha bez CUDA.
+- **Wymagania uczelni.** Do sprawdzenia przed oddaniem pracy: czy kod ma być dodatkowo
+  dołączony do pracy (np. jako archiwum w systemie obsługi prac dyplomowych) — wtedy
+  dołączane jest archiwum wersji `v1.0-praca` (`F15-T10`).
+- **Konteneryzacja (Docker) nie jest przewidziana.** Przy przypiętych wersjach pakietów
+  i wariancie CPU daje niewiele, a dokłada warstwę do utrzymania; można do niej wrócić
+  w Fazie 14, jeśli pojawi się taka potrzeba.
 
 ---
 
@@ -2138,21 +2193,22 @@ obronny. Do Fazy 6 należy dojść bez zbaczania na boki.
 | F3 | Preprocessing, geometria, detektor klasyczny | 12–16 h | 40 h |
 | F4 | Klasyfikator | 14–18 h | 58 h |
 | F5 | Detektor YOLO | 12–16 h | 74 h |
-| **F6** | **Integracja — MVP** | **10–12 h** | **86 h** |
-| F7 | Własny zbiór testowy | 10–14 h | 100 h |
-| F8 | Confidence i obsługa błędów | 10–12 h | 112 h |
-| F9 | Eksperymenty klasyfikacji | 20–26 h | 138 h |
-| F10 | Eksperymenty systemowe | 20–26 h | 164 h |
-| F11 | GUI | 16–20 h | 184 h |
-| ~~F12~~ | ~~Tryb kamery~~ — wyłączona z zakresu | 0 h | 184 h |
-| F13 | Testy i jakość | 8–12 h | 196 h |
-| F14 | Rozszerzenia | 0–20 h | 216 h |
-| F15 | Finalizacja | 12–16 h | 232 h |
+| **F6** | **Integracja — MVP** | **13–16 h** | **90 h** |
+| F7 | Własny zbiór testowy | 10–14 h | 104 h |
+| F8 | Confidence i obsługa błędów | 10–12 h | 116 h |
+| F9 | Eksperymenty klasyfikacji | 20–26 h | 142 h |
+| F10 | Eksperymenty systemowe | 20–26 h | 168 h |
+| F11 | GUI | 16–20 h | 188 h |
+| ~~F12~~ | ~~Tryb kamery~~ — wyłączona z zakresu | 0 h | 188 h |
+| F13 | Testy i jakość | 9–13 h | 201 h |
+| F14 | Rozszerzenia | 0–20 h | 221 h |
+| F15 | Finalizacja | 15–19 h | 240 h |
 
 **To są szacunki nakładu pracy, nie pomiary.** Realnie należy doliczyć narzut na problemy
 techniczne — przyjmij margines 30%. Zakres obowiązkowy (F1–F10, F13, F15) to około
-150–190 h; GUI (F11) dokłada 16–20 h. Wyłączenie Fazy 12 (ustalenie 5) zmniejszyło
-całkowity budżet o 10–14 h.
+155–200 h; GUI (F11) dokłada 16–20 h. Wyłączenie Fazy 12 (ustalenie 5) zmniejszyło
+całkowity budżet o 10–14 h; trzy poziomy weryfikacji z sekcji 14.6 (doprecyzowanie
+z 2026-12-15) zwiększyły go o około 8 h.
 
 ---
 
@@ -2394,7 +2450,7 @@ karty pominięte przez detektor są nie do odzyskania na dalszych etapach.
 **Dlaczego to punkt krytyczny:** po tej fazie projekt jest obronny nawet gdyby prace
 zatrzymały się na dłużej. Wszystko dalsze podnosi jakość, ale nie warunkuje istnienia pracy.
 
-**Szacunek:** 10–12 h
+**Szacunek:** 13–16 h
 
 | ID | Zadanie | h | Wynik |
 |---|---|---|---|
@@ -2407,6 +2463,8 @@ zatrzymały się na dłużej. Wszystko dalsze podnosi jakość, ale nie warunkuj
 | F6-T7 | Testy przypadków brzegowych: brak kart, obraz czarny, plik uszkodzony | 1 | odporność |
 | F6-T8 | Uruchomienie scenariuszy P1–P4 z sekcji 15.4; zapis wyników | 1 | protokół testów |
 | F6-T9 | Katalog `examples/`, `scripts/download_models.py`, pierwsze wydanie z wagami MVP (sekcja 14.6) | 2 | system uruchamialny bez treningu |
+| F6-T10 | Archiwa zbiorów publicznych w wydaniu repozytorium; `download_data.py --source release` | 1,5 | dane niezależne od dostępności Kaggle i Roboflow |
+| F6-T11 | GitHub Actions na CPU: instalacja, `pytest`, demonstracja na `examples/` | 2 | ciągłe sprawdzanie czystej instalacji |
 
 **Weryfikacja:**
 ```
@@ -2450,7 +2508,7 @@ i jakiego materiału naprawdę potrzeba. Korzysta z talii opisanych w `F1-T6`.
 | F7-T8 | Wygenerowanie wycinków klasyfikacyjnych i **ręczne nadanie im etykiet** | 2 | zbiór klasyfikacyjny własny |
 | F7-T9 | Budowa `data/splits/own_test_v1.json` z zachowaniem rozłączności **na poziomie sesji** | 1 | podział własny |
 | F7-T10 | Pierwsza ewaluacja obecnego systemu na własnym zbiorze — punkt odniesienia dla E11 | 1 | wynik `[DO ZMIERZENIA]` |
-| F7-T11 | Decyzja o publikacji zbioru własnego (wydanie / Zenodo) albo opis, których eksperymentów nie da się odtworzyć bez niego | 0,5 | decyzja zapisana w `DATASET.md` |
+| F7-T11 | Decyzja o publikacji zbioru własnego (rekomendacja: wydanie repozytorium, CC BY 4.0) albo opis, których eksperymentów nie da się odtworzyć bez niego | 0,5 | decyzja zapisana w `DATASET.md` |
 
 **Weryfikacja:** liczba obrazów na sesję, kompletność metadanych, rozłączność sesji między
 podziałami.
@@ -2633,7 +2691,7 @@ interfejsu; FPS zmierzony i zapisany.
 **Uwaga:** testy krytyczne (`labels`, geometria, metryki) powstają wcześniej — w fazach,
 w których tworzone są odpowiednie moduły. Ta faza je uzupełnia i domyka.
 
-**Szacunek:** 8–12 h
+**Szacunek:** 9–13 h
 
 | ID | Zadanie | h | Wynik |
 |---|---|---|---|
@@ -2642,7 +2700,8 @@ w których tworzone są odpowiednie moduły. Ta faza je uzupełnia i domyka.
 | F13-T3 | Pomiar pokrycia testami; uzupełnienie luk w modułach krytycznych | 1,5 | raport pokrycia |
 | F13-T4 | Uruchomienie lintera i formatera na całym kodzie; usunięcie martwego kodu | 2 | kod uporządkowany |
 | F13-T5 | Pełny przebieg scenariuszy P1–P10 z protokołem | 1,5 | protokół testów manualnych |
-| F13-T6 | Weryfikacja odtwarzalności: powtórzenie wybranego eksperymentu z zapisanej konfiguracji | 1,5 | dowód reprodukowalności |
+| F13-T6 | Weryfikacja odtwarzalności: powtórzenie wybranego eksperymentu z zapisanej konfiguracji; wynik w przedziale średnia ± odchylenie | 1,5 | dowód reprodukowalności |
+| F13-T7 | Test deterministycznej ewaluacji: dwie ewaluacje tych samych wag (także CPU i GPU) dają te same metryki | 1 | podstawa poziomu „Weryfikacja wyników" |
 
 **DoD fazy:** `pytest` przechodzi w całości; scenariusze P1–P10 udokumentowane; wybrany
 eksperyment odtworzony z zapisanej konfiguracji z tym samym wynikiem.
@@ -2667,20 +2726,21 @@ scenariusze P1–P10 nadal przechodzą.
 
 **Cel:** doprowadzenie repozytorium i materiałów do stanu gotowego do obrony.
 
-**Szacunek:** 12–16 h
+**Szacunek:** 15–19 h
 
 | ID | Zadanie | h | Wynik |
 |---|---|---|---|
 | F15-T1 | Wygenerowanie wszystkich finalnych wykresów i tabel jednym przebiegiem `make_report.py` | 2 | spójne materiały |
-| F15-T2 | Weryfikacja: **każda liczba przeznaczona do pracy ma pokrycie w katalogu eksperymentu** | 2 | brak liczb bez źródła |
+| F15-T2 | Weryfikacja: **każda liczba przeznaczona do pracy ma pokrycie w katalogu eksperymentu**; identyfikator eksperymentu przy każdej tabeli i wykresie | 2 | brak liczb bez źródła |
 | F15-T3 | Rysunek architektury systemu do pracy (schemat pipeline'u) | 2 | ilustracja |
-| F15-T4 | Uzupełnienie `README.md` — instalacja, demonstracja na `examples/`, sekcja „Odtworzenie wyników" | 2 | dokumentacja |
-| F15-T5 | Weryfikacja instrukcji na świeżym klonie: poziom „Demonstracja" (także na CPU) i „Odtworzenie wyników" | 2 | dowód kompletności |
+| F15-T4 | Uzupełnienie `README.md` — instalacja i trzy poziomy weryfikacji z sekcji 14.6 | 2 | dokumentacja |
+| F15-T5 | Weryfikacja instrukcji na świeżym klonie: poziomy 1–2 w całości (także na CPU), poziom 3 w zakresie opisanym w zadaniu | 2 | dowód kompletności |
 | F15-T6 | Mapowanie wyników projektu na rozdziały pracy | 1,5 | plan pisania |
 | F15-T7 | Uporządkowanie repozytorium: usunięcie plików roboczych, sprawdzenie `.gitignore` | 1 | czyste repozytorium |
 | F15-T8 | Zestawienie ograniczeń systemu na podstawie wyników E10 — do rozdziału o ograniczeniach | 1,5 | uczciwa ocena rozwiązania |
 | F15-T9 | Zestawienie kierunków rozwoju na podstawie napotkanych problemów | 1 | rozdział o rozwoju |
-| F15-T10 | Finalne wydanie z wagami modeli i sumami SHA-256; aktualizacja `download_models.py` | 1 | wersja do sprawdzenia |
+| F15-T10 | Finalne wydanie `v1.0-praca` z wagami modeli, danymi i sumami SHA-256; aktualizacja `download_models.py` | 1 | wersja do sprawdzenia |
+| F15-T11 | `scripts/reproduce.py` — trzy poziomy weryfikacji; na poziomie 2 porównanie metryk z zapisanymi | 3 | jedno polecenie na każdy poziom |
 
 **DoD projektu:** działający system, komplet wykonanych eksperymentów, wszystkie materiały
 do pracy wygenerowane i mające pokrycie w zapisanych przebiegach, repozytorium
