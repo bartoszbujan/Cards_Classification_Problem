@@ -7,3 +7,8 @@ preprocessing:
   pad_value: 114
   to_rgb: true
   normalization: imagenet # imagenet | unit | none
+
+geometry:
+  corners:
+    approx_eps: 0.02          # tolerancja approxPolyDP jako ułamek obwodu
+    fallback_max_vertices: 6  # przy 5..6 wierzchołkach przybliżenie minAreaRect
