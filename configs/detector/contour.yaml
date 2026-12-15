@@ -1,0 +1,27 @@
+# Progi detektora konturowego (src/cardvision/detection/contour.py, F3-T5).
+# Wartości startowe - do sprawdzenia przy kontroli wizualnej w F3-T10.
+
+# dłuższy bok obrazu roboczego; jądra i progi pola znaczą to samo niezależnie od rozdzielczości
+work_size: 1024
+blur: 5                   # bok jądra rozmycia Gaussa (nieparzysty); 0 = bez rozmycia
+
+threshold:
+  method: otsu            # otsu | adaptive
+  polarity: bright        # bright: karty jaśniejsze od tła; dark: odwrotnie
+  block_size: 51          # tylko adaptive, nieparzysty
+  c: 10                   # tylko adaptive, stała odejmowana od średniej lokalnej
+
+morph_kernel: 5           # bok jądra domknięcia (close); 0 = bez morfologii
+morph_iterations: 1
+
+filters:
+  # pole konturu jako ułamek pola obrazu
+  min_area: 0.005
+  max_area: 0.90
+  # dłuższy / krótszy bok obróconego prostokąta. Szeroki zakres, bo zbiór detekcyjny
+  # jest rozciągnięty do 640x640 (proporcje kart zniekształcone), a talia bridge ma ~1,56
+  min_aspect: 1.15
+  max_aspect: 1.90
+  # pole konturu / pole obróconego prostokąta; służy też jako det_confidence
+  min_rectangularity: 0.85
+  nms_iou: 0.5
