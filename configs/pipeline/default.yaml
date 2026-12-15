@@ -16,3 +16,9 @@ geometry:
     size: [160, 224]          # [szerokość, wysokość] wycinka karty
     crop_margin: 0.05         # margines cropu awaryjnego (ułamek boku ramki)
     pad_value: 114
+
+quality:
+  # wartości startowe z pomiaru na 39 wycinkach zdjęć własnych (F3-T9): ostre karty >= 210,
+  # rozmyte sigma >= 2 <= 37; jasność oryginałów >= 107, przyciemnionych do 30% <= 62
+  min_sharpness: 100      # wariancja laplasjanu wycinka 160x224
+  min_brightness: 70      # średnia jasność wycinka, 0-255

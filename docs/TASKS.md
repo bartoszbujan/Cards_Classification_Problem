@@ -510,7 +510,7 @@ jest jednocześnie baseline'em dla E7 i zabezpieczeniem na wypadek problemów z 
 - [x] F3-T6 — Wykrywanie i porządkowanie narożników
 - [x] F3-T7 — Prostowanie perspektywy
 - [x] F3-T8 — Testy geometrii
-- [ ] F3-T9 — Filtry jakości obrazu
+- [x] F3-T9 — Filtry jakości obrazu
 - [ ] F3-T10 — Skrypt poglądowy i kontrola wizualna
 
 ### Zadania
