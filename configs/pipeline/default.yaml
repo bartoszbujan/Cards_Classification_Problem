@@ -1,0 +1,9 @@
+# Konfiguracja pipeline'u. Kolejne sekcje (detekcja, prostowanie, klasyfikacja)
+# dochodzą w fazach 3-10; wartości produkcyjne ustalane są w F10-T10.
+
+preprocessing:
+  size: [160, 224]        # [szerokość, wysokość], proporcja karty ~1:1,4
+  mode: letterbox         # letterbox | resize
+  pad_value: 114
+  to_rgb: true
+  normalization: imagenet # imagenet | unit | none
