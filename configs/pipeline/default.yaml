@@ -12,3 +12,7 @@ geometry:
   corners:
     approx_eps: 0.02          # tolerancja approxPolyDP jako ułamek obwodu
     fallback_max_vertices: 6  # przy 5..6 wierzchołkach przybliżenie minAreaRect
+  rectify:
+    size: [160, 224]          # [szerokość, wysokość] wycinka karty
+    crop_margin: 0.05         # margines cropu awaryjnego (ułamek boku ramki)
+    pad_value: 114
