@@ -42,7 +42,9 @@ def order_corners(points) -> np.ndarray:
     (przy remisie - bardziej na lewo). Sama suma i różnica współrzędnych zawodzi przy
     karcie obróconej o ~45 stopni, stąd sortowanie kątowe.
     Karta leżąca poziomo zostaje więc obrócona o 90 stopni; pozostaje niejednoznaczność
-    obrotu o 180 stopni, nieszkodliwa dla symetrycznej karty (plan, sekcja 6.2).
+    obrotu o 180 stopni. Indeksy narożne są względem niej symetryczne, ale cała karta
+    nie (asy, nieparzysta liczba oczek) - dlatego klasyfikator uczy się na obu
+    orientacjach (augmentacja obrotem o 180 stopni, plan, sekcja 6.2).
     """
     pts = np.asarray(points, dtype=np.float64).reshape(-1, 2)
     if pts.shape != (4, 2):

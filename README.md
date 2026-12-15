@@ -3,13 +3,15 @@
 Projekt inżynierski realizujący temat **„Zastosowanie narzędzi sztucznej inteligencji do
 klasyfikacji kart do gry"** (Polsko-Japońska Akademia Technik Komputerowych).
 
-> **Status: ukończone Fazy 1–2; następna — Faza 3 (preprocessing i geometria).**
+> **Status: ukończone Fazy 1–3; następna — Faza 4 (klasyfikator kart).**
 > Faza 1: środowisko, szkielet pakietu `cardvision`, moduł etykiet i narzędzia
 > reprodukowalności. Faza 2: zbiory publiczne pobrane, zaudytowane i oczyszczone,
 > podziały train / val / test rozłączne na poziomie kopii obrazów i serii zdjęć,
-> z weryfikacją braku przecieku (sekcja 9, [DATASET.md](docs/DATASET.md)); 241 testów.
-> System rozpoznawania jeszcze nie działa — komendy predykcji i GUI w sekcji 10 opisują
-> stan docelowy.
+> z weryfikacją braku przecieku (sekcja 9, [DATASET.md](docs/DATASET.md)). Faza 3:
+> wczytywanie obrazów, preprocessing, detektor konturowy, prostowanie perspektywy
+> i kontrola jakości wycinków — karty da się wycinać bez modelu uczonego (sekcja 10);
+> 467 testów. Klasyfikacja jeszcze nie działa — komendy predykcji i GUI w sekcji 10
+> opisują stan docelowy.
 
 ---
 
@@ -393,8 +395,8 @@ Metoda, wyniki audytu i decyzje: [DATASET.md](docs/DATASET.md).
 
 ## 10. Uruchomienie
 
-> Instalacja, pobranie danych i testy działają już teraz; predykcja, GUI i eksperymenty —
-> od Fazy 6.
+> Instalacja, pobranie danych, wycinanie kart i testy działają już teraz; predykcja,
+> GUI i eksperymenty — od Fazy 6.
 
 ```bash
 # instalacja
@@ -408,6 +410,10 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 
 # pobranie danych (sekcja 9)
 python scripts/download_data.py classification
+
+# wycinanie kart bez modelu uczonego: detektor konturowy + prostowanie perspektywy;
+# wycinki, obrazy z konturami i summary.csv w data/interim/preview/
+python scripts/preview_cards.py data/own/decks --recursive
 
 # rozpoznanie kart na zdjęciu
 python scripts/predict.py --input obraz.jpg --config configs/pipeline/default.yaml

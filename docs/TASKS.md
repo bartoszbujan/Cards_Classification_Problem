@@ -51,7 +51,7 @@ pomiary** — do planowania sesji, nie do raportowania.
 | F0 | Analiza wymagań i plan | — | **ukończona** | `PROJECT_PLAN.md`, `README.md` |
 | F1 | Środowisko i szkielet projektu | 8–10 h | **ukończona** | |
 | F2 | Dane: pozyskanie i audyt | 10–14 h | **ukończona** | kryterium: zero kolizji między podziałami — spełnione |
-| F3 | Preprocessing, geometria, detektor klasyczny | 12–16 h | w toku | |
+| F3 | Preprocessing, geometria, detektor klasyczny | 12–16 h | **ukończona** | kryterium: 34/34 wycinki kart w pionie z czytelnym indeksem — spełnione |
 | F4 | Klasyfikator kart | 14–18 h | nierozpoczęta | rdzeń tematu pracy |
 | F5 | Detektor YOLO | 12–16 h | nierozpoczęta | |
 | **F6** | **Integracja end-to-end** | 13–16 h | nierozpoczęta | **kamień milowy: MVP** |
@@ -511,7 +511,7 @@ jest jednocześnie baseline'em dla E7 i zabezpieczeniem na wypadek problemów z 
 - [x] F3-T7 — Prostowanie perspektywy
 - [x] F3-T8 — Testy geometrii
 - [x] F3-T9 — Filtry jakości obrazu
-- [ ] F3-T10 — Skrypt poglądowy i kontrola wizualna
+- [x] F3-T10 — Skrypt poglądowy i kontrola wizualna
 
 ### Zadania
 
@@ -596,9 +596,11 @@ jest jednocześnie baseline'em dla E7 i zabezpieczeniem na wypadek problemów z 
 #### F3-T10 — Skrypt poglądowy i kontrola wizualna · 1,5 h
 - **Cel:** zobaczyć na własne oczy, że wycinki są poprawne.
 - **Kroki:** skrypt: obraz → detekcja → narożniki → prostowanie → zapis wycinków i obrazu
-  z naniesionymi konturami; uruchomić na 20 obrazach ze zbioru publicznego; policzyć
-  poprawnie wyprostowane karty.
-- **Rezultat:** skrypt w `scripts/`, wynik kontroli w `JOURNAL.md`.
+  z naniesionymi konturami; uruchomić na zdjęciach własnych na kontrastowym tle; policzyć
+  poprawnie wyprostowane karty. Zbiór publiczny się do tego nie nadaje: białe karty
+  na białym blacie, na których detektor konturowy praktycznie nie działa (próba
+  w F3-T5, materiał do E7).
+- **Rezultat:** `scripts/preview_cards.py`, wynik kontroli w `JOURNAL.md`.
 - **Gotowe, gdy:** wycinki są kartami w pionie z czytelnym indeksem narożnym.
 - **Zależy od:** F3-T1…T9
 

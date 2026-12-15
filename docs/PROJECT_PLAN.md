@@ -955,7 +955,7 @@ To pytanie pojawia się w koncepcji wyjściowej i odpowiedź jest jednoznacznie 
 
 | Transformacja | Klasyfikator | Detektor | Uzasadnienie skrótowo |
 |---|---|---|---|
-| Obrót 180° | **TAK** (p=0,5) | TAK | karty symetryczne względem obrotu |
+| Obrót 180° | **TAK** (p=0,5) | TAK | prostowanie nie rozróżnia góry od dołu karty |
 | Odbicie poziome | **NIE** | **NIE** | lustrzane cyfry i litery nie istnieją |
 | Odbicie pionowe | **NIE** | **NIE** | jw. |
 | Obrót dowolny | ±15° (z korekcją) / 0–360° (bez) | ±15° | zależne od gałęzi eksperymentu |
@@ -996,10 +996,13 @@ Algorytm:
    Akceptujemy wynik tylko wtedy, gdy otrzymamy **dokładnie 4 wierzchołki** i kontur jest
    wypukły.
 5. **Uporządkowanie narożników** w ustalonej kolejności (lewy górny, prawy górny, prawy
-   dolny, lewy dolny) — na podstawie sum i różnic współrzędnych.
+   dolny, lewy dolny) — sortowanie kątowe wokół środka czworokąta (sumy i różnice
+   współrzędnych dają niejednoznaczny wynik dla karty obróconej o ok. 45°, `F3-T6`).
 6. **Wyznaczenie orientacji:** dłuższy bok musi stać się pionowy, żeby wynik był w stałej
-   proporcji. Zostaje niejednoznaczność obrotu o 180°, ale — jak wykazano w sekcji 6.2 —
-   jest ona nieszkodliwa, bo karta jest względem takiego obrotu symetryczna.
+   proporcji. Zostaje niejednoznaczność obrotu o 180°. Indeks narożny pozostaje wtedy
+   w lewym górnym rogu wycinka (indeksy są w przeciwległych rogach), ale cała karta nie
+   jest symetryczna (asy, karty o nieparzystej liczbie oczek, `F1-T6`) — dlatego
+   klasyfikator uczy się na obu orientacjach (augmentacja obrotem o 180°, sekcja 6.2).
 7. **Transformacja** (`cv2.getPerspectiveTransform` + `cv2.warpPerspective`) do stałego
    rozmiaru wyjściowego, np. 160×224 px (proporcja ≈ 1 : 1,4).
 
@@ -2343,8 +2346,11 @@ z uczeniem detektora.
 
 **Pliki:** `src/cardvision/{io,preprocessing,detection,geometry}/*`, `tests/unit/test_geometry.py`
 
-**Weryfikacja:** na 20 obrazach testowych ze zbioru publicznego uruchomić skrypt poglądowy
-i **obejrzeć wyniki**. Odsetek poprawnie wyprostowanych kart: `[DO ZMIERZENIA]`.
+**Weryfikacja:** uruchomić skrypt poglądowy na zdjęciach własnych na kontrastowym tle
+i **obejrzeć wyniki**. Odsetek poprawnie wyprostowanych kart: **34 / 34** (16 zdjęć
+własnych, ciemne tło, karty rozdzielone; kontrola 2026-12-15).
+Zbiór publiczny odpada: białe karty na białym blacie, na których detektor konturowy
+praktycznie nie działa — to przypadek przypisany YOLO i E7.
 
 **DoD fazy:** dla obrazu z kilkoma kartami na kontrastowym tle system zwraca wyprostowane
 wycinki kart; testy geometrii przechodzą.
