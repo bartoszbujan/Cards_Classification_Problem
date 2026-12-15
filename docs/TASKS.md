@@ -51,7 +51,7 @@ pomiary** — do planowania sesji, nie do raportowania.
 | F0 | Analiza wymagań i plan | — | **ukończona** | `PROJECT_PLAN.md`, `README.md` |
 | F1 | Środowisko i szkielet projektu | 8–10 h | **ukończona** | |
 | F2 | Dane: pozyskanie i audyt | 10–14 h | **ukończona** | kryterium: zero kolizji między podziałami — spełnione |
-| F3 | Preprocessing, geometria, detektor klasyczny | 12–16 h | nierozpoczęta | |
+| F3 | Preprocessing, geometria, detektor klasyczny | 12–16 h | w toku | |
 | F4 | Klasyfikator kart | 14–18 h | nierozpoczęta | rdzeń tematu pracy |
 | F5 | Detektor YOLO | 12–16 h | nierozpoczęta | |
 | **F6** | **Integracja end-to-end** | 13–16 h | nierozpoczęta | **kamień milowy: MVP** |
@@ -502,7 +502,7 @@ jest jednocześnie baseline'em dla E7 i zabezpieczeniem na wypadek problemów z 
 
 ### Postęp
 
-- [ ] F3-T1 — Jednolite źródło obrazów
+- [x] F3-T1 — Jednolite źródło obrazów
 - [ ] F3-T2 — Preprocessing podstawowy
 - [ ] F3-T3 — Testy preprocessingu
 - [ ] F3-T4 — Interfejs `CardDetector`
