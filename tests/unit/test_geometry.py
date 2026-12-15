@@ -322,11 +322,10 @@ def test_known_homography_is_recovered(quad_name):
     _assert_recovered(rectify(scene, Detection(bbox, 1.0, contour=contour)), dst, h_known)
 
 
-@pytest.mark.parametrize("quad_name", ["na_wprost", "obrot_30", "poziomo"])
+@pytest.mark.parametrize("quad_name", list(KNOWN_QUADS))
 def test_known_homography_is_recovered_through_detector(quad_name):
-    """Cały przepływ z detektorem konturowym. Tylko przypadki bez silnej perspektywy:
-    filtry prostokątności i proporcji odnoszą się do obróconego prostokąta i odrzucają
-    trapez widziany pod dużym kątem (ograniczenie z F3-T8, do decyzji)."""
+    """Cały przepływ z detektorem konturowym, także dla silnej perspektywy - filtry
+    kształtu odnoszą się do dopasowanego czworokąta, nie do obróconego prostokąta."""
     scene, dst, h_known = _project(quad_name)
     dets = ContourDetector().detect(scene)
     assert len(dets) == 1

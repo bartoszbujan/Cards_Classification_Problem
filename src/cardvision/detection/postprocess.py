@@ -1,33 +1,51 @@
-"""Filtrowanie detekcji: pole, proporcje, prostokątność, NMS.
+"""Ocena kształtu konturu i filtrowanie detekcji: pole, NMS.
 
-Funkcje działają na liście ``Detection`` niezależnie od detektora, który ją zwrócił.
+Kształt oceniany jest względem czworokąta dopasowanego do konturu, a nie obróconego
+prostokąta - karta w perspektywie jest trapezem i miary oparte na prostokącie
+odrzucały ją (F3-T8).
 """
 
 from __future__ import annotations
+
+from dataclasses import dataclass
 
 import cv2
 import numpy as np
 
 from cardvision.detection.base import Detection
+from cardvision.geometry.corners import CornerConfig, find_corners
 
 
 def contour_area(contour: np.ndarray) -> float:
     return float(cv2.contourArea(np.asarray(contour, np.float32).reshape(-1, 1, 2)))
 
 
-def min_rect_sides(contour: np.ndarray) -> tuple[float, float]:
-    """Boki (dłuższy, krótszy) najmniejszego obróconego prostokąta obejmującego kontur."""
-    (_, _), (w, h), _ = cv2.minAreaRect(np.asarray(contour, np.float32).reshape(-1, 1, 2))
-    return max(w, h), min(w, h)
+@dataclass(frozen=True)
+class QuadShape:
+    fit: float      # pole konturu / pole czworokąta, w [0, 1]; 1 - kontur jest czworokątem
+    aspect: float   # średni dłuższy bok / średni krótszy bok czworokąta, >= 1
+    method: str     # polygon | min_area_rect, jak w geometry.corners
 
 
-def rectangularity(contour: np.ndarray) -> float:
-    """Pole konturu / pole obróconego prostokąta; 1 dla idealnego prostokąta."""
-    long_side, short_side = min_rect_sides(contour)
-    rect_area = long_side * short_side
-    if rect_area <= 0:
-        return 0.0
-    return min(1.0, contour_area(contour) / rect_area)
+def quad_shape(contour: np.ndarray, approx_eps: float = 0.02) -> QuadShape | None:
+    """Dopasowanie konturu do czworokąta; None, gdy nie da się wyznaczyć 4 narożników.
+
+    Proporcja z uśrednionych przeciwległych boków jest mniej czuła na perspektywę niż
+    proporcja obróconego prostokąta (skrócenie jednego boku częściowo się znosi),
+    ale jej nie usuwa - dlatego zakres w konfiguracji jest szeroki.
+    """
+    quad = find_corners(contour, CornerConfig(approx_eps=approx_eps))
+    if quad is None:
+        return None
+    c = quad.corners
+    quad_area = contour_area(c)
+    if quad_area <= 0:
+        return None
+    sides = np.linalg.norm(c - np.roll(c, -1, axis=0), axis=1)
+    # order_corners ustawia krótszy bok karty jako pierwszy, więc aspect >= 1
+    aspect = (sides[1] + sides[3]) / (sides[0] + sides[2])
+    fit = min(1.0, contour_area(contour) / quad_area)
+    return QuadShape(fit, float(aspect), quad.method)
 
 
 def _area(d: Detection) -> float:
@@ -38,27 +56,6 @@ def _area(d: Detection) -> float:
 def filter_area(dets: list[Detection], image_area: float,
                 min_frac: float, max_frac: float) -> list[Detection]:
     return [d for d in dets if min_frac <= _area(d) / image_area <= max_frac]
-
-
-def filter_aspect(dets: list[Detection], min_aspect: float, max_aspect: float) -> list[Detection]:
-    """Proporcja liczona z obróconego prostokąta, więc nie zależy od obrotu karty.
-
-    Detekcje bez konturu (np. z YOLO) przechodzą bez zmian: proporcja ramki
-    równoległej do osi zmienia się z obrotem karty i nie nadaje się do tego filtra.
-    """
-    out = []
-    for d in dets:
-        if d.contour is None:
-            out.append(d)
-            continue
-        long_side, short_side = min_rect_sides(d.contour)
-        if short_side > 0 and min_aspect <= long_side / short_side <= max_aspect:
-            out.append(d)
-    return out
-
-
-def filter_rectangularity(dets: list[Detection], min_value: float) -> list[Detection]:
-    return [d for d in dets if d.contour is None or rectangularity(d.contour) >= min_value]
 
 
 def iou(a: tuple, b: tuple) -> float:

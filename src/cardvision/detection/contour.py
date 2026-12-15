@@ -38,8 +38,9 @@ class FilterConfig:
     min_area: float = 0.005
     max_area: float = 0.90
     min_aspect: float = 1.15
-    max_aspect: float = 1.90
-    min_rectangularity: float = 0.85
+    max_aspect: float = 2.20
+    min_quad_fit: float = 0.85
+    approx_eps: float = 0.02
     nms_iou: float = 0.5
 
 
@@ -107,6 +108,7 @@ class ContourDetector(CardDetector):
         work, tf = resize(image, (max(1, round(w * scale)), max(1, round(h * scale))))
 
         contours, _ = cv2.findContours(self.binarize(work), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        f = cfg.filters
         dets = []
         for cnt in contours:
             if len(cnt) < 3:
@@ -118,10 +120,13 @@ class ContourDetector(CardDetector):
             x1, y1 = pts.max(axis=0)
             if x1 <= x0 or y1 <= y0:
                 continue
-            dets.append(Detection((x0, y0, x1, y1), pp.rectangularity(pts), contour=pts))
+            shape = pp.quad_shape(pts, f.approx_eps)
+            if shape is None or shape.fit < f.min_quad_fit:
+                continue
+            if not f.min_aspect <= shape.aspect <= f.max_aspect:
+                continue
+            # pewność = dopasowanie do czworokąta; to inna wielkość niż pewność YOLO (E7)
+            dets.append(Detection((x0, y0, x1, y1), shape.fit, contour=pts))
 
-        f = cfg.filters
         dets = pp.filter_area(dets, float(h * w), f.min_area, f.max_area)
-        dets = pp.filter_aspect(dets, f.min_aspect, f.max_aspect)
-        dets = pp.filter_rectangularity(dets, f.min_rectangularity)
         return pp.nms(dets, f.nms_iou)

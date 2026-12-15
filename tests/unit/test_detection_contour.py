@@ -141,23 +141,38 @@ def _det(bbox, conf=0.9, contour=None):
     return Detection(bbox, conf, contour=contour)
 
 
-def test_rectangularity():
-    assert pp.rectangularity(_card_poly(100, 100, angle=33)) == pytest.approx(1.0, abs=1e-3)
-    tri = np.array([[0, 0], [100, 0], [0, 100]], float)
-    assert pp.rectangularity(tri) == pytest.approx(0.5, abs=1e-3)
+def test_quad_shape_of_rotated_card():
+    shape = pp.quad_shape(_card_poly(200, 200, short=100, angle=33))
+    assert shape.fit == pytest.approx(1.0, abs=1e-3)
+    assert shape.aspect == pytest.approx(1.4, abs=1e-3)
+    assert shape.method == "polygon"
+
+
+def test_quad_shape_accepts_perspective_trapezoid():
+    """Trapez (karta w perspektywie) jest czworokątem: dopasowanie ~1, choć do obróconego
+    prostokąta wypełnia tylko 75% pola - tę kartę odrzucał poprzedni filtr."""
+    trapezoid = np.array([[330, 180], [470, 180], [540, 520], [260, 520]], float)
+    shape = pp.quad_shape(trapezoid)
+    assert shape.fit == pytest.approx(1.0, abs=1e-3)
+    assert 1.15 <= shape.aspect <= 1.9
 
 
 @pytest.mark.parametrize("angle", [0, 17, 45, 90, 135])
-def test_aspect_filter_is_rotation_invariant(angle):
-    poly = _card_poly(200, 200, angle=angle)
-    d = _det(tuple(poly.min(0)) + tuple(poly.max(0)), contour=poly)
-    assert pp.filter_aspect([d], 1.3, 1.5) == [d]
-    assert pp.filter_aspect([d], 1.5, 1.9) == []
+def test_quad_shape_aspect_is_rotation_invariant(angle):
+    assert pp.quad_shape(_card_poly(200, 200, angle=angle)).aspect == pytest.approx(1.4, abs=1e-3)
 
 
-def test_aspect_filter_skips_detections_without_contour():
-    d = _det((0, 0, 100, 100))   # kwadratowa ramka, np. obrócona karta z YOLO
-    assert pp.filter_aspect([d], 1.3, 1.5) == [d]
+def test_quad_shape_rejects_non_quadrilaterals():
+    tri = np.array([[0, 0], [100, 0], [0, 100]], float)
+    circle = cv2.ellipse2Poly((200, 200), (100, 100), 0, 0, 360, 5).astype(float)
+    assert pp.quad_shape(tri) is None
+    assert pp.quad_shape(circle) is None
+
+
+def test_quad_shape_fit_drops_for_notched_contour():
+    # karta z głębokim wcięciem: otoczka wypukła to nadal czworokąt, ale pole konturu mniejsze
+    notched = np.array([[0, 0], [100, 0], [100, 140], [80, 140], [50, 20], [20, 140], [0, 140]], float)
+    assert pp.quad_shape(notched).fit < 0.85
 
 
 def test_filter_area_uses_contour_area():

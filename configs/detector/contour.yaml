@@ -18,10 +18,14 @@ filters:
   # pole konturu jako ułamek pola obrazu
   min_area: 0.005
   max_area: 0.90
-  # dłuższy / krótszy bok obróconego prostokąta. Szeroki zakres, bo zbiór detekcyjny
-  # jest rozciągnięty do 640x640 (proporcje kart zniekształcone), a talia bridge ma ~1,56
+  # średni dłuższy / średni krótszy bok czworokąta dopasowanego do konturu. Szeroki
+  # zakres: zbiór detekcyjny jest rozciągnięty do 640x640, talia bridge ma ~1,56,
+  # a perspektywa dodatkowo zmienia proporcję: pochylenie o ~45 st. wydłuża ją ~1/cos(45),
+  # stąd górna granica 2,2 (bridge 1,56 / 0,71). Dolna bez zmian - niżej przechodzą kwadraty
   min_aspect: 1.15
-  max_aspect: 1.90
-  # pole konturu / pole obróconego prostokąta; służy też jako det_confidence
-  min_rectangularity: 0.85
+  max_aspect: 2.20
+  # pole konturu / pole dopasowanego czworokąta; służy też jako det_confidence.
+  # Odniesienie do czworokąta, a nie prostokąta - nie odrzuca kart w perspektywie (F3-T8)
+  min_quad_fit: 0.85
+  approx_eps: 0.02        # tolerancja approxPolyDP, jak geometry.corners w pipeline
   nms_iou: 0.5
