@@ -1,0 +1,13 @@
+# Własna sieć bazowa (src/cardvision/classification/models.py, F4-T4), E1 i E2.
+# Parametry treningu dochodzą w F4-T7/T8.
+
+model:
+  name: simple_cnn
+  num_classes: 52
+  channels: [32, 64, 128, 256]   # cztery bloki Conv-BN-ReLU (sekcja 8.2 planu)
+  dropout: 0.4
+
+input:
+  size: [160, 224]               # [szerokość, wysokość]
+  # ta sama normalizacja co w modelach pretrenowanych, żeby w E1 różniła się tylko architektura
+  normalization: imagenet
