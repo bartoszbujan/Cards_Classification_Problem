@@ -5,14 +5,16 @@ name: geometric
 transforms:
   - type: Rotate180
     p: 0.5
-  # skala do 1,1 zamiast 1,2 z planu: karta wypełnia kadr i większe powiększenie
-  # ucina indeks narożny (F4-T2, do sprawdzenia w F4-T3)
+  # bez powiększania: karta wypełnia kadr, a obrót wypycha rogi z indeksem poza kadr -
+  # pomniejszenie daje im zapas (pomiar w F4-T3)
   - type: Affine
-    rotate: [-15, 15]
-    scale: [0.8, 1.1]
+    rotate: [-10, 10]
+    scale: [0.75, 1.0]
     border_mode: replicate
     p: 0.7
+  # fit_output: bez tego Perspective przybliża narożniki obrazu, czyli właśnie indeksy (F4-T3)
   - type: Perspective
     scale: [0.02, 0.05]
     border_mode: replicate
+    fit_output: true
     p: 0.3

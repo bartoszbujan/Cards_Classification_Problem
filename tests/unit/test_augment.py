@@ -52,6 +52,17 @@ def test_flip_only_in_control_variant():
     assert flip["transforms"][-1]["type"] == "HorizontalFlip"
 
 
+@pytest.mark.parametrize("name", ["geometric", "full", "full_with_flip"])
+def test_geometry_keeps_corner_indices(name):
+    # F4-T3: powiększenie i Perspective bez fit_output wypychały indeksy narożne poza kadr
+    cfg = yaml.safe_load((AUG_DIR / f"{name}.yaml").read_text(encoding="utf-8"))
+    for t in cfg["transforms"]:
+        if t["type"] == "Affine":
+            assert max(t.get("scale", [1.0])) <= 1.0
+        if t["type"] == "Perspective":
+            assert t.get("fit_output") is True
+
+
 @pytest.mark.parametrize("name", ["HorizontalFlip", "VerticalFlip", "Transpose"])
 def test_mirror_rejected_without_flag(name):
     with pytest.raises(ValueError, match="allow_mirror"):

@@ -7,13 +7,15 @@ transforms:
   - type: Rotate180
     p: 0.5
   - type: Affine
-    rotate: [-15, 15]
-    scale: [0.8, 1.1]
+    rotate: [-10, 10]
+    scale: [0.75, 1.0]
     border_mode: replicate
     p: 0.7
+  # fit_output: bez tego Perspective przybliża narożniki obrazu, czyli właśnie indeksy (F4-T3)
   - type: Perspective
     scale: [0.02, 0.05]
     border_mode: replicate
+    fit_output: true
     p: 0.3
   - type: RandomBrightnessContrast
     brightness_limit: 0.25

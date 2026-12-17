@@ -622,7 +622,7 @@ oraz kod treningu gotowy do wszystkich eksperymentów klasyfikacji.
 
 - [x] F4-T1 — Dataset klasyfikacyjny
 - [x] F4-T2 — Polityki augmentacji
-- [ ] F4-T3 — Wizualna kontrola augmentacji
+- [x] F4-T3 — Wizualna kontrola augmentacji
 - [ ] F4-T4 — Model SimpleCNN
 - [ ] F4-T5 — Modele pretrenowane (ResNet18, MobileNetV3-Small)
 - [ ] F4-T6 — Model MultiHead (13 + 4)
