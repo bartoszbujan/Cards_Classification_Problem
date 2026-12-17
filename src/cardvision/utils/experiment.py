@@ -114,9 +114,21 @@ def _gpu_info() -> dict[str, Any]:
     return info
 
 
-def _git_info(repo: Path) -> dict[str, Any]:
+def _git_info(repo: Path, exclude: Path | None = None) -> dict[str, Any]:
+    """Commit i stan repozytorium; ``exclude`` to katalog pomijany przy sprawdzaniu zmian.
+
+    Katalog przebiegu powstaje przed zapisem środowiska, więc bez wykluczenia każdy nowy
+    przebieg w ``experiments/`` sam oznaczałby repozytorium jako zmienione.
+    """
     commit = _run(["git", "rev-parse", "HEAD"], cwd=repo)
-    status = _run(["git", "status", "--porcelain"], cwd=repo)
+    cmd = ["git", "status", "--porcelain"]
+    if exclude is not None:
+        try:
+            rel = Path(exclude).resolve().relative_to(Path(repo).resolve())
+            cmd += ["--", ".", f":(exclude){rel.as_posix()}"]
+        except ValueError:
+            pass   # katalog poza repozytorium i tak nie wpływa na jego stan
+    status = _run(cmd, cwd=repo)
     return {
         "commit": commit,
         # None = nie udało się sprawdzić (np. brak gita)
@@ -124,7 +136,7 @@ def _git_info(repo: Path) -> dict[str, Any]:
     }
 
 
-def collect_environment(repo: Path | None = None) -> dict[str, Any]:
+def collect_environment(repo: Path | None = None, exclude: Path | None = None) -> dict[str, Any]:
     """Zbiera opis środowiska: Python, wersje bibliotek, GPU, sterownik i stan repozytorium."""
     return {
         "timestamp": datetime.now().isoformat(timespec="seconds"),
@@ -132,16 +144,15 @@ def collect_environment(repo: Path | None = None) -> dict[str, Any]:
         "platform": platform.platform(),
         "packages": _package_versions(),
         "gpu": _gpu_info(),
-        "git": _git_info(repo or REPO_ROOT),
+        "git": _git_info(repo or REPO_ROOT, exclude),
     }
 
 
 def save_environment(run_dir: Path, repo: Path | None = None) -> Path:
-    """Zapisuje opis środowiska do ``environment.json``."""
+    """Zapisuje opis środowiska do ``environment.json``; katalog przebiegów nie liczy się jako zmiana."""
     path = Path(run_dir) / "environment.json"
-    path.write_text(
-        json.dumps(collect_environment(repo), indent=2, ensure_ascii=False), encoding="utf-8"
-    )
+    env = collect_environment(repo, exclude=Path(run_dir).parent)
+    path.write_text(json.dumps(env, indent=2, ensure_ascii=False), encoding="utf-8")
     return path
 
 
