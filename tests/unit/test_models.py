@@ -6,12 +6,17 @@ import torchvision.models as tvm
 import yaml
 
 from cardvision.classification.models import (
+    MultiHeadClassifier,
+    RankSuitLoss,
     SimpleCNN,
     build_model,
+    card_log_probs,
     count_parameters,
     mobilenet_v3_small,
+    predict_cards,
     resnet18,
 )
+from cardvision.labels import NUM_CLASSES, index_to_rank_suit_indices, rank_suit_indices_to_index
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -132,7 +137,8 @@ def test_frozen_backbone_gets_no_gradients():
     assert all(p.grad is not None for p in model.classifier.parameters())
 
 
-@pytest.mark.parametrize("file", ["simple_cnn.yaml", "resnet18.yaml", "mobilenetv3.yaml"])
+@pytest.mark.parametrize("file", ["simple_cnn.yaml", "resnet18.yaml", "mobilenetv3.yaml",
+                                  "multihead.yaml"])
 def test_build_model_from_config(file):
     cfg = yaml.safe_load((REPO_ROOT / "configs/classifier" / file).read_text(encoding="utf-8"))
     model_cfg = dict(cfg["model"])
@@ -141,7 +147,11 @@ def test_build_model_from_config(file):
     model = build_model(model_cfg).eval()
     w, h = cfg["input"]["size"]
     with torch.no_grad():
-        assert model(torch.randn(1, 3, h, w)).shape == (1, 52)
+        out = model(torch.randn(1, 3, h, w))
+    if cfg["model"].get("multihead"):
+        assert [o.shape for o in out] == [(1, 13), (1, 4)]
+    else:
+        assert out.shape == (1, 52)
 
 
 def test_build_model_freeze_and_errors():
@@ -164,3 +174,85 @@ def test_imagenet_weights_loaded(name, weights):
     reference = weights.get_state_dict(progress=False)
     first = next(iter(model.features.state_dict()))
     assert torch.equal(model.features.state_dict()[first], reference[first])
+
+
+@pytest.mark.parametrize("name", ["simple_cnn", "resnet18", "mobilenet_v3_small"])
+def test_multihead_outputs(name):
+    cfg = {"name": name, "multihead": True}
+    if name != "simple_cnn":
+        cfg["pretrained"] = False
+    model = build_model(cfg).eval()
+    assert isinstance(model, MultiHeadClassifier)
+    with torch.no_grad():
+        rank, suit = model(torch.randn(3, 3, 224, 160))
+    assert rank.shape == (3, 13) and suit.shape == (3, 4)
+    assert predict_cards((rank, suit)).shape == (3,)
+
+
+def test_multihead_keeps_backbone_and_dropout():
+    base = SimpleCNN()
+    model = MultiHeadClassifier.from_model(base, dropout=0.4)
+    assert model.features is base.features
+    assert build_model({"name": "simple_cnn", "multihead": True}).classifier.dropout.p == 0.4
+    assert isinstance(build_model({"name": "resnet18", "pretrained": False,
+                                   "multihead": True}).classifier.dropout, torch.nn.Identity)
+
+
+def test_multihead_freeze():
+    model = build_model({"name": "resnet18", "pretrained": False, "multihead": True,
+                         "freeze_backbone": True})
+    assert count_parameters(model, trainable_only=True) == 512 * 13 + 13 + 512 * 4 + 4
+
+
+def test_multihead_rejects_num_classes():
+    with pytest.raises(ValueError, match="multihead"):
+        build_model({"name": "simple_cnn", "multihead": True, "num_classes": 52})
+
+
+def test_card_log_probs_order_matches_labels():
+    # dla każdej pary (figura, kolor) jedyne pewne wyjście musi trafić w indeks z labels.py
+    for card in range(NUM_CLASSES):
+        r, s = index_to_rank_suit_indices(card)
+        rank_logits = torch.full((1, 13), -50.0)
+        suit_logits = torch.full((1, 4), -50.0)
+        rank_logits[0, r] = 50.0
+        suit_logits[0, s] = 50.0
+        lp = card_log_probs(rank_logits, suit_logits)
+        assert lp.argmax().item() == rank_suit_indices_to_index(r, s) == card
+
+
+def test_card_log_probs_is_product_of_heads():
+    rank_logits, suit_logits = torch.randn(5, 13), torch.randn(5, 4)
+    p = card_log_probs(rank_logits, suit_logits).exp()
+    assert torch.allclose(p.sum(dim=1), torch.ones(5), atol=1e-5)
+    expected = torch.softmax(suit_logits, 1)[:, 2] * torch.softmax(rank_logits, 1)[:, 7]
+    assert torch.allclose(p[:, rank_suit_indices_to_index(7, 2)], expected, atol=1e-6)
+    # przy niezależnych głowach najlepsza karta = najlepsza figura + najlepszy kolor
+    best = [rank_suit_indices_to_index(r, s) for r, s in
+            zip(rank_logits.argmax(1).tolist(), suit_logits.argmax(1).tolist())]
+    assert predict_cards((rank_logits, suit_logits)).tolist() == best
+
+
+def test_predict_cards_single_head():
+    logits = torch.randn(4, 52)
+    assert torch.equal(predict_cards(logits), logits.argmax(1))
+
+
+def test_rank_suit_loss():
+    rank_logits, suit_logits = torch.randn(6, 13), torch.randn(6, 4)
+    rank_t, suit_t = torch.randint(0, 13, (6,)), torch.randint(0, 4, (6,))
+    ce = torch.nn.functional.cross_entropy
+    loss = RankSuitLoss(rank_weight=2.0, suit_weight=0.5)
+    parts = loss.components((rank_logits, suit_logits), (rank_t, suit_t))
+    assert torch.allclose(parts["loss_rank"], ce(rank_logits, rank_t))
+    assert torch.allclose(parts["loss_suit"], ce(suit_logits, suit_t))
+    expected = 2.0 * ce(rank_logits, rank_t) + 0.5 * ce(suit_logits, suit_t)
+    assert torch.allclose(loss((rank_logits, suit_logits), (rank_t, suit_t)), expected)
+
+
+def test_rank_suit_loss_label_smoothing_and_backward():
+    model = build_model({"name": "simple_cnn", "multihead": True})
+    loss = RankSuitLoss(label_smoothing=0.1)
+    out = model(torch.randn(2, 3, 224, 160))
+    loss(out, (torch.tensor([0, 12]), torch.tensor([3, 1]))).backward()
+    assert all(p.grad is not None for p in model.parameters())

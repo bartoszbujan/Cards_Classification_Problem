@@ -625,7 +625,7 @@ oraz kod treningu gotowy do wszystkich eksperymentów klasyfikacji.
 - [x] F4-T3 — Wizualna kontrola augmentacji
 - [x] F4-T4 — Model SimpleCNN
 - [x] F4-T5 — Modele pretrenowane (ResNet18, MobileNetV3-Small)
-- [ ] F4-T6 — Model MultiHead (13 + 4)
+- [x] F4-T6 — Model MultiHead (13 + 4)
 - [ ] F4-T7 — Pętla treningowa
 - [ ] F4-T8 — Skrypt `train_classifier.py`
 - [ ] F4-T9 — Pierwszy pełny trening

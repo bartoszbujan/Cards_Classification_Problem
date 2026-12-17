@@ -1,0 +1,19 @@
+# Wariant C w E3: wspólny kręgosłup ResNet18, głowy figury (13) i koloru (4) - F4-T6.
+# Parametry treningu dochodzą w F4-T7/T8.
+
+model:
+  name: resnet18
+  multihead: true
+  pretrained: true
+  freeze_backbone: false
+  dropout: 0.0
+
+# strata = rank_weight * CE(figura) + suit_weight * CE(kolor); równe wagi jako punkt wyjścia
+loss:
+  rank_weight: 1.0
+  suit_weight: 1.0
+
+input:
+  size: [160, 224]         # [szerokość, wysokość]
+  normalization: imagenet
+  target: rank_suit        # CardDataset zwraca parę (figura, kolor)
