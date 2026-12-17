@@ -15,7 +15,8 @@ from cardvision.labels import card_to_index, index_to_rank_suit_indices
 from cardvision.preprocessing.basic import bgr_to_rgb, letterbox, normalize, resize
 from cardvision.utils.experiment import REPO_ROOT
 
-TARGETS = ("card", "rank_suit")
+# rank i suit osobno - wariant B w E3 (dwa niezależne modele 13 i 4 klas)
+TARGETS = ("card", "rank_suit", "rank", "suit")
 RESIZE_MODES = ("resize", "letterbox")
 NORMALIZATIONS = ("imagenet", "unit")
 
@@ -35,6 +36,8 @@ def load_split(split_file: str | Path, split: str) -> tuple[Path, list[dict]]:
 
 class CardDataset(Dataset):
     """Obrazy kart z jednego podziału jako tensory ``[3, H, W]`` i etykiety.
+
+    Cel (``target``): indeks karty 0-51, para (figura, kolor) albo samo jedno z nich.
 
     Zbiór publiczny ma karty rozciągnięte przez autora do kwadratu, dlatego domyślnie
     obraz jest rozciągany do ``size`` (``resize``) - przywraca to proporcję karty
@@ -100,4 +103,9 @@ class CardDataset(Dataset):
         label = self.labels[index]
         if self.target == "card":
             return x, label
-        return x, index_to_rank_suit_indices(label)
+        rank, suit = index_to_rank_suit_indices(label)
+        if self.target == "rank":
+            return x, rank
+        if self.target == "suit":
+            return x, suit
+        return x, (rank, suit)

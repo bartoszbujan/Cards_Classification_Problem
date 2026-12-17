@@ -1,5 +1,4 @@
 # ResNet18 pretrenowany na ImageNecie (F4-T5) - główny kandydat produkcyjny, E1-E3.
-# Parametry treningu dochodzą w F4-T7/T8.
 
 model:
   name: resnet18
@@ -11,3 +10,23 @@ model:
 input:
   size: [160, 224]         # [szerokość, wysokość]
   normalization: imagenet  # wymagana przy wagach z ImageNetu (sekcja 8.3)
+
+data:
+  split_file: data/splits/classification_v1.json
+  augmentation: configs/augmentation/full.yaml
+
+# wartości startowe z sekcji 8.4 planu - do strojenia na zbiorze walidacyjnym
+training:
+  epochs: 50
+  batch_size: 64
+  num_workers: 4
+  amp: true
+  label_smoothing: 0.1
+  optimizer: {name: adamw, lr: 1.0e-4, weight_decay: 1.0e-4}
+  scheduler: {name: cosine}
+  early_stopping: {monitor: val_loss, patience: 7}
+  # warm-up z sekcji 8.3: najpierw sama głowa z wyższym LR, potem cała sieć
+  freeze_epochs: 3
+  freeze_lr: 1.0e-3
+  seed: 42
+  deterministic: false

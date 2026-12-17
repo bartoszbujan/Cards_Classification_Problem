@@ -52,6 +52,15 @@ def test_rank_suit_target(tmp_path):
         assert ds[i][1] == index_to_rank_suit_indices(card_to_index(card))
 
 
+def test_rank_and_suit_targets(tmp_path):
+    split = _split_file(tmp_path)
+    ranks = CardDataset(split, "train", target="rank")
+    suits = CardDataset(split, "train", target="suit")
+    for i, card in enumerate(CARDS):
+        rank, suit = index_to_rank_suit_indices(card_to_index(card))
+        assert ranks[i][1] == rank and suits[i][1] == suit
+
+
 def test_unit_normalization_and_rgb(tmp_path):
     ds = CardDataset(_split_file(tmp_path), "train", normalization="unit")
     x, _ = ds[1]   # tło o wartości 10
@@ -122,7 +131,7 @@ def test_errors(tmp_path):
     with pytest.raises(ValueError, match="test"):
         CardDataset(split, "test")
     with pytest.raises(ValueError):
-        CardDataset(split, "train", target="suit")
+        CardDataset(split, "train", target="color")
     with pytest.raises(ValueError):
         CardDataset(split, "train", resize_mode="crop")
     with pytest.raises(ValueError):

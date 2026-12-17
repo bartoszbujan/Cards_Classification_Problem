@@ -1,5 +1,4 @@
 # Własna sieć bazowa (src/cardvision/classification/models.py, F4-T4), E1 i E2.
-# Parametry treningu dochodzą w F4-T7/T8.
 
 model:
   name: simple_cnn
@@ -11,3 +10,21 @@ input:
   size: [160, 224]               # [szerokość, wysokość]
   # ta sama normalizacja co w modelach pretrenowanych, żeby w E1 różniła się tylko architektura
   normalization: imagenet
+
+data:
+  split_file: data/splits/classification_v1.json
+  augmentation: configs/augmentation/full.yaml
+
+# wartości startowe z sekcji 8.4 planu - do strojenia na zbiorze walidacyjnym
+training:
+  epochs: 50
+  batch_size: 64
+  num_workers: 4
+  amp: true
+  label_smoothing: 0.1
+  optimizer: {name: adamw, lr: 1.0e-3, weight_decay: 1.0e-4}
+  scheduler: {name: cosine}
+  early_stopping: {monitor: val_loss, patience: 7}
+  freeze_epochs: 0          # sieć uczona od zera - nie ma czego zamrażać
+  seed: 42
+  deterministic: false

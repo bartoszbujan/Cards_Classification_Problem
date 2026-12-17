@@ -1,5 +1,4 @@
 # Wariant C w E3: wspólny kręgosłup ResNet18, głowy figury (13) i koloru (4) - F4-T6.
-# Parametry treningu dochodzą w F4-T7/T8.
 
 model:
   name: resnet18
@@ -17,3 +16,23 @@ input:
   size: [160, 224]         # [szerokość, wysokość]
   normalization: imagenet
   target: rank_suit        # CardDataset zwraca parę (figura, kolor)
+
+data:
+  split_file: data/splits/classification_v1.json
+  augmentation: configs/augmentation/full.yaml
+
+# wartości startowe z sekcji 8.4 planu - do strojenia na zbiorze walidacyjnym
+training:
+  epochs: 50
+  batch_size: 64
+  num_workers: 4
+  amp: true
+  label_smoothing: 0.1
+  optimizer: {name: adamw, lr: 1.0e-4, weight_decay: 1.0e-4}
+  scheduler: {name: cosine}
+  early_stopping: {monitor: val_loss, patience: 7}
+  # warm-up z sekcji 8.3: najpierw sama głowa z wyższym LR, potem cała sieć
+  freeze_epochs: 3
+  freeze_lr: 1.0e-3
+  seed: 42
+  deterministic: false
