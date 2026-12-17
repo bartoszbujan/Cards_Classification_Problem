@@ -1,0 +1,13 @@
+# ResNet18 pretrenowany na ImageNecie (F4-T5) - główny kandydat produkcyjny, E1-E3.
+# Parametry treningu dochodzą w F4-T7/T8.
+
+model:
+  name: resnet18
+  num_classes: 52
+  pretrained: true
+  freeze_backbone: false   # true = wariant (b) w E2, uczona tylko głowa
+  dropout: 0.0
+
+input:
+  size: [160, 224]         # [szerokość, wysokość]
+  normalization: imagenet  # wymagana przy wagach z ImageNetu (sekcja 8.3)

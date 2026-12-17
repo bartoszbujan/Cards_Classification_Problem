@@ -1,0 +1,13 @@
+# MobileNetV3-Small pretrenowany na ImageNecie (F4-T5) - kandydat szybszy, E1.
+# Parametry treningu dochodzą w F4-T7/T8.
+
+model:
+  name: mobilenet_v3_small
+  num_classes: 52
+  pretrained: true
+  freeze_backbone: false
+  dropout: 0.0             # sieć ma już własny Dropout 0,2 przed ostatnią warstwą
+
+input:
+  size: [160, 224]         # [szerokość, wysokość]
+  normalization: imagenet
