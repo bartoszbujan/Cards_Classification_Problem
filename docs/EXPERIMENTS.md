@@ -95,5 +95,15 @@ należą do `val`):
 | `train/ten of diamonds/067.jpg` | 10♦ | koszulka z nadrukiem dwóch karo — nie jest kartą |
 
 Ok. 5 z 1214 obrazów (0,4%) — zgodne z górnym oszacowaniem z audytu F2 (0 błędów
-w próbie 100, czyli do ok. 3% przy 95% ufności). Zbiór nie został zmieniony; decyzja
-o wykluczeniu tych obrazów — przed eksperymentami z Fazy 9.
+w próbie 100, czyli do ok. 3% przy 95% ufności).
+
+**Decyzja: zbiór `classification_v1` pozostaje bez zmian.** Uzasadnienie:
+
+- obrazy znaleziono wyłącznie wśród błędów modelu, więc ich usunięcie usunęłoby część
+  błędów przy zachowaniu wszystkich trafień i zawyżyło wynik (selekcja danych pod wynik);
+  rzetelne czyszczenie wymagałoby niezależnego przeglądu całego zbioru,
+- wpływ na dokładność to najwyżej ok. 0,4 pp,
+- w eksperymentach porównawczych wszystkie warianty są oceniane na tych samych obrazach,
+  więc różnice między wariantami pozostają bez zmian.
+
+Wadliwe obrazy są opisywane jako ograniczenie zbioru publicznego.
