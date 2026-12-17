@@ -16,20 +16,22 @@ from pathlib import Path
 from typing import Any
 
 import torch
+import yaml
 from torch import nn
 from torch.utils.data import DataLoader, get_worker_info
 
-from cardvision.classification.augment import load_augmentation
+from cardvision.classification.augment import build_augmentation
 from cardvision.classification.dataset import CardDataset
 from cardvision.classification.models import (
     CardClassifier,
     RankSuitLoss,
+    build_model,
     count_parameters,
     predict_cards,
 )
 from cardvision.labels import NUM_RANKS
-from cardvision.utils.experiment import REPO_ROOT
-from cardvision.utils.seed import make_generator, seed_worker
+from cardvision.utils.experiment import REPO_ROOT, start_run
+from cardvision.utils.seed import make_generator, seed_worker, set_seed
 
 log = logging.getLogger(__name__)
 
@@ -73,6 +75,29 @@ def _repo_path(path: str | Path) -> Path:
     return path if path.is_absolute() else REPO_ROOT / path
 
 
+def load_augmentation_config(aug: str | Path | dict[str, Any]) -> dict[str, Any]:
+    """Polityka augmentacji podana ścieżką do YAML albo już rozwinięta w konfiguracji."""
+    if isinstance(aug, dict):
+        return aug
+    path = _repo_path(aug)
+    with open(path, encoding="utf-8") as f:
+        cfg = yaml.safe_load(f) or {}
+    cfg.setdefault("name", path.stem)
+    return cfg
+
+
+def expand_config(cfg: dict[str, Any]) -> dict[str, Any]:
+    """Konfiguracja bez odwołań do innych plików (sekcja 14.1): polityka augmentacji
+    wstawiona w całości i sekcja ``training`` uzupełniona wartościami domyślnymi."""
+    out = {k: (dict(v) if isinstance(v, dict) else v) for k, v in cfg.items()}
+    aug = (out.get("data") or {}).get("augmentation")
+    if aug and not isinstance(aug, dict):
+        out["data"]["augmentation_file"] = str(aug)
+        out["data"]["augmentation"] = load_augmentation_config(aug)
+    out["training"] = training_config(cfg)
+    return out
+
+
 def _init_worker(worker_id: int) -> None:
     # albumentations ma własny generator; bez tego każdy worker losowałby te same augmentacje
     seed_worker(worker_id)
@@ -95,7 +120,7 @@ def make_loaders(cfg: dict[str, Any], device: torch.device | None = None
         "normalization": inp.get("normalization", "imagenet"),
     }
     aug = data.get("augmentation")
-    transform = load_augmentation(_repo_path(aug), seed=seed) if aug else None
+    transform = build_augmentation(load_augmentation_config(aug), seed=seed) if aug else None
     split_file = _repo_path(data["split_file"])
     train_ds = CardDataset(split_file, "train", transform=transform, **common)
     val_ds = CardDataset(split_file, "val", **common)
@@ -317,3 +342,31 @@ def fit(model: CardClassifier, train_loader: DataLoader, val_loader: DataLoader,
     (run_dir / "metrics" / "summary.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     return summary
+
+
+def train_run(cfg: dict[str, Any], experiment: str, variant: str,
+              root: str | Path | None = None, device: torch.device | None = None
+              ) -> tuple[Path, dict[str, Any]]:
+    """Pełny przebieg: ziarno, katalog w ``experiments/`` z konfiguracją i środowiskiem,
+    trening. Zwraca katalog przebiegu i podsumowanie."""
+    cfg = expand_config(cfg)
+    train_cfg = cfg["training"]
+    set_seed(train_cfg["seed"], train_cfg["deterministic"])
+    device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    run_dir = start_run(experiment, variant, train_cfg["seed"], cfg, root)
+    handler = logging.FileHandler(run_dir / "train.log", encoding="utf-8")
+    handler.setFormatter(logging.Formatter("%(asctime)s %(message)s", "%H:%M:%S"))
+    log.addHandler(handler)
+    try:
+        log.info("Przebieg %s, urządzenie %s", run_dir.name, device)
+        model = build_model(cfg["model"])
+        train_loader, val_loader = make_loaders(cfg, device)
+        summary = fit(model, train_loader, val_loader, cfg, run_dir, device)
+        log.info("Najlepsza epoka %d: val_loss %.4f, val_acc %.4f, czas %.0f s",
+                 summary["best_epoch"], summary["val_loss"], summary["val_acc"],
+                 summary["train_time_s"])
+    finally:
+        log.removeHandler(handler)
+        handler.close()
+    return run_dir, summary

@@ -6,15 +6,18 @@ import cv2
 import numpy as np
 import pytest
 import torch
+import yaml
 from torch.utils.data import DataLoader, TensorDataset
 
 from cardvision.classification.models import RankSuitLoss, SimpleCNN, build_model
 from cardvision.classification.train import (
+    expand_config,
     fit,
     make_loaders,
     make_loss,
     make_optimizer,
     make_scheduler,
+    train_run,
     training_config,
 )
 
@@ -202,3 +205,73 @@ def test_workers_get_different_augmentation_seeds(tmp_path):
                        worker_init_fn=train.worker_init_fn)
     xs = [x for x, _ in train]
     assert not torch.equal(xs[0], xs[1])   # pierwsze obrazy z dwóch różnych workerów
+
+
+def test_expand_config_inlines_augmentation(tmp_path):
+    cfg = {"data": {"split_file": "x.json", "augmentation": "configs/augmentation/geometric.yaml"},
+           "training": {"epochs": 2}}
+    out = expand_config(cfg)
+    assert out["data"]["augmentation"]["name"] == "geometric"
+    assert out["data"]["augmentation"]["transforms"][0]["type"] == "Rotate180"
+    assert out["data"]["augmentation_file"] == "configs/augmentation/geometric.yaml"
+    assert out["training"]["epochs"] == 2 and out["training"]["batch_size"] == 64
+    assert cfg["data"]["augmentation"] == "configs/augmentation/geometric.yaml"   # wejście bez zmian
+    assert expand_config(out) == out   # rozwinięta konfiguracja jest kompletna
+
+
+def _run_cfg(split: Path) -> dict:
+    return {"model": {"name": "simple_cnn", "channels": [8, 16]},
+            "input": {"size": [32, 48]},
+            "data": {"split_file": str(split), "augmentation": "configs/augmentation/full.yaml"},
+            "training": {"epochs": 2, "batch_size": 2, "num_workers": 0, "amp": False,
+                         "optimizer": {"name": "adamw", "lr": 1e-3}}}
+
+
+def _check_run_dir(run_dir: Path, epochs: int) -> None:
+    for name in ["config.yaml", "environment.json", "train.log", "metrics/training_log.csv",
+                 "metrics/summary.json", "weights/best.pt"]:
+        assert (run_dir / name).is_file(), name
+    assert len(_log(run_dir)) == epochs
+    saved = yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8"))
+    # w katalogu przebiegu konfiguracja pełna - polityka augmentacji wstawiona, nie ścieżka
+    assert isinstance(saved["data"]["augmentation"], dict)
+    assert saved["training"]["seed"] == 42
+
+
+def test_train_run_creates_complete_run_dir(tmp_path):
+    split = _write_split(tmp_path)
+    run_dir, summary = train_run(_run_cfg(split), "test", "simple", root=tmp_path / "exp",
+                                 device=CPU)
+    assert run_dir.parent == tmp_path / "exp" and run_dir.name.endswith("_test_simple_s42")
+    _check_run_dir(run_dir, 2)
+    assert summary["epochs_run"] == 2
+
+
+def test_saved_config_reproduces_run(tmp_path):
+    split = _write_split(tmp_path)
+    run_a, sum_a = train_run(_run_cfg(split), "test", "a", root=tmp_path / "exp", device=CPU)
+    saved = yaml.safe_load((run_a / "config.yaml").read_text(encoding="utf-8"))
+    run_b, sum_b = train_run(saved, "test", "b", root=tmp_path / "exp", device=CPU)
+    # ten sam config i ziarno na CPU - ta sama strata walidacyjna
+    assert sum_a["val_loss"] == pytest.approx(sum_b["val_loss"], rel=1e-5)
+
+
+def test_script_main(tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("train_classifier",
+                                                  REPO_ROOT / "scripts" / "train_classifier.py")
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+
+    config = tmp_path / "cfg.yaml"
+    cfg = _run_cfg(_write_split(tmp_path))
+    cfg["training"]["epochs"] = 5
+    config.write_text(yaml.safe_dump(cfg), encoding="utf-8")
+    assert script.main(["--config", str(config), "--epochs", "2", "--seed", "7",
+                        "--experiment", "e00", "--augmentation", "configs/augmentation/none.yaml",
+                        "--out", str(tmp_path / "exp"), "--device", "cpu"]) == 0
+    (run_dir,) = (tmp_path / "exp").iterdir()
+    assert run_dir.name.endswith("_e00_cfg_s7")
+    saved = yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8"))
+    assert saved["training"]["epochs"] == 2 and saved["training"]["seed"] == 7
+    assert saved["data"]["augmentation"]["name"] == "none"
