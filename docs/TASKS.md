@@ -628,7 +628,7 @@ oraz kod treningu gotowy do wszystkich eksperymentów klasyfikacji.
 - [x] F4-T6 — Model MultiHead (13 + 4)
 - [x] F4-T7 — Pętla treningowa
 - [x] F4-T8 — Skrypt `train_classifier.py`
-- [ ] F4-T9 — Pierwszy pełny trening
+- [x] F4-T9 — Pierwszy pełny trening
 - [ ] F4-T10 — Metryki klasyfikacji i macierz pomyłek
 - [ ] F4-T11 — Analiza pierwszej macierzy pomyłek
 

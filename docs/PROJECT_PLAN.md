@@ -2116,13 +2116,12 @@ ani zasobów chmurowych, co upraszcza reprodukowalność i eliminuje ryzyko utra
 
 ### 16.3 Czasy — do zmierzenia
 
-Czasy treningu i inferencji **nie są tu podawane**, ponieważ nie zostały zmierzone.
-Do wypełnienia po Fazach 4 i 5:
+Podawane są wyłącznie wartości zmierzone; pozostałe uzupełniane po kolejnych fazach.
 
 | Pomiar | Wartość |
 |---|---|
 | Czas treningu SimpleCNN (30 epok) | `[DO ZMIERZENIA]` |
-| Czas treningu ResNet18 (fine-tuning, 30 epok) | `[DO ZMIERZENIA]` |
+| Czas treningu ResNet18 (warm-up 3 epoki + fine-tuning, 48 epok do early stopping, AMP) | 313 s; ok. 5–6 s na epokę, pierwsza ok. 42 s (`F4-T9`) |
 | Czas treningu YOLO wariant `n` (100 epok) | `[DO ZMIERZENIA]` |
 | Inferencja klasyfikatora (na kartę, GPU) | `[DO ZMIERZENIA]` |
 | Inferencja detektora (na obraz, GPU) | `[DO ZMIERZENIA]` |
