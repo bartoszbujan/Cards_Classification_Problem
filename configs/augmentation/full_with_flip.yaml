@@ -1,0 +1,41 @@
+# E4 wariant (4): pełny zestaw z CELOWO włączonym odbiciem poziomym.
+# Wariant kontrolny - ma empirycznie pokazać, że lustrzane indeksy szkodzą (sekcja 6.2).
+# Nie używać poza E4.
+name: full_with_flip
+allow_mirror: true
+transforms:
+  - type: Rotate180
+    p: 0.5
+  - type: Affine
+    rotate: [-15, 15]
+    scale: [0.8, 1.1]
+    border_mode: replicate
+    p: 0.7
+  - type: Perspective
+    scale: [0.02, 0.05]
+    border_mode: replicate
+    p: 0.3
+  - type: RandomBrightnessContrast
+    brightness_limit: 0.25
+    contrast_limit: 0.25
+    p: 0.7
+  - type: HueSaturationValue
+    hue_shift_limit: 0
+    sat_shift_limit: 20
+    val_shift_limit: 0
+    p: 0.3
+  - type: GaussianBlur
+    sigma_limit: [0.3, 1.0]
+    p: 0.2
+  - type: GaussNoise
+    std_range: [0.02, 0.06]
+    p: 0.2
+  # 1-3 prostokąty o boku 8-18% boku obrazu, łącznie najwyżej ok. 10% pola;
+  # narożniki (30% szerokości, 25% wysokości) wyłączone, żeby nie wymazać indeksu
+  - type: CornerSafeCutout
+    num_holes: [1, 3]
+    hole_size: [0.08, 0.18]
+    corner: [0.30, 0.25]
+    p: 0.5
+  - type: HorizontalFlip
+    p: 0.5

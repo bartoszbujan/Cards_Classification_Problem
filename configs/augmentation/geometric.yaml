@@ -1,0 +1,18 @@
+# E4 wariant (1): tylko transformacje geometryczne (sekcja 6.2 planu).
+# Puste narożniki po obrocie wypełniane powieleniem krawędzi - odbicie wkleiłoby
+# lustrzany fragment indeksu, a czerń tworzy sztuczny kontrast.
+name: geometric
+transforms:
+  - type: Rotate180
+    p: 0.5
+  # skala do 1,1 zamiast 1,2 z planu: karta wypełnia kadr i większe powiększenie
+  # ucina indeks narożny (F4-T2, do sprawdzenia w F4-T3)
+  - type: Affine
+    rotate: [-15, 15]
+    scale: [0.8, 1.1]
+    border_mode: replicate
+    p: 0.7
+  - type: Perspective
+    scale: [0.02, 0.05]
+    border_mode: replicate
+    p: 0.3

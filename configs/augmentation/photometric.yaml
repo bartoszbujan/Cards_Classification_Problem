@@ -1,0 +1,20 @@
+# E4 wariant (2): tylko transformacje fotometryczne (sekcja 6.2 planu).
+# Odcień (hue) wyłączony - przesunięcie zaciera różnicę między kolorem czerwonym a czarnym.
+name: photometric
+transforms:
+  - type: RandomBrightnessContrast
+    brightness_limit: 0.25
+    contrast_limit: 0.25
+    p: 0.7
+  - type: HueSaturationValue
+    hue_shift_limit: 0
+    sat_shift_limit: 20
+    val_shift_limit: 0
+    p: 0.3
+  - type: GaussianBlur
+    sigma_limit: [0.3, 1.0]
+    p: 0.2
+  # odchylenie jako ułamek zakresu 0-255, czyli ok. 5-15 poziomów jasności
+  - type: GaussNoise
+    std_range: [0.02, 0.06]
+    p: 0.2
