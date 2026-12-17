@@ -620,7 +620,7 @@ oraz kod treningu gotowy do wszystkich eksperymentów klasyfikacji.
 
 ### Postęp
 
-- [ ] F4-T1 — Dataset klasyfikacyjny
+- [x] F4-T1 — Dataset klasyfikacyjny
 - [ ] F4-T2 — Polityki augmentacji
 - [ ] F4-T3 — Wizualna kontrola augmentacji
 - [ ] F4-T4 — Model SimpleCNN
