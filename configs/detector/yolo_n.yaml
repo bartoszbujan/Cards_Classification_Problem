@@ -49,7 +49,11 @@ augment:
   mixup: 0.0
   cutmix: 0.0
   copy_paste: 0.0
-# Przy zainstalowanym albumentations Ultralytics dodaje własne przekształcenia (Blur,
-# MedianBlur, CLAHE, ToGray, każde p=0.01). ToGray jest sprzeczne z polityką 6.3; da się je
-# zastąpić tylko argumentem augmentations w model.train() - do ustawienia w skrypcie
-# treningowym (F5-T5)
+
+# Przekształcenia albumentations wykonywane przez Ultralytics. Bez tej listy biblioteka
+# używa własnych domyślnych (Blur, MedianBlur, CLAHE i ToGray, każde p=0.01); lista
+# powtarza je bez ToGray - skala szarości jest sprzeczna z polityką 6.3
+albumentations:
+  - {name: Blur, p: 0.01}
+  - {name: MedianBlur, p: 0.01}
+  - {name: CLAHE, p: 0.01}
