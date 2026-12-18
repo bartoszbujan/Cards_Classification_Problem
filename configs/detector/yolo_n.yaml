@@ -1,0 +1,55 @@
+# Detektor YOLO, wariant n - model produkcyjny (F5-T4, sekcja 4.3 planu).
+# Wariant s (F5-T9) ma różnić się wyłącznie polem model.weights.
+
+model:
+  weights: yolo26n.pt        # wagi pretrenowane na COCO, jedna klasa "card" po dostrojeniu
+  # zmiana generacji lub wersji pakietu unieważnia porównywalność przebiegów
+  ultralytics_version: 8.4.236
+
+data:
+  real: data/processed/detection          # eksport F5-T1: train / val / test
+  synthetic: [data/synthetic/v2]          # dokładane tylko do train (sekcja 5.4)
+
+# argumenty przekazywane do model.train() bez zmian
+train:
+  imgsz: 640
+  epochs: 100
+  patience: 20
+  batch: 16
+  workers: 4
+  # jawnie: przy "auto" Ultralytics sam wybiera optymalizator i ignoruje lr0
+  optimizer: SGD
+  lr0: 0.01
+  cos_lr: false
+  amp: true
+  cache: false
+  seed: 42
+  deterministic: true
+
+# polityka augmentacji z sekcji 6.3
+augment:
+  # odbicia tworzą lustrzane indeksy, których nie ma w talii; Ultralytics domyślnie fliplr=0.5
+  fliplr: 0.0
+  flipud: 0.0
+  # domyślne 0.015 mieści się w dopuszczalnym +-0.02, obniżone dla zgodności z polityką
+  # klasyfikatora - dla detektora jednoklasowego odcień nie zmienia etykiety
+  hsv_h: 0.01
+  hsv_s: 0.5
+  hsv_v: 0.4
+  # obrót i perspektywa wyłączone (odstępstwo od tabeli 6.3): Ultralytics po obrocie bierze
+  # prostokąt opisany na obróconej ramce, więc ramki robią się luźne; obrót 0-360 st.
+  # i pochylenie 0-60 st. z dokładnymi ramkami dają sceny syntetyczne
+  degrees: 0.0
+  perspective: 0.0
+  shear: 0.0
+  translate: 0.1
+  scale: 0.5
+  mosaic: 1.0
+  close_mosaic: 10           # ostatnie epoki na obrazach bez mozaiki
+  mixup: 0.0
+  cutmix: 0.0
+  copy_paste: 0.0
+# Przy zainstalowanym albumentations Ultralytics dodaje własne przekształcenia (Blur,
+# MedianBlur, CLAHE, ToGray, każde p=0.01). ToGray jest sprzeczne z polityką 6.3; da się je
+# zastąpić tylko argumentem augmentations w model.train() - do ustawienia w skrypcie
+# treningowym (F5-T5)
