@@ -22,6 +22,9 @@ from cardvision.synth.backgrounds import BackgroundPool
 from cardvision.synth.cards import CARD_SIZE, CardSample, card_mask, rounded_rect_outline
 
 
+MAX_BACKGROUND_EXTENT = 4.0   # największy bok tła jako wielokrotność boku obrazu
+
+
 def _pair(v) -> tuple[float, float]:
     lo, hi = (float(x) for x in v)
     if lo > hi:
@@ -161,6 +164,24 @@ def project(h: np.ndarray, pts: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         return p[:, :2] / w[:, None], w
 
 
+def background_region(h_cam_inv: np.ndarray, size: int,
+                      max_extent: float = MAX_BACKGROUND_EXTENT) -> tuple[float, float, float]:
+    """Kwadrat płaszczyzny stołu widoczny w kadrze: (x0, y0, bok).
+
+    Bardzo daleka część stołu przy pochyleniu bliskim 60 st. jest obcinana do
+    ``max_extent`` boków obrazu - jest tak ściśnięta perspektywą, że jej wygląd się
+    nie liczy, a pełne pokrycie wymagałoby tła wielokrotnie większego od kadru.
+    """
+    frame = np.array([[0, 0], [size, 0], [size, size], [0, size]], np.float64)
+    pts, _ = project(h_cam_inv, frame)
+    c, half = size / 2, max_extent * size / 2
+    pts = pts.clip(c - half, c + half)
+    lo, hi = pts.min(axis=0), pts.max(axis=0)
+    side = float(max(hi - lo))
+    mid = (lo + hi) / 2
+    return float(mid[0] - side / 2), float(mid[1] - side / 2), side
+
+
 def placement_matrix(card_size: tuple[int, int], center: np.ndarray, height: float,
                      rotation_deg: float) -> np.ndarray:
     """Podobieństwo: układ wycinka karty -> płaszczyzna stołu."""
@@ -245,9 +266,13 @@ class SceneComposer:
         h_cam = camera_homography(size, cfg.focal, tilt, roll)
         h_cam_inv = np.linalg.inv(h_cam)
 
-        bg, bg_name = self.backgrounds.sample(rng)
-        # tło też leży na stole, więc przechodzi przez tę samą kamerę
-        canvas = cv2.warpPerspective(bg, h_cam, (size, size), flags=cv2.INTER_LINEAR,
+        # tło też leży na stole, więc przechodzi przez tę samą kamerę. Przy dużym pochyleniu
+        # kamera widzi znacznie więcej stołu niż kwadrat size x size - tło musi pokryć ten
+        # obszar, inaczej resztę wypełniają lustrzane odbicia, widoczne jako symetryczne wzory
+        x0, y0, side = background_region(h_cam_inv, size)
+        bg, bg_name = self.backgrounds.sample(rng, side / size)
+        to_plane = np.array([[side / bg.shape[1], 0, x0], [0, side / bg.shape[0], y0], [0, 0, 1]])
+        canvas = cv2.warpPerspective(bg, h_cam @ to_plane, (size, size), flags=cv2.INTER_LINEAR,
                                      borderMode=cv2.BORDER_REFLECT_101).astype(np.float32)
 
         sh = cfg.shadow

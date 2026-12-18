@@ -18,6 +18,7 @@ from cardvision.synth.compose import (
     SceneComposer,
     SynthConfig,
     adjust_photometric,
+    background_region,
     camera_homography,
     project,
 )
@@ -62,6 +63,21 @@ def test_tilt_shrinks_far_side():
     assert (w > 0).all()
     top, bottom = pts[1, 0] - pts[0, 0], pts[3, 0] - pts[2, 0]
     assert top != pytest.approx(bottom, rel=0.05)
+
+
+def test_background_covers_visible_table():
+    assert background_region(np.eye(3), 640) == pytest.approx((0, 0, 640))
+    h_inv = np.linalg.inv(camera_homography(640, 1.5, 60.0, 30.0))
+    x0, y0, side = background_region(h_inv, 640)
+    assert 640 < side <= 4 * 640
+    frame = np.array([[0.0, 0.0], [640.0, 0.0], [640.0, 640.0], [0.0, 640.0]])
+    corners, _ = project(h_inv, frame)
+    # narożniki kadru w granicy zasięgu tła (bliższa strona stołu) muszą być pokryte
+    near = (np.abs(corners - 320) <= 2 * 640).all(axis=1)
+    assert near.any()
+    eps = 1e-6
+    inside = (corners >= (x0 - eps, y0 - eps)) & (corners <= (x0 + side + eps, y0 + side + eps))
+    assert inside[near].all()
 
 
 def test_bbox_matches_rendered_mask():

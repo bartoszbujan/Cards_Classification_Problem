@@ -52,19 +52,25 @@ def procedural_background(rng: np.random.Generator, size: int, kind: str | None 
     return img.clip(0, 255).astype(np.uint8), kind
 
 
-def photo_background(image: np.ndarray, rng: np.random.Generator, size: int,
+def photo_background(image: np.ndarray, rng: np.random.Generator, size: int, extent: float = 1.0,
                      scale_range: tuple[float, float] = (0.5, 1.0)) -> np.ndarray:
-    """Losowy kwadratowy fragment zdjęcia, przeskalowany do ``size``."""
+    """Losowy kwadratowy fragment zdjęcia jako tło o boku ``size * extent``.
+
+    Skala faktury jest losowana względem ``size``, więc większe ``extent`` daje większy
+    obszar stołu, a nie powiększoną fakturę. Gdy zdjęcie jest za małe, fragment obejmuje
+    całe zdjęcie i faktura jest wtedy drobniejsza.
+    """
     h, w = image.shape[:2]
-    side = int(min(h, w) * rng.uniform(*scale_range))
+    out = max(1, round(size * extent))
+    side = min(min(h, w), int(min(h, w) * rng.uniform(*scale_range) * extent))
     side = max(side, 1)
     y0 = int(rng.integers(0, h - side + 1))
     x0 = int(rng.integers(0, w - side + 1))
     crop = image[y0:y0 + side, x0:x0 + side]
     if rng.random() < 0.5:
         crop = cv2.rotate(crop, cv2.ROTATE_90_CLOCKWISE)
-    interp = cv2.INTER_AREA if side > size else cv2.INTER_LINEAR
-    return cv2.resize(crop, (size, size), interpolation=interp)
+    interp = cv2.INTER_AREA if side > out else cv2.INTER_LINEAR
+    return cv2.resize(crop, (out, out), interpolation=interp)
 
 
 class BackgroundPool:
@@ -88,10 +94,10 @@ class BackgroundPool:
                 img = cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
             self._images.append(img)
 
-    def sample(self, rng: np.random.Generator) -> tuple[np.ndarray, str]:
-        """Tło i jego opis (nazwa pliku albo ``procedural:<rodzaj>``)."""
+    def sample(self, rng: np.random.Generator, extent: float = 1.0) -> tuple[np.ndarray, str]:
+        """Tło o boku ``size * extent`` i jego opis (nazwa pliku albo ``procedural:<rodzaj>``)."""
         if rng.random() < self.procedural_prob:
-            img, kind = procedural_background(rng, self.size)
+            img, kind = procedural_background(rng, max(1, round(self.size * extent)))
             return img, f"procedural:{kind}"
         i = int(rng.integers(len(self._images)))
-        return photo_background(self._images[i], rng, self.size), self.files[i].name
+        return photo_background(self._images[i], rng, self.size, extent), self.files[i].name
