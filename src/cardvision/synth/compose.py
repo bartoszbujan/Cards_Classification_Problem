@@ -52,7 +52,7 @@ class PhotometricConfig:
 class SynthConfig:
     image_size: int = 640
     cards_per_scene: tuple[int, int] = (1, 10)
-    card_height: tuple[float, float] = (0.20, 0.50)   # wysokość karty na płaszczyźnie / bok obrazu
+    card_height: tuple[float, float] = (0.28, 0.65)   # wysokość karty na płaszczyźnie / bok obrazu
     min_box: float = 0.15             # najkrótszy dopuszczalny dłuższy bok ramki / bok obrazu
     tilt_deg: tuple[float, float] = (0.0, 60.0)       # pochylenie kamery od pionu
     focal: float = 1.5                                # ogniskowa / bok obrazu

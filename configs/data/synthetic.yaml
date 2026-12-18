@@ -24,9 +24,11 @@ backgrounds:
 scene:
   image_size: 640         # jak obrazy zbioru detekcyjnego
   cards_per_scene: [1, 10]
-  # wysokość karty na płaszczyźnie stołu jako ułamek boku obrazu; w train zbioru
-  # rzeczywistego dłuższy bok ramki ma 0,28-0,52 (percentyle 5-95), mediana 0,40
-  card_height: [0.20, 0.50]
+  # wysokość karty na płaszczyźnie stołu jako ułamek boku obrazu. W train zbioru
+  # rzeczywistego dłuższy bok ramki ma 0,28-0,52 (percentyle 5-95), mediana 0,40.
+  # Zakres 0,20-0,50 dawał w scenach medianę 0,27 (perspektywa zmniejsza karty), 0,28-0,65
+  # daje 0,34 przy p95 0,54 (próba 300 scen)
+  card_height: [0.28, 0.65]
   # dolna granica dłuższego boku ramki po rzucie; bez niej przy pochyleniu ~60 st. karty
   # po dalszej stronie kadru miały ~20 px, czego w zbiorze rzeczywistym nie ma
   min_box: 0.15

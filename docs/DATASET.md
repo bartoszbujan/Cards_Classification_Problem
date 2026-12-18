@@ -343,6 +343,80 @@ zbudowany i zweryfikowany ponownie.
 
 ---
 
+## Sceny syntetyczne (`F5-T2`, `F5-T3`)
+
+Zbiór `data/synthetic/v2` uzupełnia zbiór treningowy detektora o sceny z wieloma kartami
+(plan, sekcja 5.4). Sceny służą wyłącznie do treningu; walidacja i test detektora pozostają
+na zdjęciach rzeczywistych. Generator: `src/cardvision/synth/`, `scripts/generate_synthetic.py`,
+parametry: `configs/data/synthetic.yaml`.
+
+### Metoda
+
+Karty leżą na płaszczyźnie stołu, a całą scenę ogląda jedna kamera pochylona od pionu.
+Położenie każdej karty to złożenie podobieństwa na płaszczyźnie (obrót, skala, przesunięcie)
+z homografią obrotu kamery. Ta sama macierz przekształca obraz karty i jej obrys, więc ramka
+wyznaczona z obrysu jest dokładna. Kolejne karty są odrzucane, jeśli zasłoniłyby którąkolwiek
+wcześniejszą w więcej niż 50%. Dla całej sceny losowane są cień kart, jasność, kontrast,
+temperatura barwowa i szum. Każda scena ma własne ziarno (ziarno bazowe + numer sceny),
+a jej parametry trafiają do `scenes.jsonl` (pochylenie, położenie i widoczna część każdej
+karty, źródło wycinka, tło) — do analiz w E10b, E10c i E12.
+
+**Wycinki kart** — wyłącznie z podziałów train:
+
+| Źródło | Wycinki dostępne | Po filtrach | Uwagi |
+|---|---|---|---|
+| zbiór klasyfikacyjny | 5623 | 3342 | przywrócona proporcja karty (autor zbioru rozciągnął je do kwadratu) |
+| zdjęcia zbioru detekcyjnego | 1320 ramek | 138 | karta wycięta detektorem konturowym w ramce i wyprostowana |
+
+Ze zdjęć rzeczywistych udaje się wyciąć ok. 10% kart: w wielu ramkach detektor konturowy nie
+znajduje konturu (karty nachodzą na siebie w układzie wachlarza, część zdjęć ma jasne tło).
+Oba źródła przechodzą filtr czystego marginesu — odrzucane są wycinki, w których zewnętrzny
+pasek którejkolwiek krawędzi zawiera ponad 10% pikseli ciemnych względem bieli karty
+(tło lub fragment sąsiedniej karty). Ze względu na małą pulę kart rzeczywistych ich udział
+w scenach ograniczono do 20%.
+
+**Tła** — 37 własnych zdjęć powierzchni (`data/own/backgrounds/`: drewno, płytki, tkaniny,
+ciemne i jasne blaty, wzorzyste tkaniny) oraz tła proceduralne (jednolite, gradient,
+plamy) w 30% scen. Tło pokrywa cały fragment stołu widoczny pod danym pochyleniem
+(maksymalnie 4 boki obrazu), a skala faktury jest losowana względem kadru.
+
+### Statystyki `v2`
+
+Wygenerowano 5000 scen 640×640 (JPEG, jakość 90; 444 MB; 1307 s). Kontrola
+`scripts/inspect_synthetic.py`: wszystkie obrazy i anotacje obecne, anotacje zgodne
+z `scenes.jsonl` (0 niezgodności). Przegląd 50 losowych scen z naniesionymi ramkami:
+wszystkie ramki pokrywają karty, także zasłonięte i pochylone.
+
+| Wielkość | Wartość |
+|---|---|
+| Karty | 25 983 (5158 ze zdjęć rzeczywistych, 20 825 ze zbioru klasyfikacyjnego) |
+| Karty na scenę | 1–10; 824 sceny (16,5%) mają mniej kart, niż wylosowano (brak miejsca) |
+| Pochylenie kamery | 0–60°, rozkład równomierny (p5 / mediana / p95: 3 / 30 / 57°) |
+| Karty częściowo zasłonięte | 12 920 (49,7%); widoczna część p5 = 0,53 |
+| Tła | 3584 sceny na zdjęciach (wszystkie 37), 1416 proceduralnych |
+| Klasy kart | 52, od 266 do 855 wystąpień (bez znaczenia dla detektora jednoklasowego) |
+
+Dłuższy bok ramki jako ułamek boku obrazu:
+
+| | p5 | mediana | p95 |
+|---|---|---|---|
+| zdjęcia rzeczywiste (train) | 0,28 | 0,40 | 0,52 |
+| sceny `v2` | 0,19 | 0,34 | 0,55 |
+
+Pierwsza wersja zbioru (`v1`, wysokość karty 0,20–0,50 boku obrazu) dawała medianę 0,27 —
+zakres przyjęto z wielkości ramek na zdjęciach, a pochylenie kamery dodatkowo zmniejsza
+karty. W `v2` zakres to 0,28–0,65. Pełne wyrównanie rozkładów wymagałoby ograniczenia
+pochylenia; mniejsze karty pozostają jako trudniejsze przypadki.
+
+![Rozkłady w zbiorze scen syntetycznych v2](img/dataset/synthetic_v2.png)
+
+**Ograniczenia:** brak odblasków, głębi ostrości i rozmycia ruchu; cień jest przybliżeniem
+(rozmyta maska karty z przesunięciem). Wycinki ze zbioru klasyfikacyjnego obejmują wiele
+nietypowych wzorów talii. Zdjęcia teł nie są częścią repozytorium, więc dokładne odtworzenie
+`v2` wymaga tych samych plików.
+
+---
+
 ## Odtworzenie zbioru od zera
 
 Wymagania: środowisko z `requirements.txt`, token API Kaggle (README, sekcja 9) oraz
@@ -363,6 +437,11 @@ python scripts/build_splits.py classification
 python scripts/build_splits.py detection
 python scripts/verify_splits.py classification
 python scripts/verify_splits.py detection
+
+# 4. zbiór detekcyjny w formacie YOLO i sceny syntetyczne (wymaga zdjęć teł w data/own/backgrounds)
+python scripts/export_detection.py
+python scripts/generate_synthetic.py --count 5000 --name v2
+python scripts/inspect_synthetic.py data/synthetic/v2 --sample 50
 ```
 
 Sumy kontrolne archiwów:
