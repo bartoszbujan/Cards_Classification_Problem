@@ -35,7 +35,9 @@ scene:
   max_occlusion: 0.5
   max_attempts: 30
   corner_radius: 0.06
-  detection_share: 0.5
+  # udział kart ze zdjęć rzeczywistych; ich pula po filtrach to 138 kart, więc przy 0,5
+  # każda powtarzałaby się w ~5000 scen kilkadziesiąt razy
+  detection_share: 0.2
   shadow:
     prob: 0.8
     offset: [0.003, 0.015]
