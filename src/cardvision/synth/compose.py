@@ -1,0 +1,317 @@
+"""Kompozycja scen wielokartowych z dokładną anotacją (F5-T2, sekcja 5.4 planu).
+
+Model sceny: karty leżą na płaszczyźnie stołu, a całą scenę ogląda jedna kamera
+pochylona o kąt ``tilt`` od pionu. Każda karta przechodzi więc przez złożenie
+``H_cam @ A_karty``: podobieństwo na płaszczyźnie (obrót, skala, położenie), a potem
+homografię obrotu kamery ``K R K^-1``. Ta sama macierz przekształca obraz karty i jej
+obrys, dlatego ramka wyliczona z obrysu jest dokładna. Wspólna kamera dla wszystkich kart
+daje spójną perspektywę - niezależne homografie per karta wyglądałyby nienaturalnie.
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Callable
+
+import cv2
+import numpy as np
+import yaml
+
+from cardvision.synth.backgrounds import BackgroundPool
+from cardvision.synth.cards import CARD_SIZE, CardSample, card_mask, rounded_rect_outline
+
+
+def _pair(v) -> tuple[float, float]:
+    lo, hi = (float(x) for x in v)
+    if lo > hi:
+        raise ValueError(f"Przedział odwrócony: {v}")
+    return lo, hi
+
+
+@dataclass(frozen=True)
+class ShadowConfig:
+    prob: float = 0.8
+    offset: tuple[float, float] = (0.003, 0.015)    # ułamek boku obrazu
+    blur: tuple[float, float] = (0.004, 0.015)      # sigma rozmycia, ułamek boku obrazu
+    strength: tuple[float, float] = (0.2, 0.5)      # maksymalne przyciemnienie
+
+
+@dataclass(frozen=True)
+class PhotometricConfig:
+    brightness: float = 0.15      # przesunięcie jasności, ułamek 255
+    contrast: float = 0.2         # mnożnik kontrastu w [1 - c, 1 + c]
+    temperature: float = 0.1      # przeciwne skalowanie kanałów B i R
+    noise_std: tuple[float, float] = (0.0, 4.0)
+
+
+@dataclass(frozen=True)
+class SynthConfig:
+    image_size: int = 640
+    cards_per_scene: tuple[int, int] = (1, 10)
+    card_height: tuple[float, float] = (0.20, 0.50)   # wysokość karty na płaszczyźnie / bok obrazu
+    min_box: float = 0.15             # najkrótszy dopuszczalny dłuższy bok ramki / bok obrazu
+    tilt_deg: tuple[float, float] = (0.0, 60.0)       # pochylenie kamery od pionu
+    focal: float = 1.5                                # ogniskowa / bok obrazu
+    max_occlusion: float = 0.5        # największa zasłonięta część karty
+    max_attempts: int = 30            # prób ułożenia jednej karty
+    corner_radius: float = 0.06       # promień zaokrąglenia / szerokość karty
+    detection_share: float = 0.5      # udział wycinków ze zbioru detekcyjnego
+    shadow: ShadowConfig = field(default_factory=ShadowConfig)
+    photometric: PhotometricConfig = field(default_factory=PhotometricConfig)
+
+    def __post_init__(self):
+        lo, hi = self.cards_per_scene
+        if not 1 <= lo <= hi:
+            raise ValueError(f"cards_per_scene: {self.cards_per_scene}")
+        if not 0 <= self.tilt_deg[0] <= self.tilt_deg[1] < 85:
+            raise ValueError(f"tilt_deg poza [0, 85): {self.tilt_deg}")
+        if not 0 <= self.max_occlusion < 1:
+            raise ValueError(f"max_occlusion poza [0, 1): {self.max_occlusion}")
+        if not 0 <= self.detection_share <= 1:
+            raise ValueError(f"detection_share poza [0, 1]: {self.detection_share}")
+
+    @classmethod
+    def from_dict(cls, cfg: dict) -> SynthConfig:
+        cfg = dict(cfg)
+        for key in ("card_height", "tilt_deg"):
+            if key in cfg:
+                cfg[key] = _pair(cfg[key])
+        if "cards_per_scene" in cfg:
+            cfg["cards_per_scene"] = tuple(int(v) for v in cfg["cards_per_scene"])
+        if "shadow" in cfg:
+            s = dict(cfg["shadow"])
+            for key in ("offset", "blur", "strength"):
+                if key in s:
+                    s[key] = _pair(s[key])
+            cfg["shadow"] = ShadowConfig(**s)
+        if "photometric" in cfg:
+            p = dict(cfg["photometric"])
+            if "noise_std" in p:
+                p["noise_std"] = _pair(p["noise_std"])
+            cfg["photometric"] = PhotometricConfig(**p)
+        return cls(**cfg)
+
+    @classmethod
+    def from_yaml(cls, path: str | Path) -> SynthConfig:
+        with Path(path).open(encoding="utf-8") as f:
+            return cls.from_dict(yaml.safe_load(f)["scene"])
+
+
+@dataclass
+class SceneCard:
+    label: str
+    source: str
+    file: str
+    rotation_deg: float
+    height_frac: float                    # wysokość na płaszczyźnie / bok obrazu
+    corners: list[list[float]]            # narożniki prostokąta karty: TL, TR, BR, BL
+    bbox: tuple[float, float, float, float]
+    visible: float = 1.0                  # niezasłonięta część karty po złożeniu sceny
+
+
+@dataclass
+class Scene:
+    image: np.ndarray
+    seed: int
+    tilt_deg: float
+    roll_deg: float
+    background: str
+    cards_requested: int
+    cards: list[SceneCard]
+    params: dict
+
+    def meta(self) -> dict:
+        """Parametry sceny do zapisu w ``scenes.jsonl`` (bez obrazu)."""
+        d = {k: v for k, v in asdict(self).items() if k != "image"}
+        d["cards"] = [asdict(c) for c in self.cards]
+        return d
+
+    def yolo_lines(self) -> str:
+        s = self.image.shape[1], self.image.shape[0]
+        lines = []
+        for c in self.cards:
+            x0, y0, x1, y1 = c.bbox
+            lines.append(f"0 {(x0 + x1) / 2 / s[0]:.6f} {(y0 + y1) / 2 / s[1]:.6f} "
+                         f"{(x1 - x0) / s[0]:.6f} {(y1 - y0) / s[1]:.6f}\n")
+        return "".join(lines)
+
+
+def camera_homography(size: int, focal: float, tilt_deg: float, roll_deg: float) -> np.ndarray:
+    """Homografia widoku z góry na widok z kamery pochylonej o ``tilt_deg``.
+
+    Obrót kamery wokół środka optycznego: ``K R K^-1``, gdzie R = obrót wokół osi
+    optycznej (``roll``) złożony z pochyleniem wokół osi poziomej.
+    """
+    f = focal * size
+    c = size / 2
+    k = np.array([[f, 0, c], [0, f, c], [0, 0, 1]], np.float64)
+    t, r = np.deg2rad(tilt_deg), np.deg2rad(roll_deg)
+    rx = np.array([[1, 0, 0], [0, np.cos(t), -np.sin(t)], [0, np.sin(t), np.cos(t)]])
+    rz = np.array([[np.cos(r), -np.sin(r), 0], [np.sin(r), np.cos(r), 0], [0, 0, 1]])
+    h = k @ rx @ rz @ np.linalg.inv(k)
+    return h / h[2, 2]
+
+
+def project(h: np.ndarray, pts: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Rzutuje punkty (N, 2); zwraca punkty i trzecią współrzędną (ujemna = za kamerą)."""
+    p = np.hstack([pts, np.ones((len(pts), 1))]) @ h.T
+    w = p[:, 2]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return p[:, :2] / w[:, None], w
+
+
+def placement_matrix(card_size: tuple[int, int], center: np.ndarray, height: float,
+                     rotation_deg: float) -> np.ndarray:
+    """Podobieństwo: układ wycinka karty -> płaszczyzna stołu."""
+    w, h = card_size
+    s = height / h
+    a = np.deg2rad(rotation_deg)
+    to_origin = np.array([[1, 0, -w / 2], [0, 1, -h / 2], [0, 0, 1]], np.float64)
+    rot = np.array([[s * np.cos(a), -s * np.sin(a), 0], [s * np.sin(a), s * np.cos(a), 0], [0, 0, 1]])
+    move = np.array([[1, 0, center[0]], [0, 1, center[1]], [0, 0, 1]], np.float64)
+    return move @ rot @ to_origin
+
+
+def adjust_photometric(image: np.ndarray, rng: np.random.Generator,
+                       cfg: PhotometricConfig) -> tuple[np.ndarray, dict]:
+    """Jasność, kontrast, temperatura barwowa i szum całej sceny."""
+    img = image.astype(np.float32)
+    contrast = float(rng.uniform(1 - cfg.contrast, 1 + cfg.contrast))
+    brightness = float(rng.uniform(-cfg.brightness, cfg.brightness) * 255)
+    temperature = float(rng.uniform(-cfg.temperature, cfg.temperature))
+    noise = float(rng.uniform(*cfg.noise_std))
+    mean = img.mean()
+    img = (img - mean) * contrast + mean + brightness
+    # dodatnia temperatura = cieplej: mniej niebieskiego, więcej czerwonego (BGR)
+    img[..., 0] *= 1 - temperature
+    img[..., 2] *= 1 + temperature
+    if noise > 0:
+        img += rng.normal(0, noise, img.shape).astype(np.float32)
+    params = {"contrast": contrast, "brightness": brightness, "temperature": temperature, "noise_std": noise}
+    return img.clip(0, 255).astype(np.uint8), params
+
+
+class SceneComposer:
+    """Składa sceny z puli wycinków i teł; każda scena ma własne ziarno."""
+
+    def __init__(self, config: SynthConfig, detection_cards: list[CardSample],
+                 classification_cards: list[CardSample], backgrounds: BackgroundPool,
+                 loader: Callable[[CardSample], np.ndarray]):
+        if not detection_cards and not classification_cards:
+            raise ValueError("Pusta pula wycinków kart")
+        if backgrounds.size != config.image_size:
+            raise ValueError("Rozmiar teł różni się od rozmiaru sceny")
+        self.config = config
+        self.detection_cards = detection_cards
+        self.classification_cards = classification_cards
+        self.backgrounds = backgrounds
+        self.loader = loader
+        radius = config.corner_radius * CARD_SIZE[0]
+        self.mask = card_mask(CARD_SIZE, radius)
+        self.outline = rounded_rect_outline(CARD_SIZE, radius)
+        w, h = CARD_SIZE
+        self.rect = np.array([[0, 0], [w, 0], [w, h], [0, h]], np.float64)
+
+    def _pick_card(self, rng: np.random.Generator) -> CardSample:
+        use_det = rng.random() < self.config.detection_share
+        pool = self.detection_cards if use_det and self.detection_cards else self.classification_cards
+        pool = pool or self.detection_cards
+        return pool[int(rng.integers(len(pool)))]
+
+    def _try_place(self, rng: np.random.Generator, h_cam: np.ndarray, h_cam_inv: np.ndarray):
+        """Losuje ułożenie karty; None, gdy karta wychodzi poza kadr."""
+        cfg, size = self.config, self.config.image_size
+        target = rng.uniform(0, size, 2)
+        center, w = project(h_cam_inv, target[None])
+        if w[0] <= 0:
+            return None
+        height = rng.uniform(*cfg.card_height) * size
+        rotation = rng.uniform(0, 360)
+        h_card = h_cam @ placement_matrix(CARD_SIZE, center[0], height, rotation)
+        outline, w = project(h_card, self.outline)
+        if (w <= 0).any() or outline.min() < 0 or outline.max() > size - 1:
+            return None
+        # przy dużym pochyleniu karty po dalszej stronie kadru robią się bardzo małe
+        if (outline.max(axis=0) - outline.min(axis=0)).max() < cfg.min_box * size:
+            return None
+        return h_card, outline, height / size, rotation
+
+    def compose(self, seed: int) -> Scene:
+        cfg, size = self.config, self.config.image_size
+        rng = np.random.default_rng(seed)
+        tilt = float(rng.uniform(*cfg.tilt_deg))
+        roll = float(rng.uniform(0, 360))
+        h_cam = camera_homography(size, cfg.focal, tilt, roll)
+        h_cam_inv = np.linalg.inv(h_cam)
+
+        bg, bg_name = self.backgrounds.sample(rng)
+        # tło też leży na stole, więc przechodzi przez tę samą kamerę
+        canvas = cv2.warpPerspective(bg, h_cam, (size, size), flags=cv2.INTER_LINEAR,
+                                     borderMode=cv2.BORDER_REFLECT_101).astype(np.float32)
+
+        sh = cfg.shadow
+        use_shadow = rng.random() < sh.prob
+        shadow_dir = rng.uniform(0, 2 * np.pi)
+        shadow_offset = rng.uniform(*sh.offset) * size
+        shadow_sigma = rng.uniform(*sh.blur) * size
+        shadow_strength = rng.uniform(*sh.strength)
+        shift = np.array([[1, 0, shadow_offset * np.cos(shadow_dir)],
+                          [0, 1, shadow_offset * np.sin(shadow_dir)], [0, 0, 1]])
+
+        requested = int(rng.integers(cfg.cards_per_scene[0], cfg.cards_per_scene[1] + 1))
+        cards: list[SceneCard] = []
+        visible: list[np.ndarray] = []
+        full_area: list[int] = []
+        min_visible = 1 - cfg.max_occlusion
+
+        for _ in range(requested):
+            placed = None
+            for _ in range(cfg.max_attempts):
+                trial = self._try_place(rng, h_cam, h_cam_inv)
+                if trial is None:
+                    continue
+                h_card = trial[0]
+                alpha = cv2.warpPerspective(self.mask, h_card, (size, size), flags=cv2.INTER_LINEAR)
+                covered = alpha > 0.5
+                if not covered.any():
+                    continue
+                if all((v & ~covered).sum() >= min_visible * a for v, a in zip(visible, full_area)):
+                    placed = trial, alpha, covered
+                    break
+            if placed is None:
+                continue
+            (h_card, outline, height_frac, rotation), alpha, covered = placed
+            sample = self._pick_card(rng)
+            card_img = self.loader(sample)
+            if card_img.shape[1::-1] != CARD_SIZE:
+                card_img = cv2.resize(card_img, CARD_SIZE, interpolation=cv2.INTER_AREA)
+
+            if use_shadow:
+                shadow = cv2.warpPerspective(self.mask, shift @ h_card, (size, size), flags=cv2.INTER_LINEAR)
+                shadow = cv2.GaussianBlur(shadow, (0, 0), shadow_sigma)
+                canvas *= (1 - shadow_strength * shadow)[..., None]
+            warped = cv2.warpPerspective(card_img, h_card, (size, size), flags=cv2.INTER_LINEAR)
+            canvas = canvas * (1 - alpha[..., None]) + warped.astype(np.float32) * alpha[..., None]
+
+            for v in visible:
+                v &= ~covered
+            visible.append(covered.copy())
+            full_area.append(int(covered.sum()))
+            corners, _ = project(h_card, self.rect)
+            x0, y0 = outline.min(axis=0)
+            x1, y1 = outline.max(axis=0)
+            cards.append(SceneCard(
+                label=sample.label, source=sample.source, file=sample.path.name,
+                rotation_deg=round(float(rotation), 2), height_frac=round(float(height_frac), 4),
+                corners=np.round(corners, 2).tolist(),
+                bbox=tuple(round(float(v), 2) for v in (x0, y0, x1, y1)),
+            ))
+
+        for card, v, a in zip(cards, visible, full_area):
+            card.visible = round(float(v.sum()) / a, 4)
+
+        image, photo = adjust_photometric(canvas.clip(0, 255).astype(np.uint8), rng, cfg.photometric)
+        params = {"focal": cfg.focal, "shadow": use_shadow, "shadow_strength": round(float(shadow_strength), 3),
+                  **{k: round(v, 3) for k, v in photo.items()}}
+        return Scene(image, seed, round(tilt, 2), round(roll, 2), bg_name, requested, cards, params)

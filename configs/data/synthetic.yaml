@@ -1,0 +1,48 @@
+# Generator scen syntetycznych (src/cardvision/synth, scripts/generate_synthetic.py, F5-T2).
+# Wycinki kart wyłącznie z podziałów train - sceny służą tylko do treningu (sekcja 5.4).
+
+classification_split: data/splits/classification_v1.json
+detection_split: data/splits/detection_v1.json
+detector_config: configs/detector/contour.yaml
+backgrounds_dir: data/own/backgrounds
+# pula wyprostowanych kart ze zdjęć detekcyjnych (cache, odtwarzany --rebuild-pool)
+pool_dir: data/interim/synth_cards
+output_dir: data/synthetic
+seed: 0
+jpeg_quality: 90
+
+pool:
+  margin: 0.1             # margines wycinka wokół ramki z anotacji
+  min_iou: 0.8            # zgodność konturu z ramką - odrzuca fragmenty kart i sklejone karty
+  # największy udział ciemnych pikseli w pasku krawędzi; wyżej wycinek zawiera tło albo
+  # sąsiednią kartę (próg z przeglądu: detekcja 28% odrzuconych, klasyfikacja ~40%)
+  max_dark_edge: 0.1
+
+backgrounds:
+  procedural_prob: 0.3    # udział teł proceduralnych; bez zdjęć teł zawsze 1
+
+scene:
+  image_size: 640         # jak obrazy zbioru detekcyjnego
+  cards_per_scene: [1, 10]
+  # wysokość karty na płaszczyźnie stołu jako ułamek boku obrazu; w train zbioru
+  # rzeczywistego dłuższy bok ramki ma 0,28-0,52 (percentyle 5-95), mediana 0,40
+  card_height: [0.20, 0.50]
+  # dolna granica dłuższego boku ramki po rzucie; bez niej przy pochyleniu ~60 st. karty
+  # po dalszej stronie kadru miały ~20 px, czego w zbiorze rzeczywistym nie ma
+  min_box: 0.15
+  tilt_deg: [0, 60]
+  focal: 1.5              # ogniskowa jako wielokrotność boku obrazu
+  max_occlusion: 0.5
+  max_attempts: 30
+  corner_radius: 0.06
+  detection_share: 0.5
+  shadow:
+    prob: 0.8
+    offset: [0.003, 0.015]
+    blur: [0.004, 0.015]
+    strength: [0.2, 0.5]
+  photometric:
+    brightness: 0.15
+    contrast: 0.2
+    temperature: 0.1
+    noise_std: [0, 4]

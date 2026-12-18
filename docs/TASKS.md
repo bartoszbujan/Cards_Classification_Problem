@@ -748,7 +748,7 @@ zmian w pozostałym kodzie.
 ### Postęp
 
 - [x] F5-T1 — Konwersja zbioru do formatu YOLO (jedna klasa)
-- [ ] F5-T2 — Generator scen syntetycznych
+- [x] F5-T2 — Generator scen syntetycznych
 - [ ] F5-T3 — Wygenerowanie i kontrola scen syntetycznych
 - [ ] F5-T4 — Konfiguracja treningu YOLO
 - [ ] F5-T5 — Trening wariantu `n`
