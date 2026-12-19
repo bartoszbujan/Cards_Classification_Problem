@@ -20,6 +20,7 @@ import yaml
 
 from cardvision.synth.backgrounds import BackgroundPool
 from cardvision.synth.cards import CARD_SIZE, CardSample, card_mask, rounded_rect_outline
+from cardvision.synth.distractors import distractor_image
 
 
 MAX_BACKGROUND_EXTENT = 4.0   # największy bok tła jako wielokrotność boku obrazu
@@ -49,6 +50,24 @@ class PhotometricConfig:
 
 
 @dataclass(frozen=True)
+class DistractorConfig:
+    """Przedmioty bez ramki w anotacji, kładzione pod kartami."""
+
+    prob: float = 0.0                           # udział scen z przedmiotami; w scenach bez kart zawsze
+    count: tuple[int, int] = (1, 4)
+    height: tuple[float, float] = (0.2, 0.7)    # dłuższy bok na płaszczyźnie / bok obrazu
+    aspect: tuple[float, float] = (1.0, 2.2)    # dłuższy / krótszy bok
+
+    def __post_init__(self):
+        if not 0 <= self.prob <= 1:
+            raise ValueError(f"distractors.prob poza [0, 1]: {self.prob}")
+        if not 1 <= self.count[0] <= self.count[1]:
+            raise ValueError(f"distractors.count: {self.count}")
+        if self.aspect[0] < 1:
+            raise ValueError(f"distractors.aspect poniżej 1: {self.aspect}")
+
+
+@dataclass(frozen=True)
 class SynthConfig:
     image_size: int = 640
     cards_per_scene: tuple[int, int] = (1, 10)
@@ -60,6 +79,8 @@ class SynthConfig:
     max_attempts: int = 30            # prób ułożenia jednej karty
     corner_radius: float = 0.06       # promień zaokrąglenia / szerokość karty
     detection_share: float = 0.5      # udział wycinków ze zbioru detekcyjnego
+    empty_prob: float = 0.0           # udział scen bez kart
+    distractors: DistractorConfig = field(default_factory=DistractorConfig)
     shadow: ShadowConfig = field(default_factory=ShadowConfig)
     photometric: PhotometricConfig = field(default_factory=PhotometricConfig)
 
@@ -73,6 +94,8 @@ class SynthConfig:
             raise ValueError(f"max_occlusion poza [0, 1): {self.max_occlusion}")
         if not 0 <= self.detection_share <= 1:
             raise ValueError(f"detection_share poza [0, 1]: {self.detection_share}")
+        if not 0 <= self.empty_prob <= 1:
+            raise ValueError(f"empty_prob poza [0, 1]: {self.empty_prob}")
 
     @classmethod
     def from_dict(cls, cfg: dict) -> SynthConfig:
@@ -82,6 +105,14 @@ class SynthConfig:
                 cfg[key] = _pair(cfg[key])
         if "cards_per_scene" in cfg:
             cfg["cards_per_scene"] = tuple(int(v) for v in cfg["cards_per_scene"])
+        if "distractors" in cfg:
+            d = dict(cfg["distractors"])
+            for key in ("height", "aspect"):
+                if key in d:
+                    d[key] = _pair(d[key])
+            if "count" in d:
+                d["count"] = tuple(int(v) for v in d["count"])
+            cfg["distractors"] = DistractorConfig(**d)
         if "shadow" in cfg:
             s = dict(cfg["shadow"])
             for key in ("offset", "blur", "strength"):
@@ -114,6 +145,12 @@ class SceneCard:
 
 
 @dataclass
+class SceneDistractor:
+    kind: str
+    corners: list[list[float]]
+
+
+@dataclass
 class Scene:
     image: np.ndarray
     seed: int
@@ -123,6 +160,7 @@ class Scene:
     cards_requested: int
     cards: list[SceneCard]
     params: dict
+    distractors: list[SceneDistractor] = field(default_factory=list)
 
     def meta(self) -> dict:
         """Parametry sceny do zapisu w ``scenes.jsonl`` (bez obrazu)."""
@@ -240,23 +278,50 @@ class SceneComposer:
         pool = pool or self.detection_cards
         return pool[int(rng.integers(len(pool)))]
 
-    def _try_place(self, rng: np.random.Generator, h_cam: np.ndarray, h_cam_inv: np.ndarray):
-        """Losuje ułożenie karty; None, gdy karta wychodzi poza kadr."""
+    def _try_place(self, rng: np.random.Generator, h_cam: np.ndarray, h_cam_inv: np.ndarray,
+                   item_size: tuple[int, int] = CARD_SIZE, item_outline: np.ndarray | None = None,
+                   height_range: tuple[float, float] | None = None):
+        """Losuje ułożenie karty lub przedmiotu; None, gdy wychodzi poza kadr."""
         cfg, size = self.config, self.config.image_size
         target = rng.uniform(0, size, 2)
         center, w = project(h_cam_inv, target[None])
         if w[0] <= 0:
             return None
-        height = rng.uniform(*cfg.card_height) * size
+        height = rng.uniform(*(height_range or cfg.card_height)) * size
         rotation = rng.uniform(0, 360)
-        h_card = h_cam @ placement_matrix(CARD_SIZE, center[0], height, rotation)
-        outline, w = project(h_card, self.outline)
+        h_card = h_cam @ placement_matrix(item_size, center[0], height, rotation)
+        outline, w = project(h_card, self.outline if item_outline is None else item_outline)
         if (w <= 0).any() or outline.min() < 0 or outline.max() > size - 1:
             return None
         # przy dużym pochyleniu karty po dalszej stronie kadru robią się bardzo małe
         if (outline.max(axis=0) - outline.min(axis=0)).max() < cfg.min_box * size:
             return None
         return h_card, outline, height / size, rotation
+
+    def _place_distractors(self, rng: np.random.Generator, canvas: np.ndarray, h_cam: np.ndarray,
+                           h_cam_inv: np.ndarray, add_shadow) -> tuple[np.ndarray, list[SceneDistractor]]:
+        cfg, size = self.config.distractors, self.config.image_size
+        items = []
+        for _ in range(int(rng.integers(cfg.count[0], cfg.count[1] + 1))):
+            aspect = float(rng.uniform(*cfg.aspect))
+            img, kind = distractor_image(rng, aspect, photo=self.backgrounds.random_patch(rng, aspect))
+            h, w = img.shape[:2]
+            radius = rng.uniform(0, 0.08) * w
+            mask, outline = card_mask((w, h), radius), rounded_rect_outline((w, h), radius)
+            for _ in range(self.config.max_attempts):
+                trial = self._try_place(rng, h_cam, h_cam_inv, (w, h), outline, cfg.height)
+                if trial is not None:
+                    break
+            else:
+                continue
+            h_item = trial[0]
+            canvas = add_shadow(canvas, mask, h_item)
+            alpha = cv2.warpPerspective(mask, h_item, (size, size), flags=cv2.INTER_LINEAR)[..., None]
+            warped = cv2.warpPerspective(img, h_item, (size, size), flags=cv2.INTER_LINEAR)
+            canvas = canvas * (1 - alpha) + warped.astype(np.float32) * alpha
+            corners, _ = project(h_item, np.array([[0, 0], [w, 0], [w, h], [0, h]], np.float64))
+            items.append(SceneDistractor(kind, np.round(corners, 2).tolist()))
+        return canvas, items
 
     def compose(self, seed: int) -> Scene:
         cfg, size = self.config, self.config.image_size
@@ -284,7 +349,20 @@ class SceneComposer:
         shift = np.array([[1, 0, shadow_offset * np.cos(shadow_dir)],
                           [0, 1, shadow_offset * np.sin(shadow_dir)], [0, 0, 1]])
 
+        def add_shadow(image: np.ndarray, mask: np.ndarray, h: np.ndarray) -> np.ndarray:
+            if not use_shadow:
+                return image
+            shadow = cv2.warpPerspective(mask, shift @ h, (size, size), flags=cv2.INTER_LINEAR)
+            shadow = cv2.GaussianBlur(shadow, (0, 0), shadow_sigma)
+            return image * (1 - shadow_strength * shadow)[..., None]
+
         requested = int(rng.integers(cfg.cards_per_scene[0], cfg.cards_per_scene[1] + 1))
+        # losowania tylko przy włączonych opcjach - konfiguracja v2 daje te same sceny co wcześniej
+        if cfg.empty_prob > 0 and rng.random() < cfg.empty_prob:
+            requested = 0
+        distractors: list[SceneDistractor] = []
+        if cfg.distractors.prob > 0 and (rng.random() < cfg.distractors.prob or requested == 0):
+            canvas, distractors = self._place_distractors(rng, canvas, h_cam, h_cam_inv, add_shadow)
         cards: list[SceneCard] = []
         visible: list[np.ndarray] = []
         full_area: list[int] = []
@@ -312,10 +390,7 @@ class SceneComposer:
             if card_img.shape[1::-1] != CARD_SIZE:
                 card_img = cv2.resize(card_img, CARD_SIZE, interpolation=cv2.INTER_AREA)
 
-            if use_shadow:
-                shadow = cv2.warpPerspective(self.mask, shift @ h_card, (size, size), flags=cv2.INTER_LINEAR)
-                shadow = cv2.GaussianBlur(shadow, (0, 0), shadow_sigma)
-                canvas *= (1 - shadow_strength * shadow)[..., None]
+            canvas = add_shadow(canvas, self.mask, h_card)
             warped = cv2.warpPerspective(card_img, h_card, (size, size), flags=cv2.INTER_LINEAR)
             canvas = canvas * (1 - alpha[..., None]) + warped.astype(np.float32) * alpha[..., None]
 
@@ -339,4 +414,5 @@ class SceneComposer:
         image, photo = adjust_photometric(canvas.clip(0, 255).astype(np.uint8), rng, cfg.photometric)
         params = {"focal": cfg.focal, "shadow": use_shadow, "shadow_strength": round(float(shadow_strength), 3),
                   **{k: round(v, 3) for k, v in photo.items()}}
-        return Scene(image, seed, round(tilt, 2), round(roll, 2), bg_name, requested, cards, params)
+        return Scene(image, seed, round(tilt, 2), round(roll, 2), bg_name, requested, cards, params,
+                     distractors)

@@ -13,6 +13,7 @@ from cardvision.synth.cards import (
     rounded_rect_outline,
     to_card_aspect,
 )
+from cardvision.synth.distractors import DISTRACTOR_KINDS, MOTIFS, distractor_image, pattern_image
 from cardvision.synth.compose import (
     PhotometricConfig,
     SceneComposer,
@@ -126,6 +127,43 @@ def test_occlusion_limit_respected():
             assert card.visible >= 0.7
 
 
+def test_empty_scene_has_distractors_and_no_labels():
+    composer = make_composer(empty_prob=1.0, distractors={"prob": 0.01, "count": [2, 2]})
+    scene = composer.compose(seed=4)
+    assert scene.cards == [] and scene.yolo_lines() == ""
+    assert scene.distractors
+    assert scene.meta()["distractors"][0]["kind"] in DISTRACTOR_KINDS
+
+
+def test_distractors_are_not_labelled():
+    composer = make_composer(cards_per_scene=[2, 2], distractors={"prob": 1.0})
+    scene = composer.compose(seed=2)
+    assert scene.distractors
+    assert len(scene.yolo_lines().splitlines()) == len(scene.cards)
+
+
+@pytest.mark.parametrize("kind", DISTRACTOR_KINDS)
+def test_distractor_image(kind):
+    photo = np.full((90, 60, 3), 120, np.uint8)
+    for seed in range(5):
+        img, name = distractor_image(np.random.default_rng(seed), 1.6, kind, photo)
+        assert img.shape == (280, 175, 3) and img.dtype == np.uint8 and name == kind
+
+
+def test_photo_distractor_needs_photo():
+    with pytest.raises(ValueError):
+        distractor_image(np.random.default_rng(0), 1.5, "photo")
+
+
+def test_pattern_background():
+    pool = BackgroundPool([], 64, 1.0, pattern_prob=1.0)
+    img, name = pool.sample(np.random.default_rng(0), extent=2.0)
+    assert img.shape == (128, 128, 3) and name == "procedural:pattern"
+    assert img.std() > 5
+    assert pattern_image(np.random.default_rng(1), 50, 30, 10).shape == (30, 50, 3)
+    assert "diamond" not in MOTIFS and "heart" not in MOTIFS
+
+
 def test_dark_edge_fraction_detects_background_strip():
     card = white_card()
     assert dark_edge_fraction(card) == 0.0
@@ -152,6 +190,9 @@ def test_procedural_background(kind):
     {"tilt_deg": [0, 90]},
     {"max_occlusion": 1.0},
     {"card_height": [0.5, 0.2]},
+    {"empty_prob": 1.5},
+    {"distractors": {"prob": 2}},
+    {"distractors": {"count": [0, 2]}},
 ])
 def test_config_rejects_invalid(bad):
     with pytest.raises(ValueError):

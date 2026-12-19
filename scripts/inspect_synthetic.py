@@ -87,6 +87,11 @@ def collect_stats(scenes: list[dict], size: int) -> dict:
         "sources": dict(Counter(c["source"] for c in cards)),
         "backgrounds": dict(backgrounds),
         "background_files": len({s["background"] for s in scenes if not s["background"].startswith("procedural")}),
+        "pattern_backgrounds": sum(s["background"] == "procedural:pattern" for s in scenes),
+        "empty_scenes": sum(not s["cards"] for s in scenes),
+        # zbiory v1 i v2 nie mają pola distractors
+        "scenes_with_distractors": sum(bool(s.get("distractors")) for s in scenes),
+        "distractors": dict(Counter(d["kind"] for s in scenes for d in s.get("distractors", []))),
         "labels": {"classes": len(labels), "min": min(labels.values()), "max": max(labels.values())},
     }
 
@@ -94,7 +99,7 @@ def collect_stats(scenes: list[dict], size: int) -> dict:
 def plot_distributions(scenes: list[dict], path: Path) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(12, 3.2))
     n_cards = [len(s["cards"]) for s in scenes]
-    axes[0].hist(n_cards, bins=np.arange(0.5, max(n_cards) + 1.5), color="#4c72b0", rwidth=0.85)
+    axes[0].hist(n_cards, bins=np.arange(-0.5, max(n_cards) + 1.5), color="#4c72b0", rwidth=0.85)
     axes[0].set(xlabel="liczba kart na scenę", ylabel="liczba scen")
     axes[1].hist([s["tilt_deg"] for s in scenes], bins=12, color="#4c72b0", rwidth=0.85)
     axes[1].set(xlabel="pochylenie kamery [°]")
@@ -108,6 +113,8 @@ def plot_distributions(scenes: list[dict], path: Path) -> None:
 
 def draw(image: np.ndarray, scene: dict) -> np.ndarray:
     vis = image.copy()
+    for d in scene.get("distractors", []):
+        cv2.polylines(vis, [np.round(d["corners"]).astype(np.int32)], True, (200, 0, 200), 1)
     for c in scene["cards"]:
         x0, y0, x1, y1 = (round(v) for v in c["bbox"])
         cv2.rectangle(vis, (x0, y0), (x1, y1), (0, 220, 0), 2)

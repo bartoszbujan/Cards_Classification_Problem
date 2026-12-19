@@ -85,6 +85,8 @@ def build_detection_pool(cfg: dict, pool_dir: Path) -> list[CardSample]:
 
 def draw_scene(image: np.ndarray, scene) -> np.ndarray:
     vis = image.copy()
+    for d in scene.distractors:
+        cv2.polylines(vis, [np.round(d.corners).astype(np.int32)], True, (200, 0, 200), 1)
     for c in scene.cards:
         x0, y0, x1, y1 = (round(v) for v in c.bbox)
         cv2.rectangle(vis, (x0, y0), (x1, y1), (0, 220, 0), 2)
@@ -137,7 +139,8 @@ def main() -> int:
     bg_files = list_background_files(REPO_ROOT / cfg["backgrounds_dir"])
     if not bg_files:
         print("Brak zdjęć teł - wszystkie tła będą proceduralne", file=sys.stderr)
-    backgrounds = BackgroundPool(bg_files, synth_cfg.image_size, cfg["backgrounds"]["procedural_prob"])
+    backgrounds = BackgroundPool(bg_files, synth_cfg.image_size, cfg["backgrounds"]["procedural_prob"],
+                                 cfg["backgrounds"].get("pattern_prob", 0.0))
 
     composer = SceneComposer(synth_cfg, det_cards, cls_cards, backgrounds, load)
     img_dir, lab_dir = out_dir / "images", out_dir / "labels"

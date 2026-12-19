@@ -12,6 +12,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from cardvision.synth.distractors import pattern_image
+
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp"}
 PROCEDURAL_KINDS = ("flat", "gradient", "blotches")
 
@@ -76,9 +78,11 @@ def photo_background(image: np.ndarray, rng: np.random.Generator, size: int, ext
 class BackgroundPool:
     """Zdjęcia teł trzymane w pamięci po zmniejszeniu, żeby nie dekodować ich przy każdej scenie."""
 
-    def __init__(self, files: list[Path], size: int, procedural_prob: float):
-        if not 0 <= procedural_prob <= 1:
-            raise ValueError(f"procedural_prob poza [0, 1]: {procedural_prob}")
+    def __init__(self, files: list[Path], size: int, procedural_prob: float, pattern_prob: float = 0.0):
+        for name, p in (("procedural_prob", procedural_prob), ("pattern_prob", pattern_prob)):
+            if not 0 <= p <= 1:
+                raise ValueError(f"{name} poza [0, 1]: {p}")
+        self.pattern_prob = pattern_prob
         self.size = size
         self.procedural_prob = procedural_prob if files else 1.0
         self.files = files
@@ -96,8 +100,23 @@ class BackgroundPool:
 
     def sample(self, rng: np.random.Generator, extent: float = 1.0) -> tuple[np.ndarray, str]:
         """Tło o boku ``size * extent`` i jego opis (nazwa pliku albo ``procedural:<rodzaj>``)."""
+        # bez losowania przy 0, żeby sceny v2 dało się odtworzyć z tych samych ziaren
+        if self.pattern_prob > 0 and rng.random() < self.pattern_prob:
+            side = max(1, round(self.size * extent))
+            return pattern_image(rng, side, side, rng.uniform(0.06, 0.25) * self.size), "procedural:pattern"
         if rng.random() < self.procedural_prob:
             img, kind = procedural_background(rng, max(1, round(self.size * extent)))
             return img, f"procedural:{kind}"
         i = int(rng.integers(len(self._images)))
         return photo_background(self._images[i], rng, self.size, extent), self.files[i].name
+
+    def random_patch(self, rng: np.random.Generator, aspect: float) -> np.ndarray | None:
+        """Pionowy wycinek zdjęcia tła o proporcji ``aspect``; None, gdy nie ma zdjęć."""
+        if not self._images:
+            return None
+        image = self._images[int(rng.integers(len(self._images)))]
+        h, w = image.shape[:2]
+        ph = max(2, int(min(h, w) * rng.uniform(0.3, 0.9)))
+        pw = max(2, round(ph / aspect))
+        y0, x0 = int(rng.integers(0, h - ph + 1)), int(rng.integers(0, w - pw + 1))
+        return image[y0:y0 + ph, x0:x0 + pw]

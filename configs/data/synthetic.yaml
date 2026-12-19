@@ -19,7 +19,9 @@ pool:
   max_dark_edge: 0.1
 
 backgrounds:
-  procedural_prob: 0.3    # udział teł proceduralnych; bez zdjęć teł zawsze 1
+  # tła we wzory (pasy z powtarzającym się motywem); reszta scen: zdjęcia albo tła gładkie
+  pattern_prob: 0.15
+  procedural_prob: 0.3    # udział teł proceduralnych w pozostałych; bez zdjęć teł zawsze 1
 
 scene:
   image_size: 640         # jak obrazy zbioru detekcyjnego
@@ -34,12 +36,20 @@ scene:
   min_box: 0.15
   tilt_deg: [0, 60]
   focal: 1.5              # ogniskowa jako wielokrotność boku obrazu
-  max_occlusion: 0.5
+  # w v2 było 0,5; w wachlarzu widać ok. 1/4 karty i takie karty detektor pomijał (F5-T8)
+  max_occlusion: 0.75
   max_attempts: 30
   corner_radius: 0.06
   # udział kart ze zdjęć rzeczywistych; ich pula po filtrach to 138 kart, więc przy 0,5
   # każda powtarzałaby się w ~5000 scen kilkadziesiąt razy
   detection_share: 0.2
+  # przykłady negatywne (F5-T8): detektor z v2 zaznaczał wizytówki, pudełka i wzory na papierze
+  empty_prob: 0.1         # sceny bez żadnej karty
+  distractors:
+    prob: 0.5             # udział scen z przedmiotami; w scenach bez kart zawsze
+    count: [1, 4]
+    height: [0.2, 0.7]
+    aspect: [1.0, 2.2]
   shadow:
     prob: 0.8
     offset: [0.003, 0.015]
