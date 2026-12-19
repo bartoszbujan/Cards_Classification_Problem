@@ -15,6 +15,7 @@ i nie służą do porównań.
 | F4-T9 | 2026-12-17 | — (pierwszy pełny trening, przebieg kontrolny) | val_acc 94,3%, val_loss 0,957 (najlepsza epoka 41/48, early stopping); czas 313 s | pipeline treningowy działa; parametry startowe dają użyteczny model | `experiments/2026-12-17_f4-t9_resnet18_s42/` |
 | F5-T5 | 2026-12-18 | — (pierwszy trening detektora, przebieg kontrolny) | val: P 0,999, R 1,000, mAP50 1,000, mAP50-95 0,877 (najlepsza epoka 63/83, early stopping); czas 3209 s | detektor działa; zbiór walidacyjny nasycony — mAP50 nie różnicuje modeli | `experiments/2026-12-18_f5-t5_yolo-n_s42/` |
 | F5-T8 | 2026-12-19 | przykłady negatywne w scenach syntetycznych (v3 zamiast v2) | 36 własnych zdjęć: 77/79 kart jak wcześniej, fałszywe detekcje 27 → 2; val: mAP50 1,000, mAP50-95 0,874 (v2: 0,879) | fałszywe detekcje prawie zniknęły bez utraty recall; wachlarz bez zmian | `experiments/2026-12-19_f5-t8_yolo-n-v3_s42/` |
+| F5-T9 | 2026-12-19 | rozmiar detektora: YOLO26n kontra YOLO26s | mAP50-95 0,874 / 0,888; własne zdjęcia: po 77/79 kart, fałszywe 2 / 1; czas na CPU 28 / 65 ms, na GPU ok. 8 ms dla obu | wybrany wariant `n` | `experiments/2026-12-19_f5-t9_yolo-s-v3_s42/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -245,3 +246,36 @@ Metryki val liczone przez `YoloDetector` i `metrics_det.py` (wejście 640 px).
 - Ograniczenia: wzory i przedmioty w v3 powstały po obejrzeniu tych samych 36 zdjęć, więc
   poprawa na nich jest optymistyczna. Trzy zmiany wprowadzono razem, ich wpływ nie jest
   rozdzielony. Potwierdzenie — na własnym zbiorze testowym (F7).
+
+## F5-T9 — wariant `s` kontra `n`
+
+Oba modele uczone na tych samych danych (rzeczywiste + `v3`) i z tą samą konfiguracją; różnią
+się tylko wagami startowymi (`yolo_s.yaml`, zgodność pilnowana testem). Metryki i czas:
+`scripts/benchmark_detector.py`, zbiór val (65 zdjęć 640×640, 317 kart), próg 0,25.
+
+| | YOLO26n | YOLO26s |
+|---|---|---|
+| parametry | 2,53 mln | 9,95 mln |
+| epoki (najlepsza / wszystkie) | 43 / 63 | 43 / 63 |
+| czas treningu | 2259 s | 3504 s |
+| val: precision / recall | 0,994 / 1,000 | 0,997 / 1,000 |
+| val: mAP50 / mAP50-95 | 1,000 / 0,874 | 1,000 / 0,888 |
+| 36 własnych zdjęć: znalezione karty | 77/79 | 77/79 |
+| 36 własnych zdjęć: fałszywe detekcje | 2 | 1 |
+| najwyższa pewność fałszywej / najniższa prawdziwej | 0,60 / 0,70 | 0,80 / 0,71 |
+| czas detekcji, RTX 3060 Ti: mediana / p95 | 8,2 / 11,0 ms | 8,0 / 10,9 ms |
+| czas detekcji, CPU: mediana / p95 | 27,8 / 32,4 ms | 65,4 / 72,8 ms |
+
+Czas dotyczy całego `YoloDetector.detect` dla jednego obrazu, bez wczytania pliku; 325 pomiarów
+po rozgrzewce. Pomiar na GPU powtórzony w odwrotnej kolejności modeli dał to samo
+(8,2 ms dla `n`, 7,9 ms dla `s`).
+
+- **Decyzja: wariant `n`.** Wariant `s` nie znajduje więcej kart — w wachlarzu pomija te same
+  dwie — a na CPU jest 2,4 raza wolniejszy i ma 4 razy więcej parametrów.
+- `s` dokładniej wyznacza ramki (mAP50-95 wyższe o 0,014), ale ramka służy tylko do wycięcia
+  karty z marginesem, więc według planu (10.1) nie jest to kryterium wyboru.
+- Oba modele mylą się na tym samym przedmiocie, pudełku po kartach Bicycle.
+- Na GPU czas jest praktycznie równy. Prawdopodobnie przy pojedynczym małym obrazie przeważa
+  narzut poza samą siecią; nie zostało to zmierzone osobno.
+- Ograniczenia: jedno ziarno na wariant, nasycony zbiór val, mała próba własnych zdjęć. Jeśli
+  własny zbiór testowy (F7) pokaże braki `n`, wagi `s` są gotowe do porównania.

@@ -1,0 +1,46 @@
+{
+  "split": "val",
+  "device": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "results": [
+    {
+      "weights": "models/detector/2026-12-19_f5-t8_yolo-n-v3_s42.pt",
+      "params": 2533886,
+      "images": 65,
+      "conf": 0.25,
+      "precision": 0.9937304075235109,
+      "recall": 1.0,
+      "f1": 0.9968553459119497,
+      "tp": 317,
+      "fp": 2,
+      "fn": 0,
+      "mAP50": 1.0,
+      "mAP50-95": 0.8753677223152809,
+      "time": {
+        "n": 325,
+        "median_ms": 27.821799973025918,
+        "mean_ms": 28.0876587694869,
+        "p95_ms": 32.39529997808859
+      }
+    },
+    {
+      "weights": "models/detector/2026-12-19_f5-t9_yolo-s-v3_s42.pt",
+      "params": 9948638,
+      "images": 65,
+      "conf": 0.25,
+      "precision": 0.9968553459119497,
+      "recall": 1.0,
+      "f1": 0.9984251968503937,
+      "tp": 317,
+      "fp": 1,
+      "fn": 0,
+      "mAP50": 1.0,
+      "mAP50-95": 0.8882402492203593,
+      "time": {
+        "n": 325,
+        "median_ms": 65.37440000101924,
+        "mean_ms": 66.27628523247459,
+        "p95_ms": 72.79003997100517
+      }
+    }
+  ]
+}

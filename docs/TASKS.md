@@ -52,8 +52,8 @@ pomiary** — do planowania sesji, nie do raportowania.
 | F1 | Środowisko i szkielet projektu | 8–10 h | **ukończona** | |
 | F2 | Dane: pozyskanie i audyt | 10–14 h | **ukończona** | kryterium: zero kolizji między podziałami — spełnione |
 | F3 | Preprocessing, geometria, detektor klasyczny | 12–16 h | **ukończona** | kryterium: 34/34 wycinki kart w pionie z czytelnym indeksem — spełnione |
-| F4 | Klasyfikator kart | 14–18 h | nierozpoczęta | rdzeń tematu pracy |
-| F5 | Detektor YOLO | 12–16 h | nierozpoczęta | |
+| F4 | Klasyfikator kart | 14–18 h | **ukończona** | rdzeń tematu pracy; ResNet18, val accuracy 94,3% |
+| F5 | Detektor YOLO | 12–16 h | **ukończona** | recall 77/79 na 36 własnych zdjęciach, `YoloDetector` spełnia kontrakt; detektor: YOLO26n |
 | **F6** | **Integracja end-to-end** | 13–16 h | nierozpoczęta | **kamień milowy: MVP** |
 | F7 | Własny zbiór testowy | 10–14 h | nierozpoczęta | wymaga talii z `F1-T6` |
 | F8 | Confidence, kalibracja, obsługa błędów | 10–12 h | nierozpoczęta | |
@@ -755,7 +755,7 @@ zmian w pozostałym kodzie.
 - [x] F5-T6 — Implementacja `YoloDetector`
 - [x] F5-T7 — Metryki detekcji
 - [x] F5-T8 — Analiza błędów detekcji
-- [ ] F5-T9 — Trening wariantu `s`
+- [x] F5-T9 — Trening wariantu `s`
 
 ### Zadania
 
