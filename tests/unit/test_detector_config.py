@@ -46,3 +46,10 @@ def test_keys_are_valid_ultralytics_args(path):
 @pytest.mark.parametrize("path", YOLO_CONFIGS, ids=lambda p: p.name)
 def test_optimizer_is_explicit(path):
     assert load(path)["train"]["optimizer"] != "auto"
+
+
+def test_variant_s_differs_only_in_weights():
+    n, s = load(CONFIG_DIR / "yolo_n.yaml"), load(CONFIG_DIR / "yolo_s.yaml")
+    assert n["model"].pop("weights") == "yolo26n.pt"
+    assert s["model"].pop("weights") == "yolo26s.pt"
+    assert n == s

@@ -1,0 +1,60 @@
+# Detektor YOLO, wariant s - porównanie z n (F5-T9, sekcja 4.3 planu).
+# Różni się od yolo_n.yaml wyłącznie polem model.weights (pilnuje tego test).
+
+model:
+  weights: yolo26s.pt        # wagi pretrenowane na COCO, jedna klasa "card" po dostrojeniu
+  # zmiana generacji lub wersji pakietu unieważnia porównywalność przebiegów
+  ultralytics_version: 8.4.236
+
+data:
+  real: data/processed/detection          # eksport F5-T1: train / val / test
+  # v3 = v2 + przykłady negatywne i mocniej zasłonięte karty (F5-T8); dokładane tylko do train
+  synthetic: [data/synthetic/v3]
+
+# argumenty przekazywane do model.train() bez zmian
+train:
+  imgsz: 640
+  epochs: 100
+  patience: 20
+  batch: 16
+  workers: 4
+  # jawnie: przy "auto" Ultralytics sam wybiera optymalizator i ignoruje lr0
+  optimizer: SGD
+  lr0: 0.01
+  cos_lr: false
+  amp: true
+  cache: false
+  seed: 42
+  deterministic: true
+
+# polityka augmentacji z sekcji 6.3
+augment:
+  # odbicia tworzą lustrzane indeksy, których nie ma w talii; Ultralytics domyślnie fliplr=0.5
+  fliplr: 0.0
+  flipud: 0.0
+  # domyślne 0.015 mieści się w dopuszczalnym +-0.02, obniżone dla zgodności z polityką
+  # klasyfikatora - dla detektora jednoklasowego odcień nie zmienia etykiety
+  hsv_h: 0.01
+  hsv_s: 0.5
+  hsv_v: 0.4
+  # obrót i perspektywa wyłączone (odstępstwo od tabeli 6.3): Ultralytics po obrocie bierze
+  # prostokąt opisany na obróconej ramce, więc ramki robią się luźne; obrót 0-360 st.
+  # i pochylenie 0-60 st. z dokładnymi ramkami dają sceny syntetyczne
+  degrees: 0.0
+  perspective: 0.0
+  shear: 0.0
+  translate: 0.1
+  scale: 0.5
+  mosaic: 1.0
+  close_mosaic: 10           # ostatnie epoki na obrazach bez mozaiki
+  mixup: 0.0
+  cutmix: 0.0
+  copy_paste: 0.0
+
+# Przekształcenia albumentations wykonywane przez Ultralytics. Bez tej listy biblioteka
+# używa własnych domyślnych (Blur, MedianBlur, CLAHE i ToGray, każde p=0.01); lista
+# powtarza je bez ToGray - skala szarości jest sprzeczna z polityką 6.3
+albumentations:
+  - {name: Blur, p: 0.01}
+  - {name: MedianBlur, p: 0.01}
+  - {name: CLAHE, p: 0.01}
