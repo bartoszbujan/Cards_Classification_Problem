@@ -173,3 +173,45 @@ Obie implementacje dostały te same predykcje (próg pewności 0,001):
 - Zbiór testowy jest nasycony tak samo jak walidacyjny (tylko 4 niezależne sceny). Nie
   rozstrzyga o przydatności detektora w trudnych warunkach — do tego potrzebne są własne
   zdjęcia (E7, E10).
+
+## F5-T8 — analiza błędów detekcji na własnych zdjęciach
+
+36 własnych zdjęć (talia Bicycle, 79 kart) zrobionych pod kątem trudnych przypadków.
+Zdjęcia służą do strojenia, więc nie wejdą do zbioru testowego. Trafienia policzono ręcznie
+na obrazach z naniesionymi ramkami (bez anotacji, więc bez mAP); YOLO26n z F5-T5, próg
+pewności 0,25; detektor konturowy z `configs/detector/contour.yaml`.
+
+| grupa | zdjęcia | karty | YOLO: znalezione | YOLO: fałszywe | kontury: znalezione | kontury: fałszywe |
+|---|---|---|---|---|---|---|
+| 01 karty osobno, ciemne tło | 5 | 18 | 18 | 0 | 18 | 0 |
+| 02 karty stykające się | 4 | 8 | 8 | 0 | 0 | 2 (pary sklejone) |
+| 03 karty nachodzące, wachlarz | 5 | 15 | 13 | 0 | 0 | 1 (para sklejona) |
+| 04 karty ucięte kadrem | 3 | 6 | 6 | 0 | 6 | 0 |
+| 05 tło wzorzyste i białe | 4 | 4 | 4 | 23 | 0 | 0 |
+| 06 słabe światło | 4 | 4 | 4 | 0 | 4 | 0 |
+| 07 odblask | 4 | 8 | 8 | 0 | 8 | 0 |
+| 08 duży kąt | 3 | 4 | 4 | 0 | 4 | 0 |
+| 09 12 kart z większej odległości | 1 | 12 | 12 | 0 | 12 | 0 |
+| 10 przedmioty podobne do kart | 3 | 0 | — | 4 | — | 3 |
+| **razem** | **36** | **79** | **77** | **27** | **52** | **6** |
+
+Kategorie błędów YOLO:
+
+- **Wzorzyste tło** (23 fałszywe, 2 zdjęcia): jasne prostokątne pola papieru prezentowego
+  z czerwonym wzorem, pewność do 0,90. Hipoteza: w danych treningowych jasny prostokąt
+  z czerwonymi lub czarnymi znakami to zawsze karta.
+- **Przedmioty podobne do kart** (4 fałszywe, 3 zdjęcia): wizytówka 0,95, pudełko po kartach
+  0,93 i 0,85, pudełko z figurką 0,87. Hipoteza: brak w treningu prostokątnych obiektów
+  niebędących kartami.
+- **Wachlarz** (2 pominięte z 7 kart): karty z widocznym tylko wąskim paskiem; jedna
+  wykryta poniżej progu (0,10). Hipoteza: generator scen odrzuca karty zasłonięte w ponad 50%.
+- **Biała karta na białym tle:** wykryta, ale z pewnością 0,40 w jednym z dwóch zdjęć.
+
+Wnioski:
+
+- Próg pewności nie rozwiązuje problemu: fałszywe detekcje mają pewność do 0,95,
+  a prawdziwa karta na białym tle 0,40. Próg 0,5 zostawia 20 z 27 fałszywych i gubi tę kartę.
+- Detektor konturowy działa tylko dla kart rozdzielonych na ciemnym tle; stykające się
+  i nachodzące skleja albo odrzuca, na jasnym i wzorzystym tle nie znajduje żadnej.
+- Ograniczenia: mała próba, wszystkie zdjęcia poza grupą 05 mają ciemne tło,
+  a fałszywe detekcje na tle pochodzą z jednego wzoru.
