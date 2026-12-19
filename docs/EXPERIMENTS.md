@@ -13,6 +13,7 @@ i nie służą do porównań.
 | ID | Data | Badana zmienna | Kluczowy wynik | Wniosek | Katalog |
 |---|---|---|---|---|---|
 | F4-T9 | 2026-12-17 | — (pierwszy pełny trening, przebieg kontrolny) | val_acc 94,3%, val_loss 0,957 (najlepsza epoka 41/48, early stopping); czas 313 s | pipeline treningowy działa; parametry startowe dają użyteczny model | `experiments/2026-12-17_f4-t9_resnet18_s42/` |
+| F5-T5 | 2026-12-18 | — (pierwszy trening detektora, przebieg kontrolny) | val: P 0,999, R 1,000, mAP50 1,000, mAP50-95 0,877 (najlepsza epoka 63/83, early stopping); czas 3209 s | detektor działa; zbiór walidacyjny nasycony — mAP50 nie różnicuje modeli | `experiments/2026-12-18_f5-t5_yolo-n_s42/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -107,3 +108,46 @@ w próbie 100, czyli do ok. 3% przy 95% ufności).
   więc różnice między wariantami pozostają bez zmian.
 
 Wadliwe obrazy są opisywane jako ograniczenie zbioru publicznego.
+
+## F5-T5 — pierwszy trening detektora YOLO
+
+**Cel:** wytrenowanie detektora jednoklasowego („karta”) na danych rzeczywistych
+i syntetycznych oraz sprawdzenie krzywych uczenia. Kryterium: metryki zapisane, krzywe bez
+oznak rozbieżności.
+
+**Konfiguracja:** `configs/detector/yolo_n.yaml` — YOLO26n z wagami COCO, Ultralytics
+8.4.236, obraz 640, batch 16, SGD (lr0 0,01, momentum 0,937), early stopping po fitness
+Ultralytics (0,1·mAP50 + 0,9·mAP50-95) z cierpliwością 20, AMP, ziarno 42. Augmentacje:
+bez odbić, obrotu i perspektywy (geometrię dają sceny syntetyczne), `hsv_h` 0,01, mozaika
+wyłączana w ostatnich 10 epokach, albumentations bez `ToGray`. Zbiór treningowy:
+302 zdjęcia rzeczywiste (`detection_v1`, 1320 kart) + 5000 scen `synthetic/v2`
+(25 983 karty). Walidacja: 65 zdjęć rzeczywistych (317 kart). Zbiór testowy nieużyty.
+
+**Wynik** (walidacja najlepszych wag osobnym przebiegiem):
+
+| | wartość |
+|---|---|
+| Precision | 0,999 |
+| Recall | 1,000 |
+| mAP50 | 1,000 |
+| mAP50-95 | 0,877 |
+| Najlepsza epoka | 63 z 83 (early stopping) |
+| Czas treningu | 3209 s (ok. 39 s na epokę z walidacją) |
+| GPU | NVIDIA GeForce RTX 3060 Ti, AMP |
+
+**Obserwacje:**
+
+- Recall 1,000 i mAP50 ≥ 0,9999 już po pierwszej epoce; w żadnej epoce recall nie spadł
+  poniżej 0,996, a mAP50 poniżej 0,9998. Zbiór walidacyjny jest dla
+  detektora zbyt łatwy: 4 serie zdjęć, w większości te same karty kier (9–K) na jasnym,
+  jednolitym tle. mAP50 i recall nie odróżnią na nim wariantów (F5-T9, E12); jedyną
+  różnicującą metryką jest mAP50-95, czyli dokładność dopasowania ramek.
+- mAP50-95 rośnie z 0,818 (epoka 1) do ok. 0,87 około epoki 35, dalej się stabilizuje
+  (0,857–0,878). Strata treningowa maleje do końca, strata walidacyjna (`val/box_loss`)
+  osiąga minimum w epoce 46 i dalej nie spada — model zaczyna dopasowywać się do zbioru
+  treningowego, bez rozbieżności.
+- Przegląd detekcji na obrazach walidacyjnych: wszystkie karty wykryte, ramki dopasowane,
+  także przy kartach nachodzących na siebie.
+- Ocena przydatności detektora wymaga trudniejszych danych: zbioru testowego (F5-T7/F5-T8)
+  i własnych zdjęć w warunkach z E7 i E10.
+

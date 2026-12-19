@@ -1,0 +1,18 @@
+{
+  "epochs_run": 83,
+  "best_epoch": 63,
+  "best_epoch_metrics": {
+    "precision": 0.99933,
+    "recall": 1.0,
+    "mAP50": 1.0,
+    "mAP50-95": 0.87752
+  },
+  "train_time_s": 3208.6,
+  "val": {
+    "precision": 0.9993344844410497,
+    "recall": 1.0,
+    "mAP50": 1.0,
+    "mAP50-95": 0.8774420362569316
+  },
+  "weights": "models/detector/2026-12-18_f5-t5_yolo-n_s42.pt"
+}
