@@ -8,7 +8,8 @@ model:
 
 data:
   real: data/processed/detection          # eksport F5-T1: train / val / test
-  synthetic: [data/synthetic/v2]          # dokładane tylko do train (sekcja 5.4)
+  # v3 = v2 + przykłady negatywne i mocniej zasłonięte karty (F5-T8); dokładane tylko do train
+  synthetic: [data/synthetic/v3]
 
 # argumenty przekazywane do model.train() bez zmian
 train:
