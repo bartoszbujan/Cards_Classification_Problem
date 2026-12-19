@@ -151,3 +151,25 @@ wyłączana w ostatnich 10 epokach, albumentations bez `ToGray`. Zbiór treningo
 - Ocena przydatności detektora wymaga trudniejszych danych: zbioru testowego (F5-T7/F5-T8)
   i własnych zdjęć w warunkach z E7 i E10.
 
+## F5-T7 — zgodność metryk detekcji z Ultralytics
+
+Sprawdzenie modułu `evaluation/metrics_det.py` na wagach z F5-T5; nie jest to wynik E7.
+Obie implementacje dostały te same predykcje (próg pewności 0,001):
+
+| zbiór | wejście | mAP50 własne / Ultralytics | mAP50-95 własne / Ultralytics |
+|---|---|---|---|
+| val (65 zdjęć, 317 kart) | 672 px | 1,0000 / 1,0000 | 0,8775 / 0,8775 |
+| val | 640 px | 1,0000 / 1,0000 | 0,8771 / 0,8771 |
+| test (75 zdjęć, 315 kart) | 672 px | 1,0000 / 1,0000 | 0,8590 / 0,8590 |
+| test | 640 px | 1,0000 / 1,0000 | 0,8631 / 0,8631 |
+
+- Walidacja Ultralytics przy `imgsz: 640` domyślnie (`rect=True`) powiększa wejście do
+  672 px, a `YoloDetector` pracuje na 640 px. Metryki z treningu i z pipeline'u nie są więc
+  liczone na tym samym wejściu; do porównań używany jest `YoloDetector` i `metrics_det.py`.
+- Precision i recall w raporcie Ultralytics są podane dla progu o najwyższym F1, własne —
+  dla progu z konfiguracji (0,25).
+- `YoloDetector` przy progu 0,25: val — 317/317 kart, 4 fałszywe detekcje; test — 315/315
+  kart, 1 fałszywa detekcja; mAP50-95 0,879 (val) i 0,864 (test).
+- Zbiór testowy jest nasycony tak samo jak walidacyjny (tylko 4 niezależne sceny). Nie
+  rozstrzyga o przydatności detektora w trudnych warunkach — do tego potrzebne są własne
+  zdjęcia (E7, E10).

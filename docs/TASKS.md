@@ -753,7 +753,7 @@ zmian w pozostałym kodzie.
 - [x] F5-T4 — Konfiguracja treningu YOLO
 - [x] F5-T5 — Trening wariantu `n`
 - [x] F5-T6 — Implementacja `YoloDetector`
-- [ ] F5-T7 — Metryki detekcji
+- [x] F5-T7 — Metryki detekcji
 - [ ] F5-T8 — Analiza błędów detekcji
 - [ ] F5-T9 — Trening wariantu `s`
 
