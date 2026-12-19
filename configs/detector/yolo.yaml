@@ -1,0 +1,17 @@
+# Inferencja detektora YOLO (src/cardvision/detection/yolo.py, F5-T6).
+# Parametry treningu są osobno, w yolo_n.yaml.
+
+weights: models/detector/2026-12-18_f5-t5_yolo-n_s42.pt
+imgsz: 640                # jak w treningu
+# wartość startowa; do sprawdzenia przy analizie błędów (F5-T8)
+conf: 0.25
+max_det: 100
+device: null              # null = wybór automatyczny; np. cpu, "0"
+
+filters:
+  # pole ramki jako ułamek pola obrazu; najmniejsza karta w danych treningowych ma 0.005
+  min_area: 0.002
+  max_area: 1.0
+  # wyżej niż w detektorze konturowym (0.5): ramki nachodzących na siebie kart mają IoU
+  # do 0.47 na zdjęciach i do 0.745 w scenach syntetycznych, niższy próg usuwałby karty
+  nms_iou: 0.75
