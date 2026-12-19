@@ -345,7 +345,7 @@ zbudowany i zweryfikowany ponownie.
 
 ## Sceny syntetyczne (`F5-T2`, `F5-T3`)
 
-Zbiór `data/synthetic/v2` uzupełnia zbiór treningowy detektora o sceny z wieloma kartami
+Zbiór `data/synthetic/` (wersje `v2` i `v3`) uzupełnia zbiór treningowy detektora o sceny z wieloma kartami
 (plan, sekcja 5.4). Sceny służą wyłącznie do treningu; walidacja i test detektora pozostają
 na zdjęciach rzeczywistych. Generator: `src/cardvision/synth/`, `scripts/generate_synthetic.py`,
 parametry: `configs/data/synthetic.yaml`.
@@ -410,10 +410,39 @@ pochylenia; mniejsze karty pozostają jako trudniejsze przypadki.
 
 ![Rozkłady w zbiorze scen syntetycznych v2](img/dataset/synthetic_v2.png)
 
-**Ograniczenia:** brak odblasków, głębi ostrości i rozmycia ruchu; cień jest przybliżeniem
+### Wersja `v3` — przykłady negatywne (`F5-T8`)
+
+Detektor uczony na `v2` zaznaczał jako karty wizytówki, pudełka i pola wzorzystego papieru
+(analiza w `EXPERIMENTS.md`). W `v3`, używanym do treningu od F5-T8, dodano:
+
+- **przedmioty bez ramki w anotacji** (`src/cardvision/synth/distractors.py`): kartki z tekstem,
+  wizytówki, pudełka, prostokąty we wzory i wycinki zdjęć teł, 1–4 w ok. połowie scen,
+  kładzione pod kartami; bez symboli kolorów i motywów rewersu,
+- **tła we wzory** (pasy z powtarzającym się motywem) w 15% scen,
+- **sceny bez kart** — 10%,
+- dopuszczalne zasłonięcie karty do 75% zamiast 50%.
+
+| Wielkość | `v2` | `v3` |
+|---|---|---|
+| Sceny / karty | 5000 / 25 983 | 5000 / 24 512 |
+| Sceny bez kart | 0 | 484 |
+| Sceny z przedmiotami (liczba przedmiotów) | 0 | 2754 (6862) |
+| Tła: zdjęcia / gładkie / wzory | 3584 / 1416 / 0 | 2927 / 1348 / 725 |
+| Karty częściowo zasłonięte | 12 920 | 13 630 |
+| Widoczna część karty, p5 | 0,53 | 0,29 |
+| Dłuższy bok ramki, mediana | 0,34 | 0,36 |
+
+Kontrola `v3`: 0 niezgodności anotacji, przegląd 50 losowych scen bez błędnych ramek.
+Generator z konfiguracją `v2` (kopia w `data/synthetic/v2/config.yaml`) nadal odtwarza
+sceny `v2` (sprawdzone 40 pierwszych plików, identyczne).
+
+![Rozkłady w zbiorze scen syntetycznych v3](img/dataset/synthetic_v3.png)
+
+**Ograniczenia:** przedmioty są w większości rysowane, więc różnią się od zdjęć kart także
+fakturą; brak odblasków, głębi ostrości i rozmycia ruchu; cień jest przybliżeniem
 (rozmyta maska karty z przesunięciem). Wycinki ze zbioru klasyfikacyjnego obejmują wiele
 nietypowych wzorów talii. Zdjęcia teł nie są częścią repozytorium, więc dokładne odtworzenie
-`v2` wymaga tych samych plików.
+`v2` i `v3` wymaga tych samych plików.
 
 ---
 
@@ -440,8 +469,8 @@ python scripts/verify_splits.py detection
 
 # 4. zbiór detekcyjny w formacie YOLO i sceny syntetyczne (wymaga zdjęć teł w data/own/backgrounds)
 python scripts/export_detection.py
-python scripts/generate_synthetic.py --count 5000 --name v2
-python scripts/inspect_synthetic.py data/synthetic/v2 --sample 50
+python scripts/generate_synthetic.py --count 5000 --name v3
+python scripts/inspect_synthetic.py data/synthetic/v3 --sample 50
 ```
 
 Sumy kontrolne archiwów:

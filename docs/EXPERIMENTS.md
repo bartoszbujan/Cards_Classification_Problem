@@ -14,6 +14,7 @@ i nie służą do porównań.
 |---|---|---|---|---|---|
 | F4-T9 | 2026-12-17 | — (pierwszy pełny trening, przebieg kontrolny) | val_acc 94,3%, val_loss 0,957 (najlepsza epoka 41/48, early stopping); czas 313 s | pipeline treningowy działa; parametry startowe dają użyteczny model | `experiments/2026-12-17_f4-t9_resnet18_s42/` |
 | F5-T5 | 2026-12-18 | — (pierwszy trening detektora, przebieg kontrolny) | val: P 0,999, R 1,000, mAP50 1,000, mAP50-95 0,877 (najlepsza epoka 63/83, early stopping); czas 3209 s | detektor działa; zbiór walidacyjny nasycony — mAP50 nie różnicuje modeli | `experiments/2026-12-18_f5-t5_yolo-n_s42/` |
+| F5-T8 | 2026-12-19 | przykłady negatywne w scenach syntetycznych (v3 zamiast v2) | 36 własnych zdjęć: 77/79 kart jak wcześniej, fałszywe detekcje 27 → 2; val: mAP50 1,000, mAP50-95 0,874 (v2: 0,879) | fałszywe detekcje prawie zniknęły bez utraty recall; wachlarz bez zmian | `experiments/2026-12-19_f5-t8_yolo-n-v3_s42/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -215,3 +216,32 @@ Wnioski:
   i nachodzące skleja albo odrzuca, na jasnym i wzorzystym tle nie znajduje żadnej.
 - Ograniczenia: mała próba, wszystkie zdjęcia poza grupą 05 mają ciemne tło,
   a fałszywe detekcje na tle pochodzą z jednego wzoru.
+
+### Ponowny trening na scenach v3
+
+Konfiguracja jak w F5-T5, zmieniony tylko zbiór syntetyczny: `v3` zamiast `v2` (przedmioty bez
+ramek, tła we wzory, sceny bez kart, zasłonięcie do 75%; opis w `DATASET.md`). Early stopping
+po 63 epokach, najlepsza 43; czas 2259 s.
+
+| | model z v2 (F5-T5) | model z v3 |
+|---|---|---|
+| własne zdjęcia: znalezione karty | 77/79 | 77/79 |
+| własne zdjęcia: fałszywe detekcje | 27 | 2 |
+| — tło wzorzyste | 23 | 0 |
+| — przedmioty podobne do kart | 4 | 2 |
+| karta na białym tle (IMG_1653), pewność | 0,40 | 0,80 |
+| val, próg 0,25: precision / recall | 0,988 / 1,000 | 0,994 / 1,000 |
+| val: mAP50 / mAP50-95 | 1,000 / 0,879 | 1,000 / 0,874 |
+
+Metryki val liczone przez `YoloDetector` i `metrics_det.py` (wejście 640 px).
+
+- Obie pozostałe fałszywe detekcje to pudełko po kartach Bicycle z dużym znakiem pik (0,60 i 0,43).
+- Najniższa pewność prawdziwej karty to 0,70, a najwyższa fałszywej 0,60 — na tej próbie
+  progi się rozdzielają, w modelu z v2 się nie rozdzielały. Próg zostaje 0,25: rozstrzygnie
+  go większy zbiór własny, a nie zdjęcia użyte do poprawiania danych.
+- Wachlarz bez zmian: 5 z 7 kart, te same dwie pominięte. Zwiększenie dopuszczalnego
+  zasłonięcia nie wystarczyło; losowe ułożenie kart nie odtwarza regularnego wachlarza.
+- mAP50-95 niższe o 0,005; nie wiadomo, czy to różnica istotna (jedno ziarno).
+- Ograniczenia: wzory i przedmioty w v3 powstały po obejrzeniu tych samych 36 zdjęć, więc
+  poprawa na nich jest optymistyczna. Trzy zmiany wprowadzono razem, ich wpływ nie jest
+  rozdzielony. Potwierdzenie — na własnym zbiorze testowym (F7).

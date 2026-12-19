@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-19T21:02:37",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "ultralytics": "8.4.236",
+    "numpy": "2.5.4",
+    "opencv-python": "5.1.0.95",
+    "albumentations": "2.0.8",
+    "scikit-learn": "1.10.0",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2",
+    "pyyaml": "6.0.4",
+    "imagehash": "5.0.3",
+    "pyside6": "6.12.1"
+  },
+  "gpu": {
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "cudnn_version": 92400,
+    "gpu_name": "NVIDIA GeForce RTX 3060 Ti",
+    "driver_version": "621.24"
+  },
+  "git": {
+    "commit": "c43e7a1324adccfefa8f9e1d918eae155254fe39",
+    "dirty": false
+  }
+}
