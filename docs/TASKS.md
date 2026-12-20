@@ -54,7 +54,7 @@ pomiary** — do planowania sesji, nie do raportowania.
 | F3 | Preprocessing, geometria, detektor klasyczny | 12–16 h | **ukończona** | kryterium: 34/34 wycinki kart w pionie z czytelnym indeksem — spełnione |
 | F4 | Klasyfikator kart | 14–18 h | **ukończona** | rdzeń tematu pracy; ResNet18, val accuracy 94,3% |
 | F5 | Detektor YOLO | 12–16 h | **ukończona** | recall 77/79 na 36 własnych zdjęciach, `YoloDetector` spełnia kontrakt; detektor: YOLO26n |
-| **F6** | **Integracja end-to-end** | 13–16 h | nierozpoczęta | **kamień milowy: MVP** |
+| **F6** | **Integracja end-to-end** | 13–16 h | w toku | **kamień milowy: MVP** |
 | F7 | Własny zbiór testowy | 10–14 h | nierozpoczęta | wymaga talii z `F1-T6` |
 | F8 | Confidence, kalibracja, obsługa błędów | 10–12 h | nierozpoczęta | |
 | F9 | Eksperymenty klasyfikacji (E1–E4, E8) | 20–26 h | nierozpoczęta | |
@@ -852,7 +852,7 @@ Po tej fazie projekt jest obronny.
 
 ### Postęp
 
-- [ ] F6-T1 — Typy wyników i pomiar czasu
+- [x] F6-T1 — Typy wyników i pomiar czasu
 - [ ] F6-T2 — Pipeline `card_pipeline.py`
 - [ ] F6-T3 — Budowa komponentów z konfiguracji
 - [ ] F6-T4 — Zapis wyników
