@@ -855,7 +855,7 @@ Po tej fazie projekt jest obronny.
 - [x] F6-T1 — Typy wyników i pomiar czasu
 - [x] F6-T2 — Pipeline `card_pipeline.py`
 - [x] F6-T3 — Budowa komponentów z konfiguracji
-- [ ] F6-T4 — Zapis wyników
+- [x] F6-T4 — Zapis wyników
 - [ ] F6-T5 — CLI `predict.py`
 - [ ] F6-T6 — Test integracyjny pipeline'u
 - [ ] F6-T7 — Testy przypadków brzegowych

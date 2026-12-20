@@ -20,6 +20,7 @@ dependencies = [
     "pandas",
     "scikit-learn",
     "matplotlib",
+    "pillow",
     "albumentations",
     "pyyaml",
     "imagehash",
