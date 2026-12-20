@@ -70,7 +70,8 @@ class YoloDetector(CardDetector):
     def __init__(self, config: YoloConfig):
         # bez tej kontroli Ultralytics próbuje pobrać brakujący plik z sieci
         if not config.weights_path.is_file():
-            raise FileNotFoundError(f"Brak wag detektora: {config.weights_path}")
+            raise FileNotFoundError(f"Brak wag detektora: {config.weights_path}. "
+                                    "Pobranie: python scripts/download_models.py")
         from ultralytics import YOLO
 
         self.config = config

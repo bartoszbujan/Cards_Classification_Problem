@@ -1,0 +1,13 @@
+{
+  "base_url": "https://github.com/bartoszbujan/Cards_Classification_Problem/releases/download/v0.1-mvp",
+  "files": {
+    "models/classifier/2026-12-17_f4-t9_resnet18_s42.pt": {
+      "sha256": "15c5ebcba43cc7ebc0aeb2be266e2ebe8c21f819dc7a3cd0b6c81dca2e2cc906",
+      "size": 44895307
+    },
+    "models/detector/2026-12-19_f5-t8_yolo-n-v3_s42.pt": {
+      "sha256": "24a9df55804b19b0375c5e73bf80012e548b21f60c4bd88d18f6aade793dfc3d",
+      "size": 5489455
+    }
+  }
+}

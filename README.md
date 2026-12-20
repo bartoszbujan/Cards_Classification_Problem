@@ -415,6 +415,12 @@ python scripts/download_data.py classification
 # wycinki, obrazy z konturami i summary.csv w data/interim/preview/
 python scripts/preview_cards.py data/own/decks --recursive
 
+# pobranie wag modeli z wydania repozytorium
+python scripts/download_models.py
+
+# rozpoznanie kart na przykładowych zdjęciach
+python scripts/predict.py --input examples
+
 # rozpoznanie kart na zdjęciu
 python scripts/predict.py --input obraz.jpg --config configs/pipeline/default.yaml
 

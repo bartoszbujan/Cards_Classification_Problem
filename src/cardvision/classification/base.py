@@ -52,7 +52,8 @@ class TorchCardClassifier(CardClassifier):
         path = Path(weights)
         path = path if path.is_absolute() else REPO_ROOT / path
         if not path.is_file():
-            raise FileNotFoundError(f"Brak wag klasyfikatora: {path}")
+            raise FileNotFoundError(f"Brak wag klasyfikatora: {path}. "
+                                    "Pobranie: python scripts/download_models.py")
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
         state = torch.load(path, map_location=self.device)
         cfg = state["config"]
