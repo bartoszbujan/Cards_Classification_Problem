@@ -55,7 +55,7 @@ pomiary** — do planowania sesji, nie do raportowania.
 | F4 | Klasyfikator kart | 14–18 h | **ukończona** | rdzeń tematu pracy; ResNet18, val accuracy 94,3% |
 | F5 | Detektor YOLO | 12–16 h | **ukończona** | recall 77/79 na 36 własnych zdjęciach, `YoloDetector` spełnia kontrakt; detektor: YOLO26n |
 | **F6** | **Integracja end-to-end** | 13–16 h | w toku | **kamień milowy: MVP** |
-| F7 | Własny zbiór testowy | 10–14 h | nierozpoczęta | wymaga talii z `F1-T6` |
+| F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) | nierozpoczęta | wymaga talii z `F1-T6` |
 | F8 | Confidence, kalibracja, obsługa błędów | 10–12 h | nierozpoczęta | |
 | F9 | Eksperymenty klasyfikacji (E1–E4, E8) | 20–26 h | nierozpoczęta | |
 | F10 | Eksperymenty systemowe (E5–E7, E9–E12) | 20–26 h | nierozpoczęta | |
@@ -1014,6 +1014,7 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 - [ ] F7-T9 — Podział własny rozłączny na poziomie sesji
 - [ ] F7-T10 — Pierwsza ewaluacja na zbiorze własnym
 - [ ] F7-T11 — Decyzja o publikacji zbioru własnego
+- [ ] F7-T12 — Poprawa rozpoznawania kart nachodzących i obróconych
 
 ### Zadania
 
@@ -1109,6 +1110,20 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 - **Rezultat:** sekcja „Udostępnienie" w `docs/DATASET.md`.
 - **Gotowe, gdy:** decyzja zapisana i uwzględniona w planie README (F15-T4).
 - **Zależy od:** F7-T9
+
+#### F7-T12 — Poprawa rozpoznawania kart nachodzących i obróconych · 6 h
+- **Cel:** usunąć główne źródło błędów znane z F6-T5 i F6-T8 (P4: 8 z 10 kart wykrytych,
+  4 rozpoznane), zanim w F8 powstanie kalibracja i próg.
+- **Kroki:**
+  1. Narożniki: lepsze oddzielanie karty od sąsiednich kart i tła (na zbiorze detekcyjnym val
+     prostowanych jest 36% kart).
+  2. Klasyfikator: trening z kartami częściowo zasłoniętymi, tak aby wystarczał widoczny indeks.
+  3. Detektor: więcej wachlarzy w scenach syntetycznych.
+  4. Każda zmiana mierzona osobno, na danych spoza `test_own`; do treningu tylko sesje
+     wydzielone w F7-T9.
+- **Rezultat:** porównanie przed i po w `EXPERIMENTS.md`, wybrane zmiany w konfiguracji.
+- **Gotowe, gdy:** wpływ każdej zmiany jest zmierzony, a pozostałe ograniczenia opisane.
+- **Zależy od:** F7-T10
 
 **Kryterium przejścia:** każda z 52 klas ma reprezentantów w `test_own`; metadane kompletne.
 

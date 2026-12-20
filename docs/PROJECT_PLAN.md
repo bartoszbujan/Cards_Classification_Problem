@@ -2197,7 +2197,7 @@ obronny. Do Fazy 6 należy dojść bez zbaczania na boki.
 | F4 | Klasyfikator | 14–18 h | 58 h |
 | F5 | Detektor YOLO | 12–16 h | 74 h |
 | **F6** | **Integracja — MVP** | **13–16 h** | **90 h** |
-| F7 | Własny zbiór testowy | 10–14 h | 104 h |
+| F7 | Własny zbiór testowy | 10–14 h (+ 6 h F7-T12, poza sumą narastającą) | 104 h |
 | F8 | Confidence i obsługa błędów | 10–12 h | 116 h |
 | F9 | Eksperymenty klasyfikacji | 20–26 h | 142 h |
 | F10 | Eksperymenty systemowe | 20–26 h | 168 h |
@@ -2515,6 +2515,7 @@ i jakiego materiału naprawdę potrzeba. Korzysta z talii opisanych w `F1-T6`.
 | F7-T9 | Budowa `data/splits/own_test_v1.json` z zachowaniem rozłączności **na poziomie sesji** | 1 | podział własny |
 | F7-T10 | Pierwsza ewaluacja obecnego systemu na własnym zbiorze — punkt odniesienia dla E11 | 1 | wynik `[DO ZMIERZENIA]` |
 | F7-T11 | Decyzja o publikacji zbioru własnego (rekomendacja: wydanie repozytorium, CC BY 4.0) albo opis, których eksperymentów nie da się odtworzyć bez niego | 0,5 | decyzja zapisana w `DATASET.md` |
+| F7-T12 | Poprawa rozpoznawania kart nachodzących i obróconych: narożniki, klasyfikator na kartach zasłoniętych, wachlarze w scenach syntetycznych; pomiar poza `test_own` | 6 | porównanie przed i po w `EXPERIMENTS.md` |
 
 **Weryfikacja:** liczba obrazów na sesję, kompletność metadanych, rozłączność sesji między
 podziałami.
