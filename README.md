@@ -11,9 +11,12 @@ klasyfikacji kart do gry"** (Polsko-Japońska Akademia Technik Komputerowych).
 > podziały train / val / test rozłączne na poziomie kopii obrazów i serii zdjęć,
 > z weryfikacją braku przecieku (sekcja 9, [DATASET.md](docs/DATASET.md)). Faza 3:
 > wczytywanie obrazów, preprocessing, detektor konturowy, prostowanie perspektywy
-> i kontrola jakości wycinków — karty da się wycinać bez modelu uczonego (sekcja 10);
-> 467 testów. Klasyfikacja jeszcze nie działa — komendy predykcji i GUI w sekcji 10
-> opisują stan docelowy.
+> i kontrola jakości wycinków — karty da się wycinać bez modelu uczonego (sekcja 10).
+> Faza 4: klasyfikator ResNet18, 94,3% na zbiorze walidacyjnym. Faza 5: detektor YOLO26n
+> uczony także na scenach syntetycznych. Faza 6: pełny pipeline, komenda `predict.py`,
+> wydania z wagami i danymi, automatyczne testy. Karty leżące osobno są rozpoznawane dobrze,
+> nachodzące na siebie i mocno obrócone często błędnie
+> ([EXPERIMENTS.md](docs/EXPERIMENTS.md)). GUI i eksperymenty w sekcji 10 opisują stan docelowy.
 
 ---
 
