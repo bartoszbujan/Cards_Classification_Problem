@@ -1,8 +1,6 @@
-from pathlib import Path
 
 import numpy as np
 import pytest
-import yaml
 
 from cardvision.preprocessing.basic import (
     IMAGENET_MEAN,
@@ -15,8 +13,7 @@ from cardvision.preprocessing.basic import (
     resize,
 )
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-SIZE = (160, 224)   # (szer., wys.) jak w configs/pipeline/default.yaml
+SIZE = (160, 224)   # (szer., wys.)
 
 # (wysokość, szerokość) - poziome, pionowe, kwadrat, skrajnie wąskie i 1x1
 SHAPES = [(480, 640), (640, 480), (300, 300), (1, 1), (1, 500), (500, 1), (300, 7), (2000, 3000)]
@@ -165,9 +162,8 @@ def test_preprocess_pipeline():
     assert tf.pad_y == 52
 
 
-def test_config_from_repo_yaml():
-    data = yaml.safe_load((REPO_ROOT / "configs" / "pipeline" / "default.yaml").read_text("utf-8"))
-    cfg = PreprocessConfig.from_dict(data["preprocessing"])
+def test_config_from_dict():
+    cfg = PreprocessConfig.from_dict({"size": [160, 224], "mode": "letterbox"})
     assert cfg.size == SIZE
     assert cfg.mode == "letterbox" and cfg.normalization == "imagenet"
 

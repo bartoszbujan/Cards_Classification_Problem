@@ -58,6 +58,7 @@ class TorchCardClassifier(CardClassifier):
         cfg = state["config"]
 
         model_cfg = dict(cfg["model"])
+        self.architecture: str = model_cfg["name"]
         if "pretrained" in model_cfg:
             model_cfg["pretrained"] = False   # wagi i tak nadpisze punkt kontrolny
         self.model = build_model(model_cfg)

@@ -1,14 +1,28 @@
-# Konfiguracja pipeline'u. Kolejne sekcje (detekcja, prostowanie, klasyfikacja)
-# dochodzą w fazach 3-10; wartości produkcyjne ustalane są w F10-T10.
+# Konfiguracja systemu, wczytywana przez src/cardvision/config.py.
+# Wartości produkcyjne ustalane są w F10-T10.
 
-preprocessing:
-  size: [160, 224]        # [szerokość, wysokość], proporcja karty ~1:1,4
-  mode: letterbox         # letterbox | resize
-  pad_value: 114
-  to_rgb: true
-  normalization: imagenet # imagenet | unit | none
+device: null              # null = GPU, jeśli jest; np. cpu, cuda
+top_k: 3                  # liczba najbardziej prawdopodobnych kart w wyniku
+
+detector:
+  name: yolo              # yolo | contour
+  # parametry domyślnie z configs/detector/<name>.yaml; inny plik: klucz config
+
+classifier:
+  # simple_cnn | resnet18 | mobilenet_v3_small; musi zgadzać się z wagami.
+  # Preprocessing wejścia jest zapisany razem z wagami, żeby był taki jak w treningu
+  name: resnet18
+  weights: models/classifier/2026-12-17_f4-t9_resnet18_s42.pt
 
 geometry:
+  enabled: true               # false = same cropy z ramek, bez prostowania (E5)
+  segment:                    # kontur karty w ramce detektora bez narożników (YOLO)
+    margin: 0.05              # tło wokół ramki (ułamek boku)
+    min_iou: 0.8              # wymagana zgodność konturu z ramką
+    contour:                  # parametry jak w configs/detector/contour.yaml
+      filters:
+        min_area: 0.2         # ułamek pola wycinka
+        max_area: 0.95        # więcej oznacza, że karta zlała się z tłem
   corners:
     approx_eps: 0.02          # tolerancja approxPolyDP jako ułamek obwodu
     fallback_max_vertices: 6  # przy 5..6 wierzchołkach przybliżenie minAreaRect

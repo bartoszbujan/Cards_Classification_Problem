@@ -11,22 +11,33 @@ from cardvision.detection.base import Detection
 from cardvision.detection.contour import ContourConfig, ContourDetector, FilterConfig
 
 
+# pole konturu względem wycinka, a nie całego obrazu jak w detektorze. Gdy karta zlewa się
+# z tłem, Otsu zaznacza cały wycinek; karta stojąca prosto zajmuje ok. 0,83 pola
+CROP_AREA = {"min_area": 0.2, "max_area": 0.95}
+
+
 @dataclass(frozen=True)
 class SegmentConfig:
     margin: float = 0.05      # tło wokół ramki, potrzebne do progowania i pełnej krawędzi
     # kontur musi pokrywać się z ramką: przy kartach stykających się obejmuje też sąsiada,
     # a przy zasłoniętych tylko fragment karty
     min_iou: float = 0.8
-    # max_area: gdy karta zlewa się z tłem, Otsu zaznacza cały wycinek; karta stojąca prosto
-    # zajmuje przy tym marginesie ok. 0,83 pola
     contour: ContourConfig = field(
-        default_factory=lambda: ContourConfig(filters=FilterConfig(min_area=0.2, max_area=0.95)))
+        default_factory=lambda: ContourConfig(filters=FilterConfig(**CROP_AREA)))
 
     def __post_init__(self):
         if not 0 <= self.margin < 1:
             raise ValueError(f"margin musi być w [0, 1), jest {self.margin}")
         if not 0 <= self.min_iou <= 1:
             raise ValueError(f"min_iou musi być w [0, 1], jest {self.min_iou}")
+
+    @classmethod
+    def from_dict(cls, cfg: dict) -> SegmentConfig:
+        cfg = dict(cfg)
+        contour = dict(cfg.get("contour") or {})
+        contour["filters"] = {**CROP_AREA, **(contour.get("filters") or {})}
+        cfg["contour"] = ContourConfig.from_dict(contour)
+        return cls(**cfg)
 
 
 def add_contour(image: np.ndarray, detection: Detection,
