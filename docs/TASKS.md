@@ -857,7 +857,7 @@ Po tej fazie projekt jest obronny.
 - [x] F6-T3 — Budowa komponentów z konfiguracji
 - [x] F6-T4 — Zapis wyników
 - [x] F6-T5 — CLI `predict.py`
-- [ ] F6-T6 — Test integracyjny pipeline'u
+- [x] F6-T6 — Test integracyjny pipeline'u
 - [ ] F6-T7 — Testy przypadków brzegowych
 - [ ] F6-T8 — Scenariusze praktyczne P1–P4
 - [ ] F6-T9 — Przykłady i pierwsze wydanie z wagami
