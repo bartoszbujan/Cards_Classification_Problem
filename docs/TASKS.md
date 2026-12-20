@@ -54,7 +54,7 @@ pomiary** — do planowania sesji, nie do raportowania.
 | F3 | Preprocessing, geometria, detektor klasyczny | 12–16 h | **ukończona** | kryterium: 34/34 wycinki kart w pionie z czytelnym indeksem — spełnione |
 | F4 | Klasyfikator kart | 14–18 h | **ukończona** | rdzeń tematu pracy; ResNet18, val accuracy 94,3% |
 | F5 | Detektor YOLO | 12–16 h | **ukończona** | recall 77/79 na 36 własnych zdjęciach, `YoloDetector` spełnia kontrakt; detektor: YOLO26n |
-| **F6** | **Integracja end-to-end** | 13–16 h | w toku | **kamień milowy: MVP** |
+| **F6** | **Integracja end-to-end** | 13–16 h | **ukończona** | **kamień milowy: MVP**; scenariusze P1–P3: 48/48 kart, P4 (karty nachodzące): 4/10; wydanie `v0.1-mvp` |
 | F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) | nierozpoczęta | wymaga talii z `F1-T6` |
 | F8 | Confidence, kalibracja, obsługa błędów | 10–12 h | nierozpoczęta | |
 | F9 | Eksperymenty klasyfikacji (E1–E4, E8) | 20–26 h | nierozpoczęta | |
@@ -862,7 +862,7 @@ Po tej fazie projekt jest obronny.
 - [x] F6-T8 — Scenariusze praktyczne P1–P4
 - [x] F6-T9 — Przykłady i pierwsze wydanie z wagami
 - [x] F6-T10 — Zapasowe źródło danych publicznych w wydaniu
-- [ ] F6-T11 — Automatyczne sprawdzenie na CPU (GitHub Actions)
+- [x] F6-T11 — Automatyczne sprawdzenie na CPU (GitHub Actions)
 
 ### Zadania
 

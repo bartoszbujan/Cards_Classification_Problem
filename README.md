@@ -5,7 +5,7 @@
 Projekt inżynierski realizujący temat **„Zastosowanie narzędzi sztucznej inteligencji do
 klasyfikacji kart do gry"** (Polsko-Japońska Akademia Technik Komputerowych).
 
-> **Status: ukończone Fazy 1–3; następna — Faza 4 (klasyfikator kart).**
+> **Status: ukończone Fazy 1–6 (MVP); następna — Faza 7 (własny zbiór testowy).**
 > Faza 1: środowisko, szkielet pakietu `cardvision`, moduł etykiet i narzędzia
 > reprodukowalności. Faza 2: zbiory publiczne pobrane, zaudytowane i oczyszczone,
 > podziały train / val / test rozłączne na poziomie kopii obrazów i serii zdjęć,
