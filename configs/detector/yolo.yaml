@@ -1,7 +1,8 @@
 # Inferencja detektora YOLO (src/cardvision/detection/yolo.py, F5-T6).
 # Parametry treningu są osobno, w yolo_n.yaml.
 
-weights: models/detector/2026-12-19_f5-t8_yolo-n-v3_s42.pt
+# kopia bez ścieżek lokalnych (scripts/export_weights.py), parametry sieci jak po treningu
+weights: models/detector/2026-12-19_f5-t8_yolo-n-v3_s42_release.pt
 imgsz: 640                # jak w treningu
 # na 36 własnych zdjęciach (F5-T8) karty miały pewność >= 0.70, fałszywe <= 0.60; próg do
 # ustalenia na większym zbiorze własnym

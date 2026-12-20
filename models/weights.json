@@ -5,9 +5,9 @@
       "sha256": "15c5ebcba43cc7ebc0aeb2be266e2ebe8c21f819dc7a3cd0b6c81dca2e2cc906",
       "size": 44895307
     },
-    "models/detector/2026-12-19_f5-t8_yolo-n-v3_s42.pt": {
-      "sha256": "24a9df55804b19b0375c5e73bf80012e548b21f60c4bd88d18f6aade793dfc3d",
-      "size": 5489455
+    "models/detector/2026-12-19_f5-t8_yolo-n-v3_s42_release.pt": {
+      "sha256": "ae04b6df3c7317ef153f658bf03c228e936b90a243dac9081ee449a2836a21e4",
+      "size": 5521505
     }
   }
 }
