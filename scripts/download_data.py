@@ -2,19 +2,22 @@
 
 Zbiory z Kaggle są pobierane przez API (token w ``~/.kaggle/access_token``). Zbiory
 z Roboflow wymagają zalogowania, więc archiwum pobieram ręcznie i podaję jego ścieżkę
-przez ``--archive``. W obu przypadkach skrypt liczy SHA-256 archiwum, rozpakowuje je
+przez ``--archive``. Z opcją ``--source release`` oba archiwa pochodzą z wydania
+repozytorium, bez zakładania kont; ich sumy muszą zgadzać się z ``sources.md``. W pozostałych
+przypadkach skrypt liczy SHA-256 archiwum, rozpakowuje je
 i zapisuje wpis o pochodzeniu danych w ``data/metadata/sources.md``.
 
 Przykłady::
 
     python scripts/download_data.py classification
+    python scripts/download_data.py classification --source release
     python scripts/download_data.py detection --archive pobrane/poker_cards.zip
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
+import re
 import shutil
 import sys
 import zipfile
@@ -23,10 +26,15 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
+from cardvision.utils.release import ReleaseError, ReleaseFile, fetch, sha256
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = REPO_ROOT / "data" / "raw"
 ARCHIVE_DIR = RAW_DIR / "archives"
 SOURCES_FILE = REPO_ROOT / "data" / "metadata" / "sources.md"
+
+# osobne wydanie na dane, żeby nie powtarzać archiwów przy każdej wersji systemu
+RELEASE_URL = "https://github.com/bartoszbujan/Cards_Classification_Problem/releases/download/data-v1"
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp"}
 
@@ -69,12 +77,17 @@ SOURCES = {
 }
 
 
-def sha256(path: Path, chunk: int = 1 << 20) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as f:
-        while block := f.read(chunk):
-            digest.update(block)
-    return digest.hexdigest()
+def release_file(src: Source) -> ReleaseFile:
+    """Nazwa, rozmiar i suma archiwum z wpisu zbioru w ``sources.md``."""
+    text = SOURCES_FILE.read_text(encoding="utf-8")
+    section = text.partition(f"\n## {src.title}\n")[2].partition("\n## ")[0]
+    name = re.search(r"\*\*Archiwum:\*\* `([^`]+)` \((\d+) B\)", section)
+    digest = re.search(r"\*\*SHA-256:\*\* `([0-9a-f]{64})`", section)
+    if not (name and digest):
+        raise ReleaseError(f"Brak nazwy lub sumy archiwum {src.title!r} w {SOURCES_FILE}")
+    # GitHub zamienia spacje w nazwach plików wydania na kropki
+    url = f"{RELEASE_URL}/{name[1].replace(' ', '.')}"
+    return ReleaseFile(name[1], url, digest[1], int(name[2]))
 
 
 def download_kaggle(ref: str, dest: Path) -> Path:
@@ -165,16 +178,30 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("dataset", choices=sorted(SOURCES))
     parser.add_argument("--archive", type=Path,
                         help="archiwum pobrane ręcznie (wymagane dla zbiorów spoza Kaggle)")
+    parser.add_argument("--source", choices=["original", "release"], default="original",
+                        help="release: archiwum z wydania repozytorium, bez kont Kaggle i Roboflow")
     parser.add_argument("--force", action="store_true",
                         help="rozpakuj ponownie, nawet jeśli katalog docelowy nie jest pusty")
     args = parser.parse_args(argv)
+
+    if args.source == "release" and args.archive is not None:
+        parser.error("--archive i --source release wykluczają się.")
 
     src = SOURCES[args.dataset]
     target = RAW_DIR / src.target
     if is_populated(target) and not args.force:
         parser.error(f"{target} nie jest pusty. Użyj --force, żeby rozpakować ponownie.")
 
-    if args.archive is not None:
+    if args.source == "release":
+        try:
+            entry = release_file(src)
+            print(f"Wydanie: {entry.url} ({entry.size / 1e6:.0f} MB)")
+            fetch(entry, ARCHIVE_DIR)
+        except (OSError, ReleaseError) as e:
+            print(f"Błąd: {e}", file=sys.stderr)
+            return 1
+        archive = ARCHIVE_DIR / entry.path
+    elif args.archive is not None:
         archive = ARCHIVE_DIR / args.archive.name
         if args.archive.resolve() != archive.resolve():
             ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
@@ -191,7 +218,9 @@ def main(argv: list[str] | None = None) -> int:
     digest = sha256(archive)
     extract(archive, target)
     n_files, images, exts = summarize(target)
-    update_sources(format_entry(src, archive, digest, n_files, images, exts, how), src.title)
+    # to samo archiwum co w sources.md, więc wpis o oryginalnym pochodzeniu zostaje
+    if args.source == "original":
+        update_sources(format_entry(src, archive, digest, n_files, images, exts, how), src.title)
 
     print(f"Archiwum: {archive} ({archive.stat().st_size} B)")
     print(f"SHA-256:  {digest}")
@@ -199,7 +228,10 @@ def main(argv: list[str] | None = None) -> int:
     for top, count in sorted(images.items()):
         print(f"  obrazy w {top}/: {count}")
     print(f"Deklaracja autora: {src.declared}")
-    print(f"Wpis zapisany w {SOURCES_FILE.relative_to(REPO_ROOT)}")
+    if args.source == "release":
+        print("Suma zgodna z wpisem w data/metadata/sources.md")
+    else:
+        print(f"Wpis zapisany w {SOURCES_FILE.relative_to(REPO_ROOT)}")
     return 0
 
 

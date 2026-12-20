@@ -315,7 +315,7 @@ Zbiory danych nie są przechowywane w repozytorium (rozmiar i licencje). Repozyt
 zawiera natomiast wszystko, co pozwala odtworzyć je dokładnie w tej samej postaci:
 opis pochodzenia z sumami kontrolnymi (`data/metadata/sources.md`), skrypt pobierający
 (`scripts/download_data.py`), listę wykluczonych plików (`data/metadata/exclusions.csv`)
-oraz listy plików podziałów train/val/test (`data/splits/`). Do uruchomienia demonstracji systemu (po Fazie 6) dane nie są potrzebne;
+oraz listy plików podziałów train/val/test (`data/splits/`). Do uruchomienia demonstracji systemu dane nie są potrzebne;
 wymaga ich wyłącznie odtworzenie treningu i wyników eksperymentów.
 
 ### Użyte zbiory
@@ -328,6 +328,17 @@ wymaga ich wyłącznie odtworzenie treningu i wyników eksperymentów.
 Uzasadnienie wyboru i odrzuceni kandydaci: [DATASET.md](docs/DATASET.md).
 
 ### Pobranie
+
+**Z wydania repozytorium (bez kont)** — kopie obu archiwów w wersji użytej w pracy:
+
+```bash
+python scripts/download_data.py classification --source release   # ok. 404 MB
+python scripts/download_data.py detection --source release        # ok. 20 MB
+```
+
+Skrypt sprawdza SHA-256 przed rozpakowaniem; inna suma kończy się błędem.
+
+**Ze źródeł oryginalnych:**
 
 **1. Zbiór klasyfikacyjny (Kaggle)** — pobierany automatycznie przez API Kaggle, co wymaga
 darmowego konta:
@@ -368,8 +379,7 @@ wtedy uznawać za porównywalne.
 | `cards-image-datasetclassification.zip` | `f824641f1cedc5fa9996342cd09b0314de26a5f3fd34fc1e9103197bbd50ac63` |
 | `poker cards.v3i.yolov8.zip` | `c3a210f45945d459fd5db17196628bd48e19f7eda3149599f63fc985d0d7b5f7` |
 
-Gdyby zbiór zniknął ze źródła, można użyć kopii archiwum z innego nośnika — opcja
-`--archive` działa dla obu zbiorów, bez potrzeby zakładania kont.
+Opcja `--archive` działa dla obu zbiorów, więc można też użyć kopii archiwum z innego nośnika.
 
 ### Audyt, podziały i ich weryfikacja
 

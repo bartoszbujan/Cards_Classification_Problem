@@ -15,7 +15,7 @@ from pathlib import Path
 from cardvision.config import ConfigError, SystemConfig, load_config
 from cardvision.detection.yolo import YoloConfig
 from cardvision.utils.experiment import REPO_ROOT
-from cardvision.utils.weights import WeightsError, fetch, load_manifest
+from cardvision.utils.release import ReleaseError, fetch, load_manifest
 
 
 def required_weights(config: SystemConfig) -> list[str]:
@@ -35,11 +35,11 @@ def main(argv: list[str] | None = None, root: Path = REPO_ROOT) -> int:
         manifest = load_manifest(args.manifest)
         for path in required_weights(load_config(args.config)):
             if path not in manifest:
-                raise WeightsError(f"Brak {path} w {args.manifest}")
+                raise ReleaseError(f"Brak {path} w {args.manifest}")
             entry = manifest[path]
             print(f"{path} ({entry.size / 1e6:.1f} MB)")
             print("  pobrano" if fetch(entry, root) else "  już jest, suma zgodna")
-    except (OSError, ConfigError, WeightsError) as e:
+    except (OSError, ConfigError, ReleaseError) as e:
         print(f"Błąd: {e}", file=sys.stderr)
         return 1
     return 0

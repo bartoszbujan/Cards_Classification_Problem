@@ -6,7 +6,7 @@ import pytest
 
 from cardvision.config import load_config
 from cardvision.utils.experiment import REPO_ROOT
-from cardvision.utils.weights import WeightsError, fetch, load_manifest
+from cardvision.utils.release import ReleaseError, fetch, load_manifest
 
 DATA = b"wagi modelu"
 NAME = "models/classifier/m.pt"
@@ -45,7 +45,7 @@ def test_download_then_skip(tmp_path):
 
 def test_wrong_checksum_leaves_no_file(tmp_path):
     entry = load_manifest(make_release(tmp_path, digest="0" * 64))[NAME]
-    with pytest.raises(WeightsError, match="SHA-256"):
+    with pytest.raises(ReleaseError, match="SHA-256"):
         fetch(entry, tmp_path / "repo")
     assert list((tmp_path / "repo" / "models" / "classifier").iterdir()) == []
 
@@ -53,7 +53,7 @@ def test_wrong_checksum_leaves_no_file(tmp_path):
 def test_missing_release_file(tmp_path):
     entry = load_manifest(make_release(tmp_path))[NAME]
     (tmp_path / "wydanie" / "m.pt").unlink()
-    with pytest.raises(WeightsError, match="pobrać"):
+    with pytest.raises(ReleaseError, match="pobrać"):
         fetch(entry, tmp_path / "repo")
 
 
@@ -62,7 +62,7 @@ def test_own_weights_are_not_overwritten(tmp_path):
     own = tmp_path / "repo" / NAME
     own.parent.mkdir(parents=True)
     own.write_bytes(b"inne")
-    with pytest.raises(WeightsError, match="inną sumę"):
+    with pytest.raises(ReleaseError, match="inną sumę"):
         fetch(entry, tmp_path / "repo")
     assert own.read_bytes() == b"inne"
 
