@@ -860,7 +860,7 @@ Po tej fazie projekt jest obronny.
 - [x] F6-T6 — Test integracyjny pipeline'u
 - [x] F6-T7 — Testy przypadków brzegowych
 - [x] F6-T8 — Scenariusze praktyczne P1–P4
-- [ ] F6-T9 — Przykłady i pierwsze wydanie z wagami
+- [x] F6-T9 — Przykłady i pierwsze wydanie z wagami
 - [ ] F6-T10 — Zapasowe źródło danych publicznych w wydaniu
 - [ ] F6-T11 — Automatyczne sprawdzenie na CPU (GitHub Actions)
 

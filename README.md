@@ -395,8 +395,8 @@ Metoda, wyniki audytu i decyzje: [DATASET.md](docs/DATASET.md).
 
 ## 10. Uruchomienie
 
-> Instalacja, pobranie danych, wycinanie kart i testy działają już teraz; predykcja,
-> GUI i eksperymenty — od Fazy 6.
+> Instalacja, pobranie wag i danych, rozpoznawanie kart na zdjęciach i testy działają już
+> teraz; GUI i eksperymenty powstaną w kolejnych fazach.
 
 ```bash
 # instalacja
