@@ -461,6 +461,11 @@ pytest
 
 ---
 
+## Licencja
+
+Kod i wagi modeli: AGPL-3.0 (plik `LICENSE`). Licencja wynika z użycia Ultralytics YOLO, którego
+warunki obejmują także wytrenowane modele. Zbiory danych mają własne licencje (sekcja 9).
+
 ## Autor
 
 Bartosz Bujanowicz — praca inżynierska, PJATK.
