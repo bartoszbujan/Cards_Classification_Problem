@@ -1794,7 +1794,8 @@ Cards_Classification_Problem/
 │   ├── generate_synthetic.py       # generator scen syntetycznych
 │   ├── train_classifier.py
 │   ├── train_detector.py
-│   ├── evaluate.py
+│   ├── evaluate.py             # sam klasyfikator
+│   ├── evaluate_pipeline.py    # cały pipeline
 │   ├── run_experiment.py           # uruchamia eksperyment z pliku YAML
 │   ├── make_report.py              # wykresy i tabele do pracy
 │   ├── reproduce.py                # trzy poziomy weryfikacji z sekcji 14.6

@@ -16,6 +16,7 @@ i nie służą do porównań.
 | F5-T5 | 2026-12-18 | — (pierwszy trening detektora, przebieg kontrolny) | val: P 0,999, R 1,000, mAP50 1,000, mAP50-95 0,877 (najlepsza epoka 63/83, early stopping); czas 3209 s | detektor działa; zbiór walidacyjny nasycony — mAP50 nie różnicuje modeli | `experiments/2026-12-18_f5-t5_yolo-n_s42/` |
 | F5-T8 | 2026-12-19 | przykłady negatywne w scenach syntetycznych (v3 zamiast v2) | 36 własnych zdjęć: 77/79 kart jak wcześniej, fałszywe detekcje 27 → 2; val: mAP50 1,000, mAP50-95 0,874 (v2: 0,879) | fałszywe detekcje prawie zniknęły bez utraty recall; wachlarz bez zmian | `experiments/2026-12-19_f5-t8_yolo-n-v3_s42/` |
 | F5-T9 | 2026-12-19 | rozmiar detektora: YOLO26n kontra YOLO26s | mAP50-95 0,874 / 0,888; własne zdjęcia: po 77/79 kart, fałszywe 2 / 1; czas na CPU 28 / 65 ms, na GPU ok. 8 ms dla obu | wybrany wariant `n` | `experiments/2026-12-19_f5-t9_yolo-s-v3_s42/` |
+| F6-T5 | 2026-12-20 | — (przebieg kontrolny całego pipeline'u, zbiór detekcyjny val) | 317/317 kart znalezionych, 273 poprawnie rozpoznane (86,1%); bez prostowania 259 (81,7%) | pipeline działa; prostowana tylko 36% kart | `scripts/evaluate_pipeline.py` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -279,3 +280,25 @@ po rozgrzewce. Pomiar na GPU powtórzony w odwrotnej kolejności modeli dał to 
   narzut poza samą siecią; nie zostało to zmierzone osobno.
 - Ograniczenia: jedno ziarno na wariant, nasycony zbiór val, mała próba własnych zdjęć. Jeśli
   własny zbiór testowy (F7) pokaże braki `n`, wagi `s` są gotowe do porównania.
+
+## F6-T5 — kontrola całego pipeline'u
+
+`python scripts/evaluate_pipeline.py`, konfiguracja `configs/pipeline/default.yaml` (YOLO26n
+z F5-T8, ResNet18 z F4-T9), zbiór detekcyjny v1, podział val: 65 zdjęć, 317 kart, IoU 0,5.
+
+| wariant | znalezione | poprawne | trafność wśród znalezionych | fałszywe detekcje | wyprostowane |
+|---|---|---|---|---|---|
+| YOLO + prostowanie | 317 | 273 | 86,1% | 2 | 36,0% |
+| YOLO bez prostowania | 317 | 259 | 81,7% | 2 | 0% |
+| kontury + prostowanie | 53 | 48 | 90,6% | 9 | 100% |
+
+- W pierwszym wariancie karty wyprostowane: 108/114 (94,7%), pozostałe: 165/203 (81,3%). To nie
+  jest czysty efekt prostowania, bo kontur łatwiej znaleźć na łatwiejszych zdjęciach.
+- Błędy to głównie karty obrócone, rozpoznawane z cropu z ramki. Najczęstsze: 9♥→10♥ (8),
+  J♥→K♥ (4), Q♥→J♦ (4).
+- Powód braku prostowania (205 detekcji, pierwszy wariant): najczęściej kontur niepodobny do
+  czworokąta (85) albo obejmujący cały wycinek (46), czyli karta nieoddzielona od tła lub sąsiada.
+- Złagodzenie progu proporcji do 1,0 daje 278 poprawnych (42,3% wyprostowanych), IoU 0,7 - 272.
+  Progów nie zmieniono.
+- Ograniczenia: val to 4 serie zdjęć, w większości te same karty kier; obrazy są rozciągnięte
+  do 640x640, co zmienia proporcje kart. Na tym podziale wybierano epokę detektora.

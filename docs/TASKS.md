@@ -856,7 +856,7 @@ Po tej fazie projekt jest obronny.
 - [x] F6-T2 — Pipeline `card_pipeline.py`
 - [x] F6-T3 — Budowa komponentów z konfiguracji
 - [x] F6-T4 — Zapis wyników
-- [ ] F6-T5 — CLI `predict.py`
+- [x] F6-T5 — CLI `predict.py`
 - [ ] F6-T6 — Test integracyjny pipeline'u
 - [ ] F6-T7 — Testy przypadków brzegowych
 - [ ] F6-T8 — Scenariusze praktyczne P1–P4
@@ -908,9 +908,9 @@ Po tej fazie projekt jest obronny.
 #### F6-T5 — CLI `predict.py` · 1,5 h
 - **Cel:** jedna komenda do uruchomienia systemu.
 - **Kroki:** `scripts/predict.py --input <plik|katalog> --config ... --output ...`;
-  wypisanie listy kart z pewnościami i czasów etapów (C7); `scripts/evaluate.py` — ewaluacja pipeline'u na
+  wypisanie listy kart z pewnościami i czasów etapów (C7); `scripts/evaluate_pipeline.py` — ewaluacja pipeline'u na
   zbiorze z anotacjami.
-- **Rezultat:** `scripts/{predict,evaluate}.py`.
+- **Rezultat:** `scripts/{predict,evaluate_pipeline}.py` (`evaluate.py` ocenia sam klasyfikator, F4-T11).
 - **Gotowe, gdy:** komenda z sekcji „Weryfikacja" działa dla pliku i katalogu.
 - **Zależy od:** F6-T3, F6-T4
 
