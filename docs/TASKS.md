@@ -853,7 +853,7 @@ Po tej fazie projekt jest obronny.
 ### Postęp
 
 - [x] F6-T1 — Typy wyników i pomiar czasu
-- [ ] F6-T2 — Pipeline `card_pipeline.py`
+- [x] F6-T2 — Pipeline `card_pipeline.py`
 - [ ] F6-T3 — Budowa komponentów z konfiguracji
 - [ ] F6-T4 — Zapis wyników
 - [ ] F6-T5 — CLI `predict.py`

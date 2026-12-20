@@ -23,7 +23,7 @@ def linear_head(feature_dim: int, num_classes: int, dropout: float = 0.0) -> nn.
     return nn.Linear(feature_dim, num_classes)
 
 
-class CardClassifier(nn.Module):
+class CardNet(nn.Module):
     """Wspólna baza: kręgosłup ``features`` + głowa ``classifier``, opcjonalne zamrożenie."""
 
     def __init__(self, features: nn.Module, feature_dim: int, classifier: nn.Module):
@@ -43,7 +43,7 @@ class CardClassifier(nn.Module):
             p.requires_grad = not frozen
         self.train(self.training)
 
-    def train(self, mode: bool = True) -> CardClassifier:
+    def train(self, mode: bool = True) -> CardNet:
         super().train(mode)
         # zamrożony kręgosłup zostaje w trybie eval: inaczej BatchNorm dalej aktualizowałby
         # statystyki z ImageNetu na naszych danych, mimo wyłączonych gradientów
@@ -58,7 +58,7 @@ def _conv_block(c_in: int, c_out: int) -> list[nn.Module]:
             nn.ReLU(inplace=True)]
 
 
-class SimpleCNN(CardClassifier):
+class SimpleCNN(CardNet):
     """Własna sieć bazowa do E1 i E2: cztery bloki Conv-BN-ReLU, global average pooling.
 
     Pierwsze trzy bloki kończą się MaxPool(2), ostatni uśrednianiem po całej mapie,
@@ -80,16 +80,16 @@ class SimpleCNN(CardClassifier):
 
 
 def resnet18(num_classes: int = NUM_CLASSES, pretrained: bool = True,
-             dropout: float = 0.0) -> CardClassifier:
+             dropout: float = 0.0) -> CardNet:
     """ResNet18; warstwa ``fc`` z ImageNetu zastąpiona głową na ``num_classes`` wyjść."""
     net = tvm.resnet18(weights=tvm.ResNet18_Weights.IMAGENET1K_V1 if pretrained else None)
     feature_dim = net.fc.in_features
     net.fc = nn.Identity()
-    return CardClassifier(net, feature_dim, linear_head(feature_dim, num_classes, dropout))
+    return CardNet(net, feature_dim, linear_head(feature_dim, num_classes, dropout))
 
 
 def mobilenet_v3_small(num_classes: int = NUM_CLASSES, pretrained: bool = True,
-                       dropout: float = 0.0) -> CardClassifier:
+                       dropout: float = 0.0) -> CardNet:
     """MobileNetV3-Small; podmieniona tylko ostatnia warstwa liniowa.
 
     Warstwa 576 -> 1024 z Hardswish i Dropout 0,2 jest częścią sieci z ImageNetu,
@@ -99,7 +99,7 @@ def mobilenet_v3_small(num_classes: int = NUM_CLASSES, pretrained: bool = True,
         weights=tvm.MobileNet_V3_Small_Weights.IMAGENET1K_V1 if pretrained else None)
     feature_dim = net.classifier[-1].in_features
     net.classifier[-1] = nn.Identity()
-    return CardClassifier(net, feature_dim, linear_head(feature_dim, num_classes, dropout))
+    return CardNet(net, feature_dim, linear_head(feature_dim, num_classes, dropout))
 
 
 class RankSuitHead(nn.Module):
@@ -117,7 +117,7 @@ class RankSuitHead(nn.Module):
         return self.rank(f), self.suit(f)
 
 
-class MultiHeadClassifier(CardClassifier):
+class MultiHeadClassifier(CardNet):
     """Wariant C w E3: wspólny kręgosłup, osobne głowy figury i koloru.
 
     ``forward`` zwraca parę logitów ``([B, 13], [B, 4])``; kartę składa ``predict_cards``.
@@ -127,7 +127,7 @@ class MultiHeadClassifier(CardClassifier):
         super().__init__(features, feature_dim, RankSuitHead(feature_dim, dropout))
 
     @classmethod
-    def from_model(cls, model: CardClassifier, dropout: float = 0.0) -> MultiHeadClassifier:
+    def from_model(cls, model: CardNet, dropout: float = 0.0) -> MultiHeadClassifier:
         """Kręgosłup istniejącego modelu z głowami figury i koloru zamiast głowy 52-klasowej."""
         return cls(model.features, model.feature_dim, dropout)
 
@@ -174,7 +174,7 @@ class RankSuitLoss(nn.Module):
 MODELS = {"simple_cnn": SimpleCNN, "resnet18": resnet18, "mobilenet_v3_small": mobilenet_v3_small}
 
 
-def build_model(cfg: dict[str, Any]) -> CardClassifier:
+def build_model(cfg: dict[str, Any]) -> CardNet:
     """Model z sekcji ``model`` konfiguracji; ``name`` wybiera architekturę.
 
     ``multihead: true`` daje wariant z głowami figury i koloru na kręgosłupie tej architektury.

@@ -1,0 +1,74 @@
+"""Pełna ścieżka: obraz -> detekcja -> prostowanie -> klasyfikacja -> FrameResult."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field, replace
+
+import numpy as np
+
+from cardvision.classification.base import CardClassifier
+from cardvision.detection.base import CardDetector, Detection
+from cardvision.geometry.corners import CornerConfig
+from cardvision.geometry.rectify import RectifiedCard, RectifyConfig, rectify
+from cardvision.geometry.segment import SegmentConfig, add_contour
+from cardvision.labels import index_to_card
+from cardvision.pipeline.result import CardResult, FrameResult
+from cardvision.preprocessing.quality import QualityConfig, assess
+from cardvision.utils.timing import StageTimer
+
+
+@dataclass(frozen=True)
+class PipelineConfig:
+    rectify_enabled: bool = True     # False - same cropy z ramek (porównanie w E5)
+    top_k: int = 3
+    segment: SegmentConfig = field(default_factory=SegmentConfig)
+    corners: CornerConfig = field(default_factory=CornerConfig)
+    rectify: RectifyConfig = field(default_factory=RectifyConfig)
+    quality: QualityConfig = field(default_factory=QualityConfig)
+
+    def __post_init__(self):
+        if self.top_k < 1:
+            raise ValueError(f"top_k musi być >= 1, jest {self.top_k}")
+
+
+class CardPipeline:
+    """Spina dowolny detektor i klasyfikator; skalowanie wejścia należy do każdego z nich."""
+
+    def __init__(self, detector: CardDetector, classifier: CardClassifier,
+                 config: PipelineConfig | None = None):
+        self.detector = detector
+        self.classifier = classifier
+        self.config = config or PipelineConfig()
+
+    def _rectify(self, image: np.ndarray, detection: Detection) -> RectifiedCard:
+        cfg = self.config
+        if not cfg.rectify_enabled:
+            detection = replace(detection, corners=None, contour=None)
+        elif detection.corners is None and detection.contour is None:
+            detection = add_contour(image, detection, cfg.segment)
+        return rectify(image, detection, cfg.rectify, cfg.corners)
+
+    def _top_k(self, probs: np.ndarray) -> tuple[tuple[str, float], ...]:
+        order = np.argsort(-probs, kind="stable")[:self.config.top_k]
+        # suma softmaxu we float32 potrafi minimalnie przekroczyć 1
+        return tuple((index_to_card(int(i)), min(float(probs[i]), 1.0)) for i in order)
+
+    def process(self, image: np.ndarray, source: str | None = None) -> FrameResult:
+        """Rozpoznaje karty na obrazie BGR uint8; kolejność kart jak w wyniku detektora."""
+        timer = StageTimer()
+        with timer.stage("detekcja"):
+            detections = self.detector.detect(image)
+        with timer.stage("prostowanie"):
+            crops = [self._rectify(image, d) for d in detections]
+        with timer.stage("jakość"):
+            quality = [assess(c.image, self.config.quality) for c in crops]
+        with timer.stage("klasyfikacja"):
+            probs = self.classifier.predict([c.image for c in crops])
+
+        cards = [
+            CardResult(bbox=d.bbox, det_confidence=d.det_confidence, top_k=self._top_k(p),
+                       rectified=c.rectified, corners=c.corners, warnings=q.warnings)
+            for d, c, q, p in zip(detections, crops, quality, probs)
+        ]
+        h, w = image.shape[:2]
+        return FrameResult((w, h), cards, timer.times_ms, source=source)

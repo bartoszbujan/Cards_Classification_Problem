@@ -23,7 +23,7 @@ from torch.utils.data import DataLoader, get_worker_info
 from cardvision.classification.augment import build_augmentation
 from cardvision.classification.dataset import CardDataset
 from cardvision.classification.models import (
-    CardClassifier,
+    CardNet,
     RankSuitLoss,
     build_model,
     count_parameters,
@@ -238,7 +238,7 @@ def _is_better(value: float, best: float | None, monitor: str) -> bool:
     return value < best if monitor == "val_loss" else value > best
 
 
-def fit(model: CardClassifier, train_loader: DataLoader, val_loader: DataLoader,
+def fit(model: CardNet, train_loader: DataLoader, val_loader: DataLoader,
         cfg: dict[str, Any], run_dir: str | Path, device: torch.device | None = None
         ) -> dict[str, Any]:
     """Trening z walidacją po każdej epoce, early stopping i zapisem najlepszych wag.
