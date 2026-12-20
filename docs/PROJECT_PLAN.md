@@ -1982,7 +1982,7 @@ weryfikuje się na poziomie 3.
 4. **Zapasowe źródło danych publicznych** (`F6-T10`). Zbiory z Kaggle i Roboflow mogą
    zostać usunięte lub zmienione, a ich pobranie wymaga konta i klucza API. Oba mają
    licencje dopuszczające redystrybucję (CC0 oraz CC BY 4.0 — z podaniem autorstwa),
-   dlatego archiwa w wersji użytej w projekcie są dołączone do wydania repozytorium.
+   dlatego archiwa w wersji użytej w projekcie są w osobnym wydaniu repozytorium (`data-v1`).
    `download_data.py --source release` pobiera je stamtąd, a sumy SHA-256 z `sources.md`
    potwierdzają, że są to te same pliki co w źródle.
 5. **Każda liczba w pracy ma źródło w repozytorium.** Tabele i wykresy do pracy generuje

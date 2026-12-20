@@ -861,7 +861,7 @@ Po tej fazie projekt jest obronny.
 - [x] F6-T7 — Testy przypadków brzegowych
 - [x] F6-T8 — Scenariusze praktyczne P1–P4
 - [x] F6-T9 — Przykłady i pierwsze wydanie z wagami
-- [ ] F6-T10 — Zapasowe źródło danych publicznych w wydaniu
+- [x] F6-T10 — Zapasowe źródło danych publicznych w wydaniu
 - [ ] F6-T11 — Automatyczne sprawdzenie na CPU (GitHub Actions)
 
 ### Zadania
@@ -961,7 +961,7 @@ Po tej fazie projekt jest obronny.
   3. `download_data.py --source release`: pobranie archiwów z wydania, kontrola SHA-256
      z `data/metadata/sources.md`, dalej ta sama ścieżka co przy imporcie archiwum.
   4. README, sekcja „Dane": opis obu źródeł pobierania.
-- **Rezultat:** archiwa w wydaniu, opcja `--source release`.
+- **Rezultat:** archiwa w osobnym wydaniu `data-v1`, opcja `--source release`.
 - **Gotowe, gdy:** na świeżym klonie, bez konta Kaggle, `download_data.py --source release`
   odtwarza `data/raw/` z sumami zgodnymi z `sources.md`.
 - **Zależy od:** F6-T9
