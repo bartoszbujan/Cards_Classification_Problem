@@ -1,5 +1,7 @@
 # Rozpoznawanie kart do gry — system Computer Vision / AI
 
+[![testy](https://github.com/bartoszbujan/Cards_Classification_Problem/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/bartoszbujan/Cards_Classification_Problem/actions/workflows/tests.yml)
+
 Projekt inżynierski realizujący temat **„Zastosowanie narzędzi sztucznej inteligencji do
 klasyfikacji kart do gry"** (Polsko-Japońska Akademia Technik Komputerowych).
 
@@ -443,6 +445,9 @@ python scripts/run_experiment.py --config configs/experiments/e01_architectures.
 # testy
 pytest
 ```
+
+Po każdym wypchnięciu zmian GitHub Actions instaluje projekt na czystej maszynie z Linuksem,
+bez GPU, uruchamia testy i rozpoznaje karty na zdjęciach z `examples/`.
 
 ---
 

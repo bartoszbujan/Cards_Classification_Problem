@@ -1,0 +1,41 @@
+# Sprawdzenie na czystej maszynie bez GPU: instalacja, testy i demonstracja (F6-T11).
+name: testy
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      # te same wersje co w requirements.txt, tylko PyTorch w wariancie CPU
+      - name: Instalacja
+        run: |
+          sed 's#whl/cu130#whl/cpu#; s/+cu130//' requirements.txt > requirements-cpu.txt
+          pip install -r requirements-cpu.txt
+          # --no-deps: brak pakietu w requirements.txt ma być błędem, a nie zostać uzupełniony
+          pip install --no-deps -e .
+          pip check
+
+      # przed testami, żeby testy z prawdziwymi modelami nie były pomijane
+      - name: Pobranie wag
+        run: python scripts/download_models.py
+
+      - name: Testy
+        run: pytest
+
+      - name: Demonstracja
+        run: python scripts/predict.py --input examples
