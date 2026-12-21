@@ -1,7 +1,7 @@
 session_id,split,light,background,deck,angle,layouts,n_photos,n_cards,device,date,notes
 S01,test,lampa,ciemne,Bicycle,0-15,U01-U06,6,52,iPhone 15,2026-12-21,sesja odniesienia; cień na części kart; odblaski na 9C i 8H
-S02,test,flesz,ciemne,Bicycle,0-15,U01-U06,6,52,iPhone 15,,
-S04,test,przyciemnione,ciemne,Bicycle,0-15,U01-U06,6,52,iPhone 15,,
+S02,test,flesz,ciemne,Bicycle,0-15,U01-U06,6,52,iPhone 15,2026-12-21,odblask flesza na kartach w środku kadru; czas 1/4 s
+S04,test,przyciemnione,ciemne,Bicycle,0-15,U01-U06,6,52,iPhone 15,2026-12-21,ISO 1000; słaby cień na części kart
 S05,test,lampa,jasne,Bicycle,0-15,U01-U06,6,52,iPhone 15,,
 S06,test,lampa,wzorzyste,Bicycle,0-15,U01-U06,6,52,iPhone 15,,
 S07,test,lampa,ciemne,Bicycle,15-30,U01-U06,6,52,iPhone 15,,
