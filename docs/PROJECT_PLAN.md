@@ -96,9 +96,9 @@ i trzech doprecyzowujących zakres w trakcie realizacji (punkty 4–6):
    Analiza strumienia wideo, praca z kamerą w czasie rzeczywistym i cel ≥ 15 FPS
    (dawne C7, Faza 12, rozszerzenie X2) zostały usunięte ze względu na harmonogram —
    zgodnie z kolejnością rezygnacji z sekcji 20.3. Wydajność jest raportowana jako
-   zmierzony czas przetwarzania jednego obrazu. Nagrywanie filmów telefonem pozostaje
-   wyłącznie **metodą zbierania własnego zbioru testowego** (wycinanie klatek, sekcja 5),
-   a nie funkcją systemu. Treść Fazy 12 pozostawiono w planie jako materiał do rozdziału
+   zmierzony czas przetwarzania jednego obrazu. Własny zbiór testowy
+   powstaje ze zdjęć, a nie z filmów (decyzja z 2026-12-21, sekcja 5.6).
+   Treść Fazy 12 pozostawiono w planie jako materiał do rozdziału
    o kierunkach rozwoju.
 
 6. **System ma dać się uruchomić osobie sprawdzającej pracę** (promotor, recenzent)
@@ -735,23 +735,23 @@ weryfikacji implementacji.
 | Sceny detekcyjne syntetyczne | ~5000 | generator | 4 h (napisanie skryptu), potem minuty |
 | **Własny zbiór testowy** | **~300–400 wycinków kart + ~100 scen** | **własne zdjęcia** | **6–8 h w 2–3 sesjach** |
 
-**Jak zebrać własny zbiór testowy w 6–8 h — metoda oparta na wideo:**
+**Jak zebrać własny zbiór testowy — metoda oparta na stałych układach kart:**
 
-Fotografowanie 52 kart pojedynczo jest żmudne. Zamiast tego nagrywa się **krótkie filmy**
-i wyodrębnia z nich klatki:
+1. 52 karty podzielone są na sześć stałych układów po 8–9 kart. Siatka wszystkich kart na
+   jednym zdjęciu wykraczałaby poza zakres detektora, uczonego na scenach z 1–10 kartami.
+2. Każda sesja to zdjęcia tych samych układów w jednym zestawie warunków. Sesja odniesienia
+   (lampa, ciemne tło, ujęcie z góry) różni się od pozostałych jednym warunkiem.
+3. Warunki: światło (lampa, flesz, lampa z cieniem, przyciemnione), tło (ciemne, jasne, wzorzyste)
+   i kąt (0–15°, 15–30°, 30–45°, > 45°).
+4. Osobne sesje: 1/2/5/10 kart, karty nachodzące i wachlarze na stole, druga talia.
+5. Dwie sesje z innymi układami służą wyłącznie do dostrajania (E11, F7-T12).
 
-1. Rozłóż wszystkie 52 karty odkryte na stole w siatce.
-2. Nagraj 30–60 s wideo, powoli przesuwając telefon nad stołem, zmieniając kąt i wysokość.
-3. Powtórz w 3–4 różnych warunkach: światło dzienne, żarowe ciepłe, LED zimne, przyciemnione.
-4. Powtórz na 2–3 różnych tłach (jasny blat, ciemny obrus, wzorzysta powierzchnia).
-5. Nagraj kilka scen z układami: 2 karty, 5 kart, wachlarz na stole, karty częściowo nachodzące.
-6. Skryptem wyodrębnij co N-tą klatkę (`scripts/extract_frames.py`).
+Razem 98 zdjęć i ok. 700 kart: 84 zdjęcia testowe i 14 do dostrajania. Etykiety wynikają
+z układu, a nie z predykcji modelu. Zdjęcia zastąpiły planowane wcześniej filmy, bo sąsiednie
+klatki są niemal identyczne i często poruszone, a system działa na zdjęciach.
 
-Jedna 45-sekundowa sesja przy próbkowaniu co 15. klatkę daje ~90 obrazów.
-Osiem sesji to ~700 obrazów przy około 2 h nagrywania.
-
-> **Uwaga krytyczna:** klatki z jednego nagrania **muszą trafić w całości do jednego
-> podziału**. Metadane sesji (identyfikator nagrania, oświetlenie, tło, talia) zapisujemy
+> **Uwaga krytyczna:** zdjęcia z jednej sesji **muszą trafić w całości do jednego
+> podziału**. Metadane sesji (identyfikator, oświetlenie, tło, talia, kąt) zapisujemy
 > w `data/metadata/sessions.csv` — to jednocześnie dane wejściowe do eksperymentów
 > E10a i E10b, które wymagają pogrupowania wyników według warunków.
 
@@ -1289,7 +1289,7 @@ Dwie proste heurystyki warte wyróżnienia, bo są tanie i skuteczne:
   perspektywę). Obiekty o skrajnie odbiegających proporcjach można odrzucić przed
   klasyfikacją — eliminuje to część fałszywych detekcji przy zerowym koszcie.
 - **Detektor rozmycia oparty na wariancji laplasjanu:** jedna linia w OpenCV, a pozwala
-  automatycznie oznaczać nieostre zdjęcia oraz odrzucać nieostre klatki przy budowie
+  automatycznie oznaczać nieostre zdjęcia przy budowie
   własnego zbioru testowego.
 
 ---
@@ -1526,7 +1526,8 @@ według metadanych sesji z `data/metadata/sessions.csv`. Dlatego rejestrowanie w
 zbieraniu danych (Faza 7) jest krytyczne — bez tego ta rodzina eksperymentów jest niewykonalna.
 
 **E10a — Warunki oświetleniowe**
-- Zmienna niezależna: światło dzienne / żarowe ciepłe / LED zimne / przyciemnione.
+- Zmienna niezależna: lampa / flesz / lampa z cieniem na kartach / przyciemnione. Dostępna jest
+  jedna lampa, więc światła dziennego, żarowego i zimnego LED nie da się porównać.
 - Hipoteza: największy spadek dotknie **dokładności koloru**, a nie figury, ponieważ
   rozróżnienie czerwony–czarny zależy od barwy oświetlenia.
 - Dodatkowo: sprawdzenie, czy wstępne przetwarzanie (CLAHE, korekta balansu bieli)
@@ -1789,7 +1790,7 @@ Cards_Classification_Problem/
 │   ├── download_data.py
 │   ├── download_models.py          # pobranie opublikowanych wag + kontrola SHA-256
 │   ├── audit_dataset.py            # audyt z sekcji 5.3
-│   ├── extract_frames.py           # klatki z nagrań własnych
+│   ├── build_layouts.py            # układy kart do własnych zdjęć
 │   ├── build_splits.py             # generowanie podziałów
 │   ├── generate_synthetic.py       # generator scen syntetycznych
 │   ├── train_classifier.py
@@ -2500,15 +2501,15 @@ podstawa głównego wyniku pracy i wszystkich eksperymentów odpornościowych.
 **Dlaczego teraz:** dopiero mając działający system (F6) wiadomo, jakie przypadki są trudne
 i jakiego materiału naprawdę potrzeba. Korzysta z talii opisanych w `F1-T6`.
 
-**Szacunek:** 10–14 h (w tym ~2 h nagrywania)
+**Szacunek:** 10–14 h (w tym ~2 h fotografowania)
 
 | ID | Zadanie | h | Wynik |
 |---|---|---|---|
-| F7-T1 | Zaplanować sesje: macierz oświetlenie × tło × układ; przygotować `sessions.csv` z pustymi wierszami | 1 | plan akwizycji |
-| F7-T2 | Nagrać sesje 1–4: wszystkie 52 karty rozłożone, cztery warunki oświetleniowe | 1,5 | nagrania |
-| F7-T3 | Nagrać sesje 5–8: różne tła i różne kąty obserwacji | 1,5 | nagrania |
-| F7-T4 | Nagrać sesje 9–12: układy wielokartowe, wachlarz na stole, karty nachodzące, druga talia | 1,5 | nagrania |
-| F7-T5 | `scripts/extract_frames.py` — wyodrębnianie co N-tej klatki z zapisem identyfikatora sesji | 1,5 | klatki + metadane |
+| F7-T1 | Zaplanować 14 sesji (oświetlenie, tło, kąt, układ); przygotować `sessions.csv` i układy kart `layouts.csv` | 1 | plan akwizycji |
+| F7-T2 | Sesje S01–S04: 52 karty w sześciu układach, cztery warunki oświetleniowe | 1,5 | 24 zdjęcia |
+| F7-T3 | Sesje S05–S09: różne tła i różne kąty obserwacji | 1,5 | 30 zdjęć |
+| F7-T4 | Sesje S10–S14: układy wielokartowe, wachlarz na stole, karty nachodzące, druga talia, dostrajanie | 1,5 | 44 zdjęcia |
+| F7-T5 | Import zdjęć: HEIC → JPG, usunięcie GPS, nazwa z identyfikatorem sesji i układu | 1,5 | zdjęcia + metadane |
 | F7-T6 | Uzupełnić `data/metadata/sessions.csv`: oświetlenie, tło, talia, przybliżony kąt, liczba kart | 1 | metadane do E10 |
 | F7-T7 | Anotacja bounding boxów dla ~100 scen (jedna klasa „karta") w LabelImg lub CVAT | 2,5 | zbiór detekcyjny własny |
 | F7-T8 | Wygenerowanie wycinków klasyfikacyjnych i **ręczne nadanie im etykiet** | 2 | zbiór klasyfikacyjny własny |
@@ -2528,9 +2529,9 @@ testowym; metadane kompletne dla wszystkich sesji.
 
 | Możliwy problem | Reakcja |
 |---|---|
-| Ręczne etykietowanie 400 wycinków jest żmudne | wykorzystać obecny model do wstępnego oznaczenia i jedynie **poprawiać** jego błędy; uwaga: to wprowadza obciążenie na korzyść modelu — sprawdzić ręcznie losową próbkę i odnotować metodę w pracy |
+| Ręczne etykietowanie wycinków jest żmudne | etykiety z `layouts.csv` według pozycji karty w układzie, potem ręczna weryfikacja; bez podpowiedzi modelu, które wprowadzałyby obciążenie na jego korzyść |
 | Wyniki na własnym zbiorze są dużo gorsze | **to nie jest porażka, to jest wynik E11** — udokumentować i zbadać przyczyny |
-| Nagrania są rozmyte | użyć krótszego czasu naświetlania i lepszego światła; wykorzystać filtr rozmycia z `quality.py` do odsiania złych klatek |
+| Zdjęcia są rozmyte | powtórzyć poruszone od razu w trakcie sesji; przy słabym świetle oznaczać nieostre filtrem z `quality.py`, ale nie odrzucać |
 | Odblaski zasłaniają indeksy | zmienić kąt oświetlenia; zachować część takich ujęć jako świadomie trudny podzbiór testowy |
 
 ---

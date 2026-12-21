@@ -84,7 +84,7 @@ augmentacja odwzorowuje rzeczywistą zmienność, a nie zakłada symetrii.
 4. **Rewersy** obu talii mają motyw kół — przydatne do scenariusza P7 (rewers wykryty
    i odrzucony).
 5. **Odblaski.** Zdjęcia referencyjne wykonano w świetle dziennym; silnych odblasków nie
-   zaobserwowano. Odporność na odblaski lampy zostanie sprawdzona podczas nagrań w F7
+   zaobserwowano. Odporność na odblaski lampy zostanie sprawdzona na zdjęciach z F7
    i odnotowana w `sessions.csv`.
 
 ---

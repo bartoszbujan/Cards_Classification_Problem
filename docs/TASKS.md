@@ -55,7 +55,7 @@ pomiary** — do planowania sesji, nie do raportowania.
 | F4 | Klasyfikator kart | 14–18 h | **ukończona** | rdzeń tematu pracy; ResNet18, val accuracy 94,3% |
 | F5 | Detektor YOLO | 12–16 h | **ukończona** | recall 77/79 na 36 własnych zdjęciach, `YoloDetector` spełnia kontrakt; detektor: YOLO26n |
 | **F6** | **Integracja end-to-end** | 13–16 h | **ukończona** | **kamień milowy: MVP**; scenariusze P1–P3: 48/48 kart, P4 (karty nachodzące): 4/10; wydanie `v0.1-mvp` |
-| F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) | nierozpoczęta | wymaga talii z `F1-T6` |
+| F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) | w toku | plan 14 sesji gotowy (F7-T1) |
 | F8 | Confidence, kalibracja, obsługa błędów | 10–12 h | nierozpoczęta | |
 | F9 | Eksperymenty klasyfikacji (E1–E4, E8) | 20–26 h | nierozpoczęta | |
 | F10 | Eksperymenty systemowe (E5–E7, E9–E12) | 20–26 h | nierozpoczęta | |
@@ -999,15 +999,15 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 
 **Wejście:** ukończona F6, talie opisane w F1-T6.
 
-**Szacunek:** 10–14 h (w tym ~2 h nagrywania)
+**Szacunek:** 10–14 h (w tym ~2 h fotografowania)
 
 ### Postęp
 
-- [ ] F7-T1 — Plan sesji nagraniowych
-- [ ] F7-T2 — Sesje 1–4: warunki oświetleniowe
-- [ ] F7-T3 — Sesje 5–8: tła i kąty obserwacji
-- [ ] F7-T4 — Sesje 9–12: układy wielokartowe
-- [ ] F7-T5 — Wyodrębnianie klatek
+- [x] F7-T1 — Plan sesji zdjęciowych
+- [ ] F7-T2 — Sesje S01–S04: warunki oświetleniowe
+- [ ] F7-T3 — Sesje S05–S09: tła i kąty obserwacji
+- [ ] F7-T4 — Sesje S10–S14: układy wielokartowe, druga talia, dostrajanie
+- [ ] F7-T5 — Import zdjęć
 - [ ] F7-T6 — Metadane sesji
 - [ ] F7-T7 — Anotacja scen detekcyjnych
 - [ ] F7-T8 — Etykietowanie wycinków klasyfikacyjnych
@@ -1018,54 +1018,58 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 
 ### Zadania
 
-#### F7-T1 — Plan sesji nagraniowych · 1 h
-- **Cel:** nagrania pokrywające wszystkie warunki potrzebne do E10.
-- **Kroki:** macierz: oświetlenie (dzienne, żarowe ciepłe, LED zimne, przyciemnione) ×
-  tło (jasne, ciemne, wzorzyste) × układ (siatka 52 kart, 2/5/10 kart, wachlarz na stole, nachodzące);
-  wybór ~12 sesji; przygotowanie `data/metadata/sessions.csv` z kolumnami: `session_id`,
-  oświetlenie, tło, talia, kąt, liczba kart, układ, urządzenie, data.
-- **Rezultat:** plan i szablon `sessions.csv`.
+#### F7-T1 — Plan sesji zdjęciowych · 1 h
+- **Cel:** zdjęcia pokrywające wszystkie warunki potrzebne do E10.
+- **Kroki:** 14 sesji: S01 jako odniesienie (lampa, ciemne tło, 0–15°), pozostałe zmieniają
+  jeden warunek; światło: lampa, flesz, lampa z cieniem, przyciemnione; sześć stałych układów po 8–9
+  kart zamiast siatki 52, bo detektor uczył się na scenach z 1–10 kartami; dwie osobne sesje
+  do dostrajania.
+- **Rezultat:** `data/metadata/sessions.csv`, układy kart `layouts.csv` i `layouts.md`
+  (`scripts/build_layouts.py`), instrukcja w `data/own/README.md`.
 - **Gotowe, gdy:** każdy poziom każdej zmiennej z E10 jest pokryty co najmniej jedną sesją.
 - **Zależy od:** F6
 
-#### F7-T2 — Sesje 1–4: warunki oświetleniowe · 1,5 h
+#### F7-T2 — Sesje S01–S04: warunki oświetleniowe · 1,5 h
 - **Cel:** materiał do E10a.
-- **Kroki:** 52 karty w siatce na tym samym tle; po jednym nagraniu 30–60 s w każdym z
-  czterech oświetleń; powolny ruch kamery, zmiana wysokości i kąta.
-- **Rezultat:** 4 nagrania w `data/own/videos/`.
-- **Gotowe, gdy:** nagrania są ostre, a wszystkie karty widoczne.
+- **Kroki:** układy `U01`–`U06` na ciemnym tle, z góry: lampa, sam flesz, lampa z cieniem
+  telefonu lub ręki na kartach, światło przyciemnione.
+- **Rezultat:** 24 zdjęcia w `data/own/photos/`.
+- **Gotowe, gdy:** w każdej sesji są wszystkie układy, a karty mieszczą się w kadrze.
 - **Zależy od:** F7-T1
 
-#### F7-T3 — Sesje 5–8: tła i kąty obserwacji · 1,5 h
+#### F7-T3 — Sesje S05–S09: tła i kąty obserwacji · 1,5 h
 - **Cel:** materiał do E10b, E5 i E7.
-- **Kroki:** nagrania na różnych tłach; osobne ujęcia w przedziałach kąta 0–15°, 15–30°,
-  30–45°, > 45° (kąt odnotowany przy każdym ujęciu).
-- **Rezultat:** 4 nagrania.
-- **Gotowe, gdy:** każdy przedział kąta ma osobne ujęcia.
+- **Kroki:** układy `U01`–`U06` przy lampie: tło jasne (S05) i wzorzyste (S06), a na ciemnym
+  tle kąty 15–30°, 30–45° i > 45° (S07–S09); przedział 0–15° pokrywa S01.
+- **Rezultat:** 30 zdjęć.
+- **Gotowe, gdy:** każde tło i każdy przedział kąta ma osobną sesję.
 - **Zależy od:** F7-T1
 
-#### F7-T4 — Sesje 9–12: układy wielokartowe · 1,5 h
-- **Cel:** materiał do E10c i E6.
-- **Kroki:** układy 1/2/5/10 kart, wachlarz na stole, karty nachodzące
-  (wszystkie karty leżą na powierzchni, bez kart w dłoni); ewentualnie druga
-  talia (tylko do testu, X3).
-- **Rezultat:** 4 nagrania.
-- **Gotowe, gdy:** każdy układ z planu ma nagranie.
+#### F7-T4 — Sesje S10–S14: układy wielokartowe, druga talia, dostrajanie · 1,5 h
+- **Cel:** materiał do E10c, E6, X3 oraz do dostrajania (E11, F7-T12).
+- **Kroki:** 1/2/5/10 kart (S10), karty nachodzące i wachlarze na stole (S11), druga talia
+  (S12, tylko do testu); do dostrajania osobne układy na innym tle (S13) i karty nachodzące (S14).
+  Wszystkie karty leżą na powierzchni, bez kart w dłoni.
+- **Rezultat:** 44 zdjęcia.
+- **Gotowe, gdy:** każdy układ z planu ma zdjęcie.
 - **Zależy od:** F7-T1
 
-#### F7-T5 — Wyodrębnianie klatek · 1,5 h
-- **Cel:** obrazy z nagrań z zachowaniem informacji o sesji.
-- **Kroki:** `scripts/extract_frames.py`: co N-ta klatka, nazwa pliku z `session_id`,
-  odrzucanie klatek nieostrych filtrem z `quality.py`.
-- **Rezultat:** `data/own/frames/`.
-- **Gotowe, gdy:** każda klatka jest jednoznacznie przypisana do sesji.
+#### F7-T5 — Import zdjęć · 1,5 h
+- **Cel:** zdjęcia w jednolitym formacie, przypisane do sesji i układu.
+- **Kroki:** skrypt importu: HEIC → JPG z zachowaniem orientacji, usunięcie lokalizacji GPS,
+  przypisanie do układu według kolejności zdjęć w katalogu sesji, nazwa pliku
+  z identyfikatorem sesji i układu, kontrola liczby zdjęć; zdjęcia nieostre
+  oznaczane filtrem z `quality.py`, ale nie odrzucane, bo odrzucanie zawyżyłoby wynik
+  w trudnych warunkach.
+- **Rezultat:** zdjęcia gotowe do anotacji w `data/own/`.
+- **Gotowe, gdy:** każde zdjęcie jest jednoznacznie przypisane do sesji i układu.
 - **Zależy od:** F7-T2…T4, F3-T9
 
 #### F7-T6 — Metadane sesji · 1 h
 - **Cel:** warunki akwizycji dostępne do grupowania wyników w E10.
-- **Kroki:** uzupełnić `sessions.csv` dla wszystkich sesji.
+- **Kroki:** uzupełnić w `sessions.csv` daty i uwagi (odblaski, cienie, rodzaj tła).
 - **Rezultat:** kompletny `data/metadata/sessions.csv`.
-- **Gotowe, gdy:** brak pustych pól.
+- **Gotowe, gdy:** brak pustych pól poza uwagami.
 - **Zależy od:** F7-T5
 
 #### F7-T7 — Anotacja scen detekcyjnych · 2,5 h
@@ -1079,8 +1083,8 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 
 #### F7-T8 — Etykietowanie wycinków klasyfikacyjnych · 2 h
 - **Cel:** ~300–400 wycinków z poprawnymi etykietami.
-- **Kroki:** wycinki z pipeline'u; wstępne etykiety z modelu, **ręczna weryfikacja każdej**;
-  dodatkowo ręczna kontrola losowej próbki; metodę odnotować (obciążenie na korzyść modelu).
+- **Kroki:** wycinki z pipeline'u; etykiety z `layouts.csv` według pozycji karty w układzie,
+  a nie z predykcji modelu, więc bez obciążenia na jego korzyść; **ręczna weryfikacja każdej**.
 - **Rezultat:** zbiór klasyfikacyjny własny.
 - **Gotowe, gdy:** każda z 52 klas ma kilka reprezentantów.
 - **Zależy od:** F7-T5

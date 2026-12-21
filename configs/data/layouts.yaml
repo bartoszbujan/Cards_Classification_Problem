@@ -1,0 +1,27 @@
+# Układy kart do własnych zdjęć testowych (scripts/build_layouts.py, F7-T1).
+# Karty w grupie rozdawane są kolejno z potasowanej talii, więc grupa z co najmniej
+# 52 kartami zawiera wszystkie klasy.
+
+seed: 42
+
+# arrangement: straight = osobno i prosto, rotated = osobno i obrócone,
+#              overlap = nachodzące, fan = wachlarz na stole
+groups:
+  # układy podstawowe, takie same w sesjach S01-S09 i S12
+  U:
+    - {arrangement: straight, sizes: [9, 9, 9]}
+    - {arrangement: rotated, sizes: [9, 8, 8]}
+  # liczba kart na zdjęciu (S10)
+  L:
+    - {arrangement: straight, sizes: [1, 1, 1, 2, 2, 2, 5, 5, 5, 10, 10, 10]}
+  # karty zasłonięte (S11)
+  N:
+    - {arrangement: overlap, sizes: [2, 2, 2, 3, 3, 3, 4, 4, 4]}
+    - {arrangement: fan, sizes: [5, 5, 5]}
+  # osobne układy do dostrajania (S13, S14), żeby nie powtarzać scen z testu
+  DU:
+    - {arrangement: straight, sizes: [9, 9, 9]}
+    - {arrangement: rotated, sizes: [9, 8, 8]}
+  DN:
+    - {arrangement: overlap, sizes: [2, 2, 3, 3, 4, 4]}
+    - {arrangement: fan, sizes: [5, 5]}

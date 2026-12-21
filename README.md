@@ -116,9 +116,9 @@ Trzy źródła o **rozdzielnych rolach** — to najważniejsza decyzja metodolog
 
 | Źródło | Udział | Rola | Uzasadnienie |
 |---|---|---|---|
-| Zbiory publiczne | ~80% | trening i walidacja | gotowe i liczne, pozwalają zacząć bez czekania na własne nagrania |
+| Zbiory publiczne | ~80% | trening i walidacja | gotowe i liczne, pozwalają zacząć bez czekania na własne zdjęcia |
 | Dane syntetyczne (kompozycja scen) | ~15% | **wyłącznie trening detektora** | dowolnie wiele scen wielokartowych z darmową i idealnie dokładną anotacją |
-| Własne zdjęcia i nagrania | ~5% | **wyłącznie zbiór testowy** | mierzą to, co naprawdę interesujące: skuteczność w warunkach docelowych |
+| Własne zdjęcia | ~5% | **wyłącznie zbiór testowy** | mierzą to, co naprawdę interesujące: skuteczność w warunkach docelowych |
 
 Dane syntetyczne powstają przez złożenie: wycinek karty o znanej etykiecie + losowe tło +
 losowa homografia + losowe oświetlenie + losowe przesłonięcie. Bounding box wynika
@@ -128,8 +128,8 @@ nauczy się artefaktów generatora — dlatego dane syntetyczne **nigdy nie traf
 testowego**, a ich rzeczywista wartość jest przedmiotem osobnego eksperymentu (E12).
 
 **Dwie zasady, bez których wyniki byłyby nieprawdziwe:**
-- podział train/val/test jest rozłączny **na poziomie sesji nagraniowej**, nie pojedynczej
-  klatki — sąsiednie klatki tego samego nagrania są niemal identyczne, a rozdzielenie ich
+- podział train/val/test jest rozłączny **na poziomie sesji zdjęciowej**, nie pojedynczego
+  zdjęcia — zdjęcia z jednej sesji są do siebie bardzo podobne, a rozdzielenie ich
   między trening i test zawyża wynik,
 - przed pierwszym treningiem wykonywany jest **audyt zbioru** (duplikaty perceptualne,
   rozkład klas, poprawność etykiet), którego raport trafia do `docs/DATASET.md`.
@@ -212,7 +212,7 @@ dokładność warunkową ≥ 99% przy pokryciu powyżej 90%.
 
 **E10 — Odporność systemu (rodzina trzech eksperymentów).**
 Wszystkie oceniane na własnym zbiorze testowym, z grupowaniem wyników według metadanych
-sesji. *E10a — oświetlenie*: dzienne, żarowe, LED zimne, przyciemnione; hipoteza mówi, że
+sesji. *E10a — oświetlenie*: lampa, flesz, lampa z cieniem, przyciemnione; hipoteza mówi, że
 spadnie przede wszystkim dokładność **koloru**, a nie figury, bo rozróżnienie
 czerwony–czarny zależy od barwy światła (sprawdzane jest też, czy CLAHE i korekta balansu
 bieli to niwelują). *E10b — kąt obserwacji*: wyznaczenie granicy stosowalności systemu.
@@ -472,7 +472,7 @@ bez GPU, uruchamia testy i rozpoznaje karty na zdjęciach z `examples/`.
 1. **Żadnych wymyślonych wyników.** Każda liczba w pracy ma pokrycie w zapisanym katalogu
    eksperymentu. Wartości nieznane są oznaczane jako `[DO ZMIERZENIA]`.
 2. **Zbiór testowy używany raz**, na końcu — nigdy do strojenia parametrów.
-3. **Podziały danych rozłączne na poziomie sesji nagraniowej**, nie pojedynczej klatki —
+3. **Podziały danych rozłączne na poziomie sesji zdjęciowej**, nie pojedynczego zdjęcia —
    inaczej wyniki są zawyżone przez przeciek informacji.
 4. **Zero magicznych liczb w kodzie** — wszystkie parametry pochodzą z plików konfiguracyjnych.
 5. **Wyniki negatywne są pełnoprawnymi wynikami** i trafiają do pracy tak samo jak pozytywne.
