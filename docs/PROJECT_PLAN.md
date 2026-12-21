@@ -741,12 +741,12 @@ weryfikacji implementacji.
    jednym zdjęciu wykraczałaby poza zakres detektora, uczonego na scenach z 1–10 kartami.
 2. Każda sesja to zdjęcia tych samych układów w jednym zestawie warunków. Sesja odniesienia
    (lampa, ciemne tło, ujęcie z góry) różni się od pozostałych jednym warunkiem.
-3. Warunki: światło (lampa, flesz, lampa z cieniem, przyciemnione), tło (ciemne, jasne, wzorzyste)
+3. Warunki: światło (lampa z cieniem, flesz, przyciemnione), tło (ciemne, jasne, wzorzyste)
    i kąt (0–15°, 15–30°, 30–45°, > 45°).
 4. Osobne sesje: 1/2/5/10 kart, karty nachodzące i wachlarze na stole, druga talia.
 5. Dwie sesje z innymi układami służą wyłącznie do dostrajania (E11, F7-T12).
 
-Razem 98 zdjęć i ok. 700 kart: 84 zdjęcia testowe i 14 do dostrajania. Etykiety wynikają
+Razem 92 zdjęcia i ok. 640 kart: 78 zdjęć testowych i 14 do dostrajania. Etykiety wynikają
 z układu, a nie z predykcji modelu. Zdjęcia zastąpiły planowane wcześniej filmy, bo sąsiednie
 klatki są niemal identyczne i często poruszone, a system działa na zdjęciach.
 
@@ -1526,7 +1526,7 @@ według metadanych sesji z `data/metadata/sessions.csv`. Dlatego rejestrowanie w
 zbieraniu danych (Faza 7) jest krytyczne — bez tego ta rodzina eksperymentów jest niewykonalna.
 
 **E10a — Warunki oświetleniowe**
-- Zmienna niezależna: lampa / flesz / lampa z cieniem na kartach / przyciemnione. Dostępna jest
+- Zmienna niezależna: lampa z cieniem na kartach / flesz / przyciemnione. Dostępna jest
   jedna lampa, więc światła dziennego, żarowego i zimnego LED nie da się porównać.
 - Hipoteza: największy spadek dotknie **dokładności koloru**, a nie figury, ponieważ
   rozróżnienie czerwony–czarny zależy od barwy oświetlenia.
@@ -2505,8 +2505,8 @@ i jakiego materiału naprawdę potrzeba. Korzysta z talii opisanych w `F1-T6`.
 
 | ID | Zadanie | h | Wynik |
 |---|---|---|---|
-| F7-T1 | Zaplanować 14 sesji (oświetlenie, tło, kąt, układ); przygotować `sessions.csv` i układy kart `layouts.csv` | 1 | plan akwizycji |
-| F7-T2 | Sesje S01–S04: 52 karty w sześciu układach, cztery warunki oświetleniowe | 1,5 | 24 zdjęcia |
+| F7-T1 | Zaplanować 13 sesji (oświetlenie, tło, kąt, układ); przygotować `sessions.csv` i układy kart `layouts.csv` | 1 | plan akwizycji |
+| F7-T2 | Sesje S01, S02, S04: 52 karty w sześciu układach, trzy warunki oświetleniowe | 1 | 18 zdjęć |
 | F7-T3 | Sesje S05–S09: różne tła i różne kąty obserwacji | 1,5 | 30 zdjęć |
 | F7-T4 | Sesje S10–S14: układy wielokartowe, wachlarz na stole, karty nachodzące, druga talia, dostrajanie | 1,5 | 44 zdjęcia |
 | F7-T5 | Import zdjęć: HEIC → JPG, usunięcie GPS, nazwa z identyfikatorem sesji i układu | 1,5 | zdjęcia + metadane |

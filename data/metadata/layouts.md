@@ -1,7 +1,8 @@
 # Układy kart
 
-Plik tworzony przez `scripts/build_layouts.py`. Karty osobne: kolejność rzędami, od lewej
-do prawej i od góry. Karty nachodzące i wachlarze: od spodu do wierzchu.
+Plik tworzony przez `scripts/build_layouts.py`. Karty proste: kolejność rzędami, od lewej
+do prawej i od góry. Karty obrócone: miejsce dowolne. Karty nachodzące i wachlarze: od spodu
+do wierzchu.
 
 | Układ | Ułożenie | Kart | Karty |
 |---|---|---|---|

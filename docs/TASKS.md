@@ -55,7 +55,7 @@ pomiary** — do planowania sesji, nie do raportowania.
 | F4 | Klasyfikator kart | 14–18 h | **ukończona** | rdzeń tematu pracy; ResNet18, val accuracy 94,3% |
 | F5 | Detektor YOLO | 12–16 h | **ukończona** | recall 77/79 na 36 własnych zdjęciach, `YoloDetector` spełnia kontrakt; detektor: YOLO26n |
 | **F6** | **Integracja end-to-end** | 13–16 h | **ukończona** | **kamień milowy: MVP**; scenariusze P1–P3: 48/48 kart, P4 (karty nachodzące): 4/10; wydanie `v0.1-mvp` |
-| F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) | w toku | plan 14 sesji gotowy (F7-T1) |
+| F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) | w toku | plan 13 sesji gotowy (F7-T1), S01 wykonana |
 | F8 | Confidence, kalibracja, obsługa błędów | 10–12 h | nierozpoczęta | |
 | F9 | Eksperymenty klasyfikacji (E1–E4, E8) | 20–26 h | nierozpoczęta | |
 | F10 | Eksperymenty systemowe (E5–E7, E9–E12) | 20–26 h | nierozpoczęta | |
@@ -1004,7 +1004,7 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 ### Postęp
 
 - [x] F7-T1 — Plan sesji zdjęciowych
-- [ ] F7-T2 — Sesje S01–S04: warunki oświetleniowe
+- [ ] F7-T2 — Sesje S01, S02, S04: warunki oświetleniowe
 - [ ] F7-T3 — Sesje S05–S09: tła i kąty obserwacji
 - [ ] F7-T4 — Sesje S10–S14: układy wielokartowe, druga talia, dostrajanie
 - [ ] F7-T5 — Import zdjęć
@@ -1020,8 +1020,9 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 
 #### F7-T1 — Plan sesji zdjęciowych · 1 h
 - **Cel:** zdjęcia pokrywające wszystkie warunki potrzebne do E10.
-- **Kroki:** 14 sesji: S01 jako odniesienie (lampa, ciemne tło, 0–15°), pozostałe zmieniają
-  jeden warunek; światło: lampa, flesz, lampa z cieniem, przyciemnione; sześć stałych układów po 8–9
+- **Kroki:** 13 sesji: S01 jako odniesienie (lampa, ciemne tło, 0–15°), pozostałe zmieniają
+  jeden warunek; światło: lampa (z cieniem na części kart, którego przy jednej lampie nie da się
+  uniknąć), flesz, przyciemnione; numer S03 pominięty; sześć stałych układów po 8–9
   kart zamiast siatki 52, bo detektor uczył się na scenach z 1–10 kartami; dwie osobne sesje
   do dostrajania.
 - **Rezultat:** `data/metadata/sessions.csv`, układy kart `layouts.csv` i `layouts.md`
@@ -1029,11 +1030,11 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 - **Gotowe, gdy:** każdy poziom każdej zmiennej z E10 jest pokryty co najmniej jedną sesją.
 - **Zależy od:** F6
 
-#### F7-T2 — Sesje S01–S04: warunki oświetleniowe · 1,5 h
+#### F7-T2 — Sesje S01, S02, S04: warunki oświetleniowe · 1 h
 - **Cel:** materiał do E10a.
-- **Kroki:** układy `U01`–`U06` na ciemnym tle, z góry: lampa, sam flesz, lampa z cieniem
-  telefonu lub ręki na kartach, światło przyciemnione.
-- **Rezultat:** 24 zdjęcia w `data/own/photos/`.
+- **Kroki:** układy `U01`–`U06` na ciemnym tle, z góry: lampa, sam flesz,
+  światło przyciemnione.
+- **Rezultat:** 18 zdjęć w `data/own/photos/`.
 - **Gotowe, gdy:** w każdej sesji są wszystkie układy, a karty mieszczą się w kadrze.
 - **Zależy od:** F7-T1
 
@@ -1083,8 +1084,8 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 
 #### F7-T8 — Etykietowanie wycinków klasyfikacyjnych · 2 h
 - **Cel:** ~300–400 wycinków z poprawnymi etykietami.
-- **Kroki:** wycinki z pipeline'u; etykiety z `layouts.csv` według pozycji karty w układzie,
-  a nie z predykcji modelu, więc bez obciążenia na jego korzyść; **ręczna weryfikacja każdej**.
+- **Kroki:** wycinki z pipeline'u; etykiety z `layouts.csv`: w układach prostych według pozycji,
+  w obróconych i nachodzących odczytane ze zdjęcia i sprawdzone z listą kart, a nie z predykcji modelu, więc bez obciążenia na jego korzyść; **ręczna weryfikacja każdej**.
 - **Rezultat:** zbiór klasyfikacyjny własny.
 - **Gotowe, gdy:** każda z 52 klas ma kilka reprezentantów.
 - **Zależy od:** F7-T5

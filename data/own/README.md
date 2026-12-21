@@ -13,7 +13,7 @@ Zdjęcia nie są częścią repozytorium. Warunki każdej sesji opisuje
 - Obiektyw główny (1x), bez filtrów i trybu portretowego. Flesz wyłączony, poza sesją S02.
 - Wszystkie karty układu w całości w kadrze, awersem do góry, na płaskiej powierzchni.
 - Karty osobne: odstęp co najmniej ok. 2 cm, kolejność rzędami od lewej do prawej i od góry.
-  W układach obróconych każda karta pod innym, dowolnym kątem.
+  W układach obróconych miejsce i kąt każdej karty są dowolne.
 - Karty nachodzące i wachlarze: kolejność od spodu do wierzchu. Z każdej karty widać co najmniej
   jeden indeks narożny.
 - Zdjęcia słabszej jakości zostają, jeśli wynika to z warunków sesji (szum, odblask). Powtarzane
@@ -23,9 +23,8 @@ Zdjęcia nie są częścią repozytorium. Warunki każdej sesji opisuje
 
 | Wartość | Wykonanie |
 |---|---|
-| `lampa` | jedna lampa z boku; cień telefonu nie pada na karty |
+| `lampa` | jedna lampa; cień telefonu lub ręki pada na część kart, bo przy jednej lampie nie da się go uniknąć |
 | `flesz` | lampa zgaszona, flesz włączony na stałe |
-| `lampa z cieniem` | lampa jak wyżej, ale cień telefonu lub ręki pada na część kart |
 | `przyciemnione` | lampa odsunięta albo skierowana w ścianę, bez flesza |
 
 ## Tło

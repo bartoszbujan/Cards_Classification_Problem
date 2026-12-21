@@ -212,7 +212,7 @@ dokładność warunkową ≥ 99% przy pokryciu powyżej 90%.
 
 **E10 — Odporność systemu (rodzina trzech eksperymentów).**
 Wszystkie oceniane na własnym zbiorze testowym, z grupowaniem wyników według metadanych
-sesji. *E10a — oświetlenie*: lampa, flesz, lampa z cieniem, przyciemnione; hipoteza mówi, że
+sesji. *E10a — oświetlenie*: lampa z cieniem, flesz, przyciemnione; hipoteza mówi, że
 spadnie przede wszystkim dokładność **koloru**, a nie figury, bo rozróżnienie
 czerwony–czarny zależy od barwy światła (sprawdzane jest też, czy CLAHE i korekta balansu
 bieli to niwelują). *E10b — kąt obserwacji*: wyznaczenie granicy stosowalności systemu.
