@@ -1461,7 +1461,7 @@ lub PNG w wysokiej rozdzielczości, czcionka dopasowana rozmiarem do tekstu prac
 | **Hipoteza** | Korekcja perspektywy poprawi dokładność klasyfikacji, a przyrost będzie rósł wraz z kątem obserwacji karty. |
 | **Zmienna niezależna** | włączona / wyłączona korekcja perspektywy przed klasyfikacją |
 | **Zmienne zależne** | dokładność klasyfikacji, dokładność w podziale na przedziały kąta, czas przetwarzania jednej karty, odsetek udanych prostowań |
-| **Wykonanie** | ten sam model trenowany i testowany w obu wariantach; dodatkowo rozbicie wyników według przedziałów kąta (0–15°, 15–30°, 30–45°, > 45°) na podstawie metadanych sesji |
+| **Wykonanie** | ten sam model trenowany i testowany w obu wariantach; dodatkowo rozbicie wyników według przedziałów kąta (0–15°, 15–30°, 30–45°, > 45°), z kątem policzonym osobno dla każdej karty (jak w E10b) |
 | **Prezentacja** | wykres dokładności w funkcji przedziału kąta, dwie serie; tabela kosztu czasowego |
 | **Oczekiwany wniosek** | decyzja, czy korekcja trafia do wersji produkcyjnej. **Wynik negatywny jest w pełni akceptowalny** i wtedy równie wartościowy — pod warunkiem podania kosztu czasowego, który dzięki temu oszczędzamy |
 
@@ -1534,7 +1534,16 @@ zbieraniu danych (Faza 7) jest krytyczne — bez tego ta rodzina eksperymentów 
   redukuje ten spadek — to prosta interwencja o potencjalnie dużym efekcie.
 
 **E10b — Kąt obserwacji**
-- Zmienna niezależna: przedziały kąta 0–15°, 15–30°, 30–45°, powyżej 45°.
+- Zmienna niezależna: kąt obserwacji pojedynczej karty w przedziałach 0–15°, 15–30°, 30–45°,
+  powyżej 45°. Jest to kąt między prostą prostopadłą do karty a prostą łączącą aparat z kartą,
+  więc 0° oznacza widok z góry.
+- Pomiar kąta: z czterech narożników karty na zdjęciu, jej nominalnych wymiarów i ogniskowej
+  z EXIF (zagadnienie PnP, OpenCV). Grupowanie po sesji nie wystarcza, bo na jednym zdjęciu karty
+  widać pod różnymi kątami (w S07 od 4° do 54°).
+- Zasady: narożniki pochodzą z ręcznej anotacji, a nie z detektora; przedziały są ustalone przed
+  testem; podawana jest liczba kart w przedziale oraz, dla porównania, wyniki według sesji.
+- Ograniczenia: aparat nie jest kalibrowany, więc kąt jest oszacowaniem; karty widziane pod dużym
+  kątem częściej leżą dalej i są mniej ostre, więc mierzony jest łączny wpływ tych czynników.
 - Hipoteza: dokładność spada monotonicznie wraz z kątem; korekcja perspektywy (E5)
   spłaszcza ten spadek.
 - Wynik: wyznaczenie **granicy stosowalności systemu** — wartościowa treść rozdziału

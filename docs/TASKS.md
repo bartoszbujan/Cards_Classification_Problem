@@ -55,7 +55,7 @@ pomiary** — do planowania sesji, nie do raportowania.
 | F4 | Klasyfikator kart | 14–18 h | **ukończona** | rdzeń tematu pracy; ResNet18, val accuracy 94,3% |
 | F5 | Detektor YOLO | 12–16 h | **ukończona** | recall 77/79 na 36 własnych zdjęciach, `YoloDetector` spełnia kontrakt; detektor: YOLO26n |
 | **F6** | **Integracja end-to-end** | 13–16 h | **ukończona** | **kamień milowy: MVP**; scenariusze P1–P3: 48/48 kart, P4 (karty nachodzące): 4/10; wydanie `v0.1-mvp` |
-| F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) | w toku | plan 13 sesji gotowy (F7-T1), wykonane S01, S02, S04 |
+| F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) | w toku | plan 13 sesji gotowy (F7-T1), wykonane S01, S02, S04, S07–S09 |
 | F8 | Confidence, kalibracja, obsługa błędów | 10–12 h | nierozpoczęta | |
 | F9 | Eksperymenty klasyfikacji (E1–E4, E8) | 20–26 h | nierozpoczęta | |
 | F10 | Eksperymenty systemowe (E5–E7, E9–E12) | 20–26 h | nierozpoczęta | |
@@ -1077,7 +1077,8 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 - **Cel:** zbiór testowy detekcji z prawdziwych zdjęć.
 - **Kroki:** wybrać ~100 scen (różne sesje); oznaczyć boxy jednej klasy „karta" w LabelImg
   lub CVAT; eksport do formatu YOLO; dla E6 i metryki end-to-end — dodatkowo przypisać
-  każdemu boxowi kartę (52 klasy).
+  każdemu boxowi kartę (52 klasy); w sesjach z kartami osobnymi zaznaczyć też cztery
+  narożniki każdej karty, potrzebne do kąta obserwacji w E5 i E10b.
 - **Rezultat:** anotacje w `data/own/`.
 - **Gotowe, gdy:** każda widoczna karta na scenie ma box i etykietę.
 - **Zależy od:** F7-T5
@@ -1364,7 +1365,7 @@ i wybór konfiguracji produkcyjnej na podstawie pomiarów.
 #### F10-T2 — E5: korekcja perspektywy · 3 h
 - **Cel:** zdecydować, czy prostowanie trafia do wersji produkcyjnej (B3).
 - **Kroki:** ten sam model z prostowaniem i bez (trening i test w obu wariantach);
-  rozbicie wyników na przedziały kąta z `sessions.csv`; czas przetwarzania; odsetek udanych
+  rozbicie wyników na przedziały kąta karty (liczonego jak w E10b); czas przetwarzania; odsetek udanych
   prostowań.
 - **Rezultat:** wykres dokładności w funkcji kąta (dwie serie); tabela kosztu czasowego.
 - **Gotowe, gdy:** decyzja produkcyjna poparta wynikiem.
@@ -1407,7 +1408,8 @@ i wybór konfiguracji produkcyjnej na podstawie pomiarów.
 - **Kroki:**
   - **E10a:** wyniki wg oświetlenia; osobno dokładność figury i koloru; wariant z CLAHE /
     balansem bieli (`preprocessing/enhance.py`).
-  - **E10b:** wyniki wg przedziału kąta, z korekcją i bez.
+  - **E10b:** wyniki wg przedziału kąta obserwacji karty, z korekcją i bez; kąt liczony
+    z narożników z anotacji (sekcja E10b planu), obok liczba kart w przedziale i wyniki wg sesji.
   - **E10c:** 1/2/5/10 kart i układy nachodzące: recall, dokładność end-to-end, czas klatki.
 - **Rezultat:** wykresy i tabele dla trzech podeksperymentów.
 - **Gotowe, gdy:** dla każdej zmiennej wyznaczona jest granica, przy której system przestaje
