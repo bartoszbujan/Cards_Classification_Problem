@@ -103,6 +103,33 @@ def make_annotation(card: str, clicks: Sequence[tuple[float, float]], approx: Se
                           tuple(i for i, m in enumerate(marked, start=1) if m))
 
 
+def middle_corner(points) -> int:
+    """Z trzech narożników ten, który sąsiaduje z oboma pozostałymi (naprzeciw przekątnej)."""
+    p = np.asarray(points, np.float64)
+    return int(np.argmax([np.linalg.norm(p[(i + 1) % 3] - p[(i + 2) % 3]) for i in range(3)]))
+
+
+def guide_lines(points) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Proste (punkt, kierunek) pomagające znaleźć zasłonięty narożnik.
+
+    Dwa narożniki: ich krawędź i prostopadłe na jej końcach. Trzy: obie krawędzie oraz
+    równoległe do nich, przecinające się w przybliżeniu w czwartym narożniku (dokładnie
+    tylko przy ujęciu z góry, bo perspektywa zbiega krawędzie).
+    """
+    p = np.asarray(points, np.float64).reshape(-1, 2)
+    if len(p) == 2:
+        edge = p[1] - p[0]
+        normal = np.array([-edge[1], edge[0]])
+        lines = [(p[0], edge), (p[0], normal), (p[1], normal)]
+    elif len(p) == 3:
+        m = middle_corner(p)
+        a, b = p[(m + 1) % 3], p[(m + 2) % 3]
+        lines = [(p[m], a - p[m]), (p[m], b - p[m]), (a, b - p[m]), (b, a - p[m])]
+    else:
+        return []
+    return [(point, d / np.linalg.norm(d)) for point, d in lines if np.linalg.norm(d) > 0]
+
+
 def bounding_box(annotation: CardAnnotation, width: int, height: int) -> np.ndarray:
     """Ramka całej karty, także zasłoniętej części, obcięta do kadru: x0, y0, x1, y1."""
     pts = annotation.points
@@ -124,6 +151,19 @@ def visible_fractions(cards: Sequence[CardAnnotation], size: int = 1000) -> list
         out.append(float((mask & ~covered & 1).sum() / mask.sum()))
         covered |= mask
     return out[::-1]
+
+
+def mark_hidden_corners(cards: Sequence[CardAnnotation]) -> list[CardAnnotation]:
+    """Oznacza jako przybliżone narożniki leżące pod kartami położonymi wyżej.
+
+    Karty podane od spodu do wierzchu. Wcześniejsze oznaczenia są zastępowane, żeby
+    po usunięciu lub przesunięciu karty nie zostały nieaktualne.
+    """
+    quads = [c.points.astype(np.float32).reshape(-1, 1, 2) for c in cards]
+    return [replace(card, approx=tuple(
+        i for i, corner in enumerate(card.corners, start=1)
+        if any(cv2.pointPolygonTest(quad, corner, False) > 0 for quad in quads[order:])))
+        for order, card in enumerate(cards, start=1)]
 
 
 def read_annotations(path: Path) -> dict[str, list[CardAnnotation]]:

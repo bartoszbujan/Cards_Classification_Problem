@@ -6,6 +6,8 @@
 
 Lewy przycisk zaznacza narożnik, prawy - narożnik zasłonięty (w przybliżeniu). Klikany jest
 punkt przecięcia przedłużonych krawędzi karty. Zapis następuje po każdej karcie.
+Przy kartach nachodzących widać linie pomocnicze, a zasłonięte narożniki są oznaczane
+automatycznie na podstawie kolejności kart, więc wystarczy lewy przycisk.
 """
 
 from __future__ import annotations
@@ -16,14 +18,14 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtCore import QLineF, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import (QBrush, QColor, QImage, QKeySequence, QPainter, QPen, QPixmap,
                            QPolygonF, QShortcut)
 from PySide6.QtWidgets import (QApplication, QGraphicsScene, QGraphicsView, QHBoxLayout, QLabel,
                                QListWidget, QListWidgetItem, QMainWindow, QVBoxLayout, QWidget)
 
-from cardvision.datasets.annotations import (CardAnnotation, card_pose, make_annotation,
-                                             read_annotations, write_annotations)
+from cardvision.datasets.annotations import (CardAnnotation, card_pose, guide_lines, make_annotation,
+                                             mark_hidden_corners, middle_corner, read_annotations, write_annotations)
 from cardvision.datasets.own_index import OwnPhoto, load_own_photos
 from cardvision.geometry.rectify import warp_card
 from cardvision.io.image_source import read_image
@@ -40,6 +42,7 @@ HELP = ("Lewy: narożnik    Prawy: narożnik zasłonięty\n"
         "Kółko: powiększenie    Środkowy: przesuwanie\n"
         "Ctrl+Z: cofnij    Delete: usuń kartę\n"
         "R: obróć podgląd o 90°    F: całe zdjęcie\n"
+        "L: linie pomocnicze\n"
         "PgDn / PgUp: następne / poprzednie zdjęcie")
 
 
@@ -114,6 +117,8 @@ class AnnotationWindow(QMainWindow):
         self.card: str | None = None
         self.drag_index: int | None = None
         self.overlay = []
+        self.cursor_lines = []
+        self.guides = False
 
         self.view = PhotoView()
         self.photo_list, self.card_list = QListWidget(), QListWidget()
@@ -149,9 +154,10 @@ class AnnotationWindow(QMainWindow):
         self.view.grabbed.connect(self.grab)
         self.view.dragged.connect(self.drag)
         self.view.released.connect(self.drop)
-        self.view.hovered.connect(self.show_loupe)
+        self.view.hovered.connect(self.hover)
         for key, action in (("Ctrl+Z", self.undo), ("Delete", self.delete_card),
                             ("R", self.rotate_card), ("F", self.view.fit),
+                            ("L", self.toggle_guides),
                             ("PgDown", lambda: self.step(1)), ("PgUp", lambda: self.step(-1))):
             QShortcut(QKeySequence(key), self, activated=action)
 
@@ -182,7 +188,8 @@ class AnnotationWindow(QMainWindow):
         self.pixmap = to_pixmap(self.image)
         scene = self.view.scene()
         scene.clear()
-        self.overlay = []
+        self.overlay, self.cursor_lines = [], []
+        self.guides = self.photo.arrangement in ("overlap", "fan")
         scene.addPixmap(self.pixmap)
         self.view.setSceneRect(QRectF(self.pixmap.rect()))
         self.view.fit()
@@ -238,9 +245,49 @@ class AnnotationWindow(QMainWindow):
             if current:
                 for i, (x, y) in enumerate(a.corners, start=1):
                     self.mark(x, y, i in a.approx)
+        for line in self.click_lines():
+            self.overlay.append(self.add_line(line, "deepskyblue", Qt.PenStyle.DashLine))
         for x, y, approx in self.clicks:
             self.mark(x, y, approx)
+        self.show_cursor_lines(None)
         self.show_preview()
+
+    def toggle_guides(self):
+        self.guides = not self.guides
+        self.draw()
+
+    def full_line(self, point, direction) -> QLineF:
+        """Odcinek prostej na tyle długi, że przechodzi przez całe zdjęcie."""
+        reach = sum(self.photo.size)
+        start, end = point - reach * direction, point + reach * direction
+        return QLineF(*start, *end)
+
+    def click_lines(self) -> list[QLineF]:
+        if not self.guides:
+            return []
+        return [self.full_line(*line) for line in guide_lines([c[:2] for c in self.clicks])]
+
+    def lines_to_cursor(self, pos: QPointF) -> list[QLineF]:
+        """Proste od kursora do narożników, z którymi szukany narożnik ma wspólną krawędź."""
+        if not self.guides:
+            return []
+        points = [np.array(c[:2]) for c in self.clicks]
+        if len(points) == 3:
+            del points[middle_corner(points)]
+        cursor = np.array([pos.x(), pos.y()])
+        return [self.full_line(p, (cursor - p) / np.linalg.norm(cursor - p))
+                for p in points if np.linalg.norm(cursor - p) > 1]
+
+    def add_line(self, line: QLineF, color: str, style: Qt.PenStyle):
+        pen = QPen(QColor(color), 1, style)
+        pen.setCosmetic(True)
+        return self.view.scene().addLine(line, pen)
+
+    def show_cursor_lines(self, pos: QPointF | None):
+        for item in self.cursor_lines:
+            self.view.scene().removeItem(item)
+        lines = [] if pos is None else self.lines_to_cursor(pos)
+        self.cursor_lines = [self.add_line(x, "orange", Qt.PenStyle.SolidLine) for x in lines]
 
     def mark(self, x: float, y: float, approx: bool):
         pen = QPen(QColor("orange" if approx else "cyan"), 1)
@@ -262,6 +309,10 @@ class AnnotationWindow(QMainWindow):
         cv2.putText(crop, a.card, (55, 120), cv2.FONT_HERSHEY_SIMPLEX, 1.2, (255, 0, 255), 3)
         self.preview.setPixmap(to_pixmap(crop.copy()))
 
+    def hover(self, pos: QPointF):
+        self.show_cursor_lines(pos)
+        self.show_loupe(pos)
+
     def show_loupe(self, pos: QPointF):
         r = LOUPE_SIZE // (2 * LOUPE_ZOOM)
         crop = QPixmap(2 * r, 2 * r)
@@ -271,6 +322,13 @@ class AnnotationWindow(QMainWindow):
         painter.end()
         crop = crop.scaled(LOUPE_SIZE, LOUPE_SIZE)
         painter = QPainter(crop)
+        corner = QPointF(int(pos.x()) - r, int(pos.y()) - r)
+        for color, lines in (("deepskyblue", self.click_lines()),
+                             ("orange", self.lines_to_cursor(pos))):
+            painter.setPen(QColor(color))
+            for line in lines:
+                painter.drawLine(QLineF((line.p1() - corner) * LOUPE_ZOOM,
+                                        (line.p2() - corner) * LOUPE_ZOOM))
         painter.setPen(QColor("cyan"))
         c = LOUPE_SIZE // 2
         painter.drawLine(c, 0, c, LOUPE_SIZE)
@@ -284,6 +342,8 @@ class AnnotationWindow(QMainWindow):
                                p.size, p.focal, p.card_size)
 
     def save(self):
+        if self.photo.arrangement in ("overlap", "fan"):
+            self.done[:] = mark_hidden_corners(self.done)
         write_annotations({k: v for k, v in self.annotations.items() if v}, self.output)
 
     def add_click(self, pos: QPointF, approx: bool):
@@ -333,6 +393,7 @@ class AnnotationWindow(QMainWindow):
     def drop(self):
         if self.find(self.card) is not None:
             self.save()
+            self.draw()
 
     def undo(self):
         if self.clicks:

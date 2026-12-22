@@ -1009,7 +1009,7 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 - [x] F7-T4 — Sesje S10–S14: układy wielokartowe, druga talia, dostrajanie
 - [x] F7-T5 — Import zdjęć
 - [x] F7-T6 — Metadane sesji
-- [ ] F7-T7 — Anotacja scen detekcyjnych
+- [x] F7-T7 — Anotacja scen detekcyjnych
 - [ ] F7-T8 — Etykietowanie wycinków klasyfikacyjnych
 - [ ] F7-T9 — Podział własny rozłączny na poziomie sesji
 - [ ] F7-T10 — Pierwsza ewaluacja na zbiorze własnym
@@ -1075,11 +1075,10 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 
 #### F7-T7 — Anotacja scen detekcyjnych · 2,5 h
 - **Cel:** zbiór testowy detekcji z prawdziwych zdjęć.
-- **Kroki:** wybrać ~100 scen (różne sesje); oznaczyć boxy jednej klasy „karta" w LabelImg
-  lub CVAT; eksport do formatu YOLO; dla E6 i metryki end-to-end — dodatkowo przypisać
-  każdemu boxowi kartę (52 klasy); w sesjach z kartami osobnymi zaznaczyć też cztery
-  narożniki każdej karty, potrzebne do kąta obserwacji w E5 i E10b.
-- **Rezultat:** anotacje w `data/own/`.
+- **Kroki:** na wszystkich 92 zdjęciach zaznaczyć cztery narożniki każdej karty i przypisać jej
+  nazwę (`scripts/annotate_photos.py`); ramki i kąt obserwacji (E5, E10b) policzyć z narożników;
+  kontrola i eksport do formatu YOLO z 52 klasami (`scripts/export_annotations.py`).
+- **Rezultat:** `data/metadata/annotations.csv` (644 karty), etykiety YOLO w `data/own/labels/`.
 - **Gotowe, gdy:** każda widoczna karta na scenie ma box i etykietę.
 - **Zależy od:** F7-T5
 

@@ -446,6 +446,32 @@ nietypowych wzorów talii. Zdjęcia teł nie są częścią repozytorium, więc 
 
 ---
 
+## Własny zbiór testowy — anotacje (`F7-T7`)
+
+92 zdjęcia z 13 sesji, 644 karty. Na każdej karcie zaznaczono ręcznie cztery narożniki
+(`scripts/annotate_photos.py`), zapisane w `data/metadata/annotations.csv` w kolejności: lewy
+górny, prawy górny, prawy dolny, lewy dolny. Karty na zdjęciu są wpisane od spodu do wierzchu.
+
+- **Ramka** wynika z narożników i obejmuje całą kartę, także zasłoniętą część, tak jak w scenach
+  syntetycznych.
+- **Narożniki zasłonięte** (S11 i S14, 50 kart) są oszacowane; ich numery podaje kolumna `approx`.
+- **Kąt karty** to kąt między prostą aparat–karta a prostopadłą do karty, policzony z narożników,
+  wymiarów karty i ogniskowej. Zależy też od miejsca w kadrze, więc przy ujęciu z góry
+  dochodzi do 35°.
+
+| Sesje | Karty | Pochylenie telefonu (mediana sesji) | Kąt karty |
+|---|---|---|---|
+| S01, S02, S04–S06, S10–S14 | 488 | 1,7–6,0° | 0,6–35,4° |
+| S07 | 52 | 25,7° | 6,1–52,8° |
+| S08 | 52 | 34,6° | 19,7–59,6° |
+| S09 | 52 | 42,6° | 37,1–65,3° |
+
+Kontrola: komplet kart zgodny z układami, nazwy sprawdzone na wyprostowanych wycinkach, błąd
+dopasowania narożników do kształtu karty najwyżej 1,45% średniego boku. Powtórne zaznaczenie
+jednego zdjęcia (9 kart) dało różnicę narożników o medianie 8,5 px i IoU ramek co najmniej 0,978.
+
+---
+
 ## Odtworzenie zbioru od zera
 
 Wymagania: środowisko z `requirements.txt`, token API Kaggle (README, sekcja 9) oraz

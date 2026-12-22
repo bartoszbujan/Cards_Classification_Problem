@@ -13,8 +13,8 @@ import numpy as np
 import pytest
 
 from cardvision.datasets.annotations import (
-    CardAnnotation, bounding_box, card_pose, find_problems, focal_pixels, make_annotation,
-    read_annotations, visible_fractions, write_annotations)
+    CardAnnotation, bounding_box, card_pose, find_problems, focal_pixels, guide_lines, make_annotation,
+    mark_hidden_corners, read_annotations, visible_fractions, write_annotations)
 from cardvision.datasets.own_index import OwnPhoto, load_own_photos
 from cardvision.evaluation.pipeline_eval import load_annotated
 
@@ -70,6 +70,20 @@ def test_pose_angles():
     assert side.view_angle == pytest.approx(np.degrees(np.arctan(200 / 400)), abs=0.5)
 
 
+@pytest.mark.parametrize("hidden", range(4))
+def test_guides_cross_at_the_hidden_corner(hidden):
+    card = project(0, 25)
+    lines = guide_lines(np.delete(card, hidden, axis=0))
+    away = [abs(np.cross(np.append(d, 0), np.append(card[hidden] - p, 0))[2]) for p, d in lines]
+    assert sorted(away)[1] < 1e-6 and sorted(away)[2] > 100
+
+
+def test_guides_for_an_edge():
+    lines = guide_lines([(0, 0), (10, 0)])
+    assert [abs(d).tolist() for _, d in lines] == [[1, 0], [0, 1], [0, 1]]
+    assert guide_lines([]) == guide_lines([(1, 1)]) == guide_lines(np.zeros((4, 2))) == []
+
+
 def test_non_convex_clicks_are_rejected():
     with pytest.raises(ValueError):
         make_annotation("AS", [(0, 0), (100, 0), (50, 20), (50, 100)], [False] * 4,
@@ -93,6 +107,13 @@ def test_visible_fraction_uses_stacking_order():
     assert visible_fractions([bottom, top]) == pytest.approx([0.5, 1.0], abs=0.01)
     assert visible_fractions([top, bottom]) == pytest.approx([0.5, 1.0], abs=0.01)
     assert visible_fractions([]) == []
+
+
+def test_hidden_corners_follow_stacking_order():
+    bottom, top = square(0, 0, 100, approx=(1,)), square(50, 50, 100, "KH")
+    assert [c.approx for c in mark_hidden_corners([bottom, top])] == [(3,), ()]
+    assert [c.approx for c in mark_hidden_corners([top, bottom])] == [(1,), ()]
+    assert mark_hidden_corners([bottom])[0].approx == ()
 
 
 def test_csv_round_trip_keeps_order(tmp_path):
@@ -170,5 +191,13 @@ def test_window_saves_and_undoes_cards(tmp_path, photo):
 
     window.undo()
     assert read_annotations(output) == {} and window.card == "AS"
+
+    window.toggle_guides()
+    for x, y in project(10, 5)[:3]:
+        window.add_click(QPointF(x, y), False)
+    window.hover(QPointF(*project(10, 5)[3]))
+    assert len(window.click_lines()) == 4 and len(window.cursor_lines) == 2
+    window.add_click(QPointF(*project(10, 5)[3]), True)
+    assert window.click_lines() == [] == window.cursor_lines
     window.close()
     app.processEvents()
