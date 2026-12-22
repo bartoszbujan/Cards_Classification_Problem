@@ -83,3 +83,15 @@ def test_tuning_layouts_are_not_used_in_test_sessions():
         used[session["split"]].update(expand(session["layouts"]))
     assert used["test"] and used["tune"]
     assert not used["test"] & used["tune"]
+
+
+def test_session_metadata_is_complete():
+    for session in read_csv("sessions.csv"):
+        empty = [k for k, v in session.items() if not v and k != "notes"]
+        assert not empty, (session["session_id"], empty)
+
+
+def test_photo_list_agrees_with_sessions():
+    photos = [(p["session_id"], p["layout_id"]) for p in read_csv("photos.csv")]
+    assert photos == [(s["session_id"], layout) for s in read_csv("sessions.csv")
+                      for layout in expand(s["layouts"])]

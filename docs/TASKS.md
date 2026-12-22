@@ -55,7 +55,7 @@ pomiary** — do planowania sesji, nie do raportowania.
 | F4 | Klasyfikator kart | 14–18 h | **ukończona** | rdzeń tematu pracy; ResNet18, val accuracy 94,3% |
 | F5 | Detektor YOLO | 12–16 h | **ukończona** | recall 77/79 na 36 własnych zdjęciach, `YoloDetector` spełnia kontrakt; detektor: YOLO26n |
 | **F6** | **Integracja end-to-end** | 13–16 h | **ukończona** | **kamień milowy: MVP**; scenariusze P1–P3: 48/48 kart, P4 (karty nachodzące): 4/10; wydanie `v0.1-mvp` |
-| F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) | w toku | plan 13 sesji gotowy (F7-T1), wykonane wszystkie sesje (F7-T2–T4), 92 zdjęcia zaimportowane (F7-T5) |
+| F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) | w toku | plan 13 sesji gotowy (F7-T1), wykonane wszystkie sesje (F7-T2–T4), 92 zdjęcia zaimportowane i opisane (F7-T5–T6) |
 | F8 | Confidence, kalibracja, obsługa błędów | 10–12 h | nierozpoczęta | |
 | F9 | Eksperymenty klasyfikacji (E1–E4, E8) | 20–26 h | nierozpoczęta | |
 | F10 | Eksperymenty systemowe (E5–E7, E9–E12) | 20–26 h | nierozpoczęta | |
@@ -1008,7 +1008,7 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 - [x] F7-T3 — Sesje S05–S09: tła i kąty obserwacji
 - [x] F7-T4 — Sesje S10–S14: układy wielokartowe, druga talia, dostrajanie
 - [x] F7-T5 — Import zdjęć
-- [ ] F7-T6 — Metadane sesji
+- [x] F7-T6 — Metadane sesji
 - [ ] F7-T7 — Anotacja scen detekcyjnych
 - [ ] F7-T8 — Etykietowanie wycinków klasyfikacyjnych
 - [ ] F7-T9 — Podział własny rozłączny na poziomie sesji

@@ -5,10 +5,10 @@ S04,test,przyciemnione,ciemne,Bicycle,0-15,U01-U06,6,52,iPhone 15,2026-12-21,ISO
 S05,test,lampa,jasne,Bicycle,0-15,U01-U06,6,52,iPhone 15,2026-12-21,białe tło o małym kontraście z kartami; duży cień telefonu i ręki
 S06,test,lampa,wzorzyste,Bicycle,0-15,U01-U06,6,52,iPhone 15,2026-12-21,arkusz z ilustracją i drobnym tekstem; białe prostokąty z tekstem obok kart; logo producenta gry w kadrze
 S07,test,lampa,ciemne,Bicycle,15-30,U01-U06,6,52,iPhone 15,2026-12-21,zmierzone pochylenie telefonu 23-30 st.
-S08,test,lampa,ciemne,Bicycle,30-45,U01-U06,6,52,iPhone 15,2026-12-21,zmierzone pochylenie telefonu 34-38 st.; noga monitora na brzegu kadru
-S09,test,lampa,ciemne,Bicycle,>45,U01-U06,6,52,iPhone 15,2026-12-21,zmierzone pochylenie telefonu 43-46 st.; noga monitora i pudełko na brzegu kadru; dalsze karty lekko nieostre
+S08,test,lampa,ciemne,Bicycle,30-45,U01-U06,6,52,iPhone 15,2026-12-21,zmierzone pochylenie telefonu 34-38 st.; noga monitora na brzegu kadru; U02 leży bokiem w kadrze
+S09,test,lampa,ciemne,Bicycle,>45,U01-U06,6,52,iPhone 15,2026-12-21,zmierzone pochylenie telefonu 43-46 st.; noga monitora i pudełko na brzegu kadru; dalsze karty lekko nieostre; U01-U03 leżą bokiem w kadrze
 S10,test,lampa,ciemne,Bicycle,0-15,L01-L12,12,54,iPhone 15,2026-12-21,odblaski na 2S 5D i 6S (L10-L12); L04-L06 L08 i L09 leżą bokiem w kadrze
-S11,test,lampa,ciemne,Bicycle,0-15,N01-N12,12,42,iPhone 15,2026-12-22,zdjęcia rano; w N12 karty 4D i QD zamienione miejscami
-S12,test,lampa,ciemne,Piatnik,0-15,U01-U06,6,52,iPhone 15,2026-12-22,zdjęcia rano; warunki zbliżone do S01; cienie lekko niebieskawe
-S13,tune,lampa,inne,Bicycle,0-15,DU01-DU06,6,52,iPhone 15,2026-12-22,tło: drewniany parkiet; zdjęcia rano
-S14,tune,lampa,ciemne,Bicycle,0-15,DN01-DN08,8,28,iPhone 15,2026-12-22,zdjęcia rano
+S11,test,lampa,ciemne,Bicycle,0-15,N01-N12,12,42,iPhone 15,2026-12-22,zdjęcia rano; cień na części kart; w N12 karty 4D i QD zamienione miejscami
+S12,test,lampa,ciemne,Piatnik,0-15,U01-U06,6,52,iPhone 15,2026-12-22,zdjęcia rano; warunki zbliżone do S01; cienie lekko niebieskawe; odblaski na 9C 2S QS i 10D
+S13,tune,lampa,inne,Bicycle,0-15,DU01-DU06,6,52,iPhone 15,2026-12-22,tło: drewniany parkiet; zdjęcia rano; cień na części kart; odblask na 6S
+S14,tune,lampa,ciemne,Bicycle,0-15,DN01-DN08,8,28,iPhone 15,2026-12-22,zdjęcia rano; cień na części kart

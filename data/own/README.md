@@ -38,6 +38,8 @@ Zdjęcia nie są częścią repozytorium. Warunki każdej sesji opisuje
 
 0° to ujęcie prosto z góry. Kąt odchylenia telefonu od poziomu mierzy aplikacja Miarka (poziomica).
 W sesjach S07-S09 najlepiej celować w środek przedziału: ok. 22°, 37° i 55°.
+Kolumna `angle` to przedział zaplanowany dla sesji; zmierzone pochylenie S07-S09 jest w `notes`
+(S09: 43-46°, czyli na granicy przedziału).
 
 ## Po sesji
 
