@@ -22,6 +22,7 @@ dependencies = [
     "scikit-learn",
     "matplotlib",
     "pillow",
+    "pillow-heif",
     "albumentations",
     "pyyaml",
     "imagehash",

@@ -7,7 +7,7 @@ Zdjęcia nie są częścią repozytorium. Warunki każdej sesji opisuje
 ## Zasady wspólne
 
 - Jedno zdjęcie na układ, w kolejności układów z `sessions.csv`. Import przypisuje zdjęcia do
-  układów według kolejności wykonania, więc powtórki trzeba od razu usuwać.
+  układów według numeru w nazwie pliku, więc powtórki trzeba od razu usuwać.
 - Oryginalne pliki HEIC z telefonu, skopiowane do `data/own/photos/<sesja>/`, np. `photos/S01/`.
   Komunikatory zmniejszają zdjęcia i usuwają dane o ekspozycji.
 - Obiektyw główny (1x), bez filtrów i trybu portretowego. Flesz wyłączony, poza sesją S02.

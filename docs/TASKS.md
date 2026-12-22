@@ -55,7 +55,7 @@ pomiary** — do planowania sesji, nie do raportowania.
 | F4 | Klasyfikator kart | 14–18 h | **ukończona** | rdzeń tematu pracy; ResNet18, val accuracy 94,3% |
 | F5 | Detektor YOLO | 12–16 h | **ukończona** | recall 77/79 na 36 własnych zdjęciach, `YoloDetector` spełnia kontrakt; detektor: YOLO26n |
 | **F6** | **Integracja end-to-end** | 13–16 h | **ukończona** | **kamień milowy: MVP**; scenariusze P1–P3: 48/48 kart, P4 (karty nachodzące): 4/10; wydanie `v0.1-mvp` |
-| F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) | w toku | plan 13 sesji gotowy (F7-T1), wykonane wszystkie sesje (F7-T2–T4) |
+| F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) | w toku | plan 13 sesji gotowy (F7-T1), wykonane wszystkie sesje (F7-T2–T4), 92 zdjęcia zaimportowane (F7-T5) |
 | F8 | Confidence, kalibracja, obsługa błędów | 10–12 h | nierozpoczęta | |
 | F9 | Eksperymenty klasyfikacji (E1–E4, E8) | 20–26 h | nierozpoczęta | |
 | F10 | Eksperymenty systemowe (E5–E7, E9–E12) | 20–26 h | nierozpoczęta | |
@@ -1007,7 +1007,7 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 - [x] F7-T2 — Sesje S01, S02, S04: warunki oświetleniowe
 - [x] F7-T3 — Sesje S05–S09: tła i kąty obserwacji
 - [x] F7-T4 — Sesje S10–S14: układy wielokartowe, druga talia, dostrajanie
-- [ ] F7-T5 — Import zdjęć
+- [x] F7-T5 — Import zdjęć
 - [ ] F7-T6 — Metadane sesji
 - [ ] F7-T7 — Anotacja scen detekcyjnych
 - [ ] F7-T8 — Etykietowanie wycinków klasyfikacyjnych
@@ -1058,11 +1058,11 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 #### F7-T5 — Import zdjęć · 1,5 h
 - **Cel:** zdjęcia w jednolitym formacie, przypisane do sesji i układu.
 - **Kroki:** skrypt importu: HEIC → JPG z zachowaniem orientacji, usunięcie lokalizacji GPS,
-  przypisanie do układu według kolejności zdjęć w katalogu sesji, nazwa pliku
-  z identyfikatorem sesji i układu, kontrola liczby zdjęć; zdjęcia nieostre
-  oznaczane filtrem z `quality.py`, ale nie odrzucane, bo odrzucanie zawyżyłoby wynik
-  w trudnych warunkach.
-- **Rezultat:** zdjęcia gotowe do anotacji w `data/own/`.
+  przypisanie do układu według numeru w nazwie zdjęcia, nazwa pliku
+  z identyfikatorem sesji i układu, kontrola liczby zdjęć; ostrość całego zdjęcia tylko
+  mierzona, bo progi z `quality.py` dotyczą wycinków kart.
+- **Rezultat:** zdjęcia gotowe do anotacji w `data/own/images/` (`scripts/import_photos.py`),
+  lista w `data/metadata/photos.csv`.
 - **Gotowe, gdy:** każde zdjęcie jest jednoznacznie przypisane do sesji i układu.
 - **Zależy od:** F7-T2…T4, F3-T9
 
@@ -1087,6 +1087,9 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 - **Cel:** ~300–400 wycinków z poprawnymi etykietami.
 - **Kroki:** wycinki z pipeline'u; etykiety z `layouts.csv`: w układach prostych według pozycji,
   w obróconych i nachodzących odczytane ze zdjęcia i sprawdzone z listą kart, a nie z predykcji modelu, więc bez obciążenia na jego korzyść; **ręczna weryfikacja każdej**.
+  Wycinki nieostre oznaczane filtrem z `quality.py`, ale nie odrzucane, bo odrzucanie
+  zawyżyłoby wynik w trudnych warunkach. Na zdjęciach S08_U02, S09_U01–U03, S10_L04–L06,
+  S10_L08 i S10_L09 karty leżą bokiem: etykiety odczytane ze zdjęcia, nie z pozycji.
 - **Rezultat:** zbiór klasyfikacyjny własny.
 - **Gotowe, gdy:** każda z 52 klas ma kilka reprezentantów.
 - **Zależy od:** F7-T5
