@@ -55,7 +55,7 @@ pomiary** — do planowania sesji, nie do raportowania.
 | F4 | Klasyfikator kart | 14–18 h | **ukończona** | rdzeń tematu pracy; ResNet18, val accuracy 94,3% |
 | F5 | Detektor YOLO | 12–16 h | **ukończona** | recall 77/79 na 36 własnych zdjęciach, `YoloDetector` spełnia kontrakt; detektor: YOLO26n |
 | **F6** | **Integracja end-to-end** | 13–16 h | **ukończona** | **kamień milowy: MVP**; scenariusze P1–P3: 48/48 kart, P4 (karty nachodzące): 4/10; wydanie `v0.1-mvp` |
-| F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) | w toku | plan 13 sesji gotowy (F7-T1), wykonane wszystkie sesje (F7-T2–T4), 92 zdjęcia zaimportowane i opisane (F7-T5–T6) |
+| F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) + 5 h (F7-T13) | w toku | plan 13 sesji gotowy (F7-T1), wykonane wszystkie sesje (F7-T2–T4), 92 zdjęcia zaimportowane i opisane (F7-T5–T6) |
 | F8 | Confidence, kalibracja, obsługa błędów | 10–12 h | nierozpoczęta | |
 | F9 | Eksperymenty klasyfikacji (E1–E4, E8) | 20–26 h | nierozpoczęta | |
 | F10 | Eksperymenty systemowe (E5–E7, E9–E12) | 20–26 h | nierozpoczęta | |
@@ -1014,7 +1014,8 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 - [x] F7-T9 — Podział własny rozłączny na poziomie sesji
 - [x] F7-T10 — Pierwsza ewaluacja na zbiorze własnym
 - [x] F7-T11 — Decyzja o publikacji zbioru własnego
-- [ ] F7-T12 — Poprawa rozpoznawania kart nachodzących i obróconych
+- [x] F7-T12 — Poprawa rozpoznawania kart nachodzących i obróconych
+- [ ] F7-T13 — Poprawa detektora na zdjęciach pod kątem
 
 ### Zadania
 
@@ -1134,9 +1135,29 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
   3. Detektor: więcej wachlarzy w scenach syntetycznych.
   4. Każda zmiana mierzona osobno, na danych spoza `test_own`; do treningu tylko sesje
      wydzielone w F7-T9.
+- **Decyzja:** narożniki przewiduje detektor (YOLO26n-pose, `configs/detector/yolo_corners.yaml`),
+  sceny uzupełnione o wachlarze. Krok 2 pominięty: na dobrych narożnikach klasyfikator ma 19/20.
 - **Rezultat:** porównanie przed i po w `EXPERIMENTS.md`, wybrane zmiany w konfiguracji.
 - **Gotowe, gdy:** wpływ każdej zmiany jest zmierzony, a pozostałe ograniczenia opisane.
 - **Zależy od:** F7-T10
+
+#### F7-T13 — Poprawa detektora na zdjęciach pod kątem · 5 h
+- **Cel:** usunąć przekoszenie narożników przy pochyleniu kamery (mediana błędu 5–8% w S07–S09
+  wobec ok. 2% w pozostałych sesjach) przed wyznaczeniem progu w F8 oraz przed E5 i E7.
+- **Kroki:**
+  1. Dwie nowe sesje pod kątem (15–30°, 30–45°, > 45°) z różnymi układami kart: jedna do
+     poprawiania, druga tylko do końcowego pomiaru, bo wyniki obecnego `test` są już znane.
+     Wstępnie po 6 zdjęć; narożniki oznaczone ręcznie.
+  2. Diagnoza bez treningu: czym zdjęcia różnią się od scen syntetycznych, na których narożniki
+     są dokładne (mediana błędu 0,9%).
+  3. Poprawka bez treningu: dociąganie przewidzianych narożników do krawędzi karty.
+  4. Tylko jeśli to nie wystarczy: zmiana scen syntetycznych według diagnozy i ponowny trening.
+  5. Każda zmiana mierzona osobno; kontrola, że karty zasłonięte i zdjęcia z góry nie tracą.
+- **Rezultat:** porównanie przed i po w `EXPERIMENTS.md`; wybrany wariant w konfiguracji albo
+  opisany wynik negatywny.
+- **Gotowe, gdy:** przyczyna przekoszenia jest ustalona, a wpływ poprawek zmierzony na sesji,
+  która nie służyła do ich doboru.
+- **Zależy od:** F7-T12
 
 **Kryterium przejścia:** każda z 52 klas ma reprezentantów w `test_own`; metadane kompletne.
 

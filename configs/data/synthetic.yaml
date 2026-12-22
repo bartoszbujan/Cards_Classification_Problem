@@ -50,6 +50,14 @@ scene:
     count: [1, 4]
     height: [0.2, 0.7]
     aspect: [1.0, 2.2]
+  # wachlarze i rzędy kart (F7-T12); włączane opcją --fans, bo v3 ich nie ma
+  fan:
+    prob: 0.0
+    count: [2, 7]
+    step_deg: [10, 25]
+    pivot: [0.5, 1.0]
+    shift: [0.25, 0.6]
+    jitter_deg: 3.0
   shadow:
     prob: 0.8
     offset: [0.003, 0.015]

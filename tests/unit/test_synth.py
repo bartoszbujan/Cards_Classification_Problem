@@ -15,6 +15,7 @@ from cardvision.synth.cards import (
 )
 from cardvision.synth.distractors import DISTRACTOR_KINDS, MOTIFS, distractor_image, pattern_image
 from cardvision.synth.compose import (
+    FanConfig,
     PhotometricConfig,
     SceneComposer,
     SynthConfig,
@@ -204,3 +205,21 @@ def test_config_file_loads():
     cfg = SynthConfig.from_yaml(root / "configs" / "data" / "synthetic.yaml")
     assert cfg.tilt_deg == (0.0, 60.0)
     assert cfg.shadow.offset[0] < cfg.shadow.offset[1]
+
+
+def test_fan_cards_overlap_and_stay_in_frame():
+    composer = make_composer(fan={"prob": 1.0, "count": (4, 4)}, cards_per_scene=(1, 1),
+                             max_occlusion=0.75, tilt_deg=(0, 20))
+    scenes = [composer.compose(seed) for seed in range(6)]
+    fans = [s for s in scenes if len(s.cards) > 1]
+    assert fans
+    for scene in fans:
+        assert any(c.visible < 0.9 for c in scene.cards)
+        assert all(c.visible >= 0.24 for c in scene.cards)
+        assert all(0 <= v <= scene.image.shape[0] for c in scene.cards for v in c.bbox)
+
+
+@pytest.mark.parametrize("bad", [{"prob": 1.5}, {"count": (1, 3)}, {"count": (5, 3)}])
+def test_fan_config_rejects_invalid(bad):
+    with pytest.raises(ValueError):
+        FanConfig(**bad)

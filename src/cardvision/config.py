@@ -24,7 +24,8 @@ from cardvision.preprocessing.quality import QualityConfig
 from cardvision.utils.experiment import REPO_ROOT
 
 # nazwa -> (klasa konfiguracji, klasa detektora); parametry w configs/detector/<nazwa>.yaml
-DETECTORS = {"contour": (ContourConfig, ContourDetector), "yolo": (YoloConfig, YoloDetector)}
+DETECTORS = {"contour": (ContourConfig, ContourDetector), "yolo": (YoloConfig, YoloDetector),
+             "yolo_corners": (YoloConfig, YoloDetector)}
 
 
 class ConfigError(ValueError):

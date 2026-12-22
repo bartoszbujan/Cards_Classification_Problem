@@ -438,6 +438,19 @@ sceny `v2` (sprawdzone 40 pierwszych plików, identyczne).
 
 ![Rozkłady w zbiorze scen syntetycznych v3](img/dataset/synthetic_v3.png)
 
+### Wersja `v4` — wachlarze (`F7-T12`)
+
+Generator układa też wachlarze i rzędy 2–7 kart, w których widać róg karty. Konfiguracja bez
+wachlarzy nadal daje sceny `v3` (sprawdzone 25 scen, identyczne).
+
+| Zbiór | Sceny | Karty | Zasłonięte | Widoczne w mniej niż 56% | Zastosowanie |
+|---|---|---|---|---|---|
+| `v4_fans` | 2000 (wszystkie z wachlarzem) | 10 321 | 6892 | 5398 | trening razem z `v3` |
+| `v4_val` | 400 (40% z wachlarzem) | 2077 | 1221 | 767 | walidacja, inne ziarno niż w treningu |
+
+`scripts/export_corners.py` zapisuje etykiety z czterema narożnikami karty, także zasłoniętymi.
+Zdjęcia rzeczywiste mają tylko ramki, więc ich narożniki są oznaczone jako brakujące.
+
 **Ograniczenia:** przedmioty są w większości rysowane, więc różnią się od zdjęć kart także
 fakturą; brak odblasków, głębi ostrości i rozmycia ruchu; cień jest przybliżeniem
 (rozmyta maska karty z przesunięciem). Wycinki ze zbioru klasyfikacyjnego obejmują wiele
@@ -551,6 +564,11 @@ python scripts/verify_splits.py detection
 python scripts/export_detection.py
 python scripts/generate_synthetic.py --count 5000 --name v3
 python scripts/inspect_synthetic.py data/synthetic/v3 --sample 50
+
+# 5. wachlarze i etykiety z narożnikami (F7-T12)
+python scripts/generate_synthetic.py --count 2000 --name v4_fans --seed 100000 --fans 1
+python scripts/generate_synthetic.py --count 400 --name v4_val --seed 1000000 --fans 0.4
+python scripts/export_corners.py --synthetic v3 v4_fans --val v4_val
 ```
 
 Sumy kontrolne archiwów:

@@ -14,8 +14,8 @@ klasyfikacji kart do gry"** (Polsko-Japońska Akademia Technik Komputerowych).
 > i kontrola jakości wycinków — karty da się wycinać bez modelu uczonego (sekcja 10).
 > Faza 4: klasyfikator ResNet18, 94,3% na zbiorze walidacyjnym. Faza 5: detektor YOLO26n
 > uczony także na scenach syntetycznych. Faza 6: pełny pipeline, komenda `predict.py`,
-> wydania z wagami i danymi, automatyczne testy. Karty leżące osobno są rozpoznawane dobrze,
-> nachodzące na siebie i mocno obrócone często błędnie
+> wydania z wagami i danymi, automatyczne testy. Faza 7: własny zbiór testowy; karty leżące
+> osobno rozpoznawane w 99,3%, częściowo zasłonięte w 70%
 > ([EXPERIMENTS.md](docs/EXPERIMENTS.md)). GUI i eksperymenty w sekcji 10 opisują stan docelowy.
 
 ---

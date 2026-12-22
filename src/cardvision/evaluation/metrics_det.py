@@ -44,6 +44,14 @@ def iou_matrix(a, b) -> np.ndarray:
     return inter / (area_a[:, None] + area_b[None, :] - inter)
 
 
+def corner_error(corners, true) -> float:
+    """Największe przesunięcie narożnika jako ułamek przekątnej karty, bez względu na numerację."""
+    corners, true = np.asarray(corners, np.float64), np.asarray(true, np.float64)
+    diagonal = max(np.linalg.norm(true[0] - true[2]), np.linalg.norm(true[1] - true[3]))
+    orders = [np.roll(c, i, axis=0) for c in (corners, corners[::-1]) for i in range(4)]
+    return float(min(np.linalg.norm(c - true, axis=1).max() for c in orders) / diagonal)
+
+
 def match_detections(gt, boxes, scores, iou_threshold: float = 0.5) -> np.ndarray:
     """Dla każdej detekcji indeks dopasowanej karty z ``gt`` albo -1 (fałszywa detekcja).
 

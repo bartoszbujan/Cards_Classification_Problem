@@ -68,6 +68,24 @@ class DistractorConfig:
 
 
 @dataclass(frozen=True)
+class FanConfig:
+    """Regularny układ zachodzących na siebie kart: wachlarz albo rząd (F7-T12)."""
+
+    prob: float = 0.0                           # udział scen z takim układem
+    count: tuple[int, int] = (2, 7)
+    step_deg: tuple[float, float] = (10.0, 25.0)   # kąt między kartami wachlarza
+    pivot: tuple[float, float] = (0.5, 1.0)     # środek obrotu pod środkiem karty / jej wysokość
+    shift: tuple[float, float] = (0.25, 0.6)    # przesunięcie w rzędzie / szerokość karty
+    jitter_deg: float = 3.0                     # niedokładność ułożenia ręką
+
+    def __post_init__(self):
+        if not 0 <= self.prob <= 1:
+            raise ValueError(f"fan.prob poza [0, 1]: {self.prob}")
+        if not 2 <= self.count[0] <= self.count[1]:
+            raise ValueError(f"fan.count: {self.count}")
+
+
+@dataclass(frozen=True)
 class SynthConfig:
     image_size: int = 640
     cards_per_scene: tuple[int, int] = (1, 10)
@@ -81,6 +99,7 @@ class SynthConfig:
     detection_share: float = 0.5      # udział wycinków ze zbioru detekcyjnego
     empty_prob: float = 0.0           # udział scen bez kart
     distractors: DistractorConfig = field(default_factory=DistractorConfig)
+    fan: FanConfig = field(default_factory=FanConfig)
     shadow: ShadowConfig = field(default_factory=ShadowConfig)
     photometric: PhotometricConfig = field(default_factory=PhotometricConfig)
 
@@ -113,6 +132,14 @@ class SynthConfig:
             if "count" in d:
                 d["count"] = tuple(int(v) for v in d["count"])
             cfg["distractors"] = DistractorConfig(**d)
+        if "fan" in cfg:
+            f = dict(cfg["fan"])
+            for key in ("step_deg", "pivot", "shift"):
+                if key in f:
+                    f[key] = _pair(f[key])
+            if "count" in f:
+                f["count"] = tuple(int(v) for v in f["count"])
+            cfg["fan"] = FanConfig(**f)
         if "shadow" in cfg:
             s = dict(cfg["shadow"])
             for key in ("offset", "blur", "strength"):
@@ -289,7 +316,12 @@ class SceneComposer:
             return None
         height = rng.uniform(*(height_range or cfg.card_height)) * size
         rotation = rng.uniform(0, 360)
-        h_card = h_cam @ placement_matrix(item_size, center[0], height, rotation)
+        return self._place(h_cam, center[0], height, rotation, item_size, item_outline)
+
+    def _place(self, h_cam: np.ndarray, center: np.ndarray, height: float, rotation: float,
+               item_size: tuple[int, int] = CARD_SIZE, item_outline: np.ndarray | None = None):
+        cfg, size = self.config, self.config.image_size
+        h_card = h_cam @ placement_matrix(item_size, center, height, rotation)
         outline, w = project(h_card, self.outline if item_outline is None else item_outline)
         if (w <= 0).any() or outline.min() < 0 or outline.max() > size - 1:
             return None
@@ -297,6 +329,35 @@ class SceneComposer:
         if (outline.max(axis=0) - outline.min(axis=0)).max() < cfg.min_box * size:
             return None
         return h_card, outline, height / size, rotation
+
+    def _fan(self, rng: np.random.Generator, h_cam: np.ndarray, h_cam_inv: np.ndarray) -> list:
+        """Ułożenia kart wachlarza lub rzędu od spodu do wierzchu; pusta lista, gdy brak miejsca."""
+        cfg, size = self.config.fan, self.config.image_size
+        for _ in range(self.config.max_attempts):
+            n = int(rng.integers(cfg.count[0], cfg.count[1] + 1))
+            height = rng.uniform(*self.config.card_height) * size
+            base = rng.uniform(0, 360)
+            middle, w = project(h_cam_inv, rng.uniform(0, size, 2)[None])
+            index = np.arange(n) - (n - 1) / 2
+            if rng.random() < 0.5:
+                angles = base + index * rng.uniform(*cfg.step_deg)
+                radius = rng.uniform(*cfg.pivot) * height
+                a = np.deg2rad(angles)
+                offsets = radius * np.stack([np.sin(a), -np.cos(a)], axis=1)
+                offsets -= offsets.mean(axis=0)
+            else:
+                angles = np.full(n, base)
+                step = rng.uniform(*cfg.shift) * height * CARD_SIZE[0] / CARD_SIZE[1]
+                a = np.deg2rad(base)
+                offsets = step * index[:, None] * np.array([np.cos(a), np.sin(a)])
+            angles = angles + rng.uniform(-cfg.jitter_deg, cfg.jitter_deg, n)
+            if w[0] <= 0:
+                continue
+            placed = [self._place(h_cam, middle[0] + o, height, r) for o, r in zip(offsets, angles)]
+            if all(p is not None for p in placed):
+                # zwykle odsłonięty jest lewy górny indeks, rzadziej karty leżą odwrotnie
+                return placed if rng.random() < 0.8 else placed[::-1]
+        return []
 
     def _place_distractors(self, rng: np.random.Generator, canvas: np.ndarray, h_cam: np.ndarray,
                            h_cam_inv: np.ndarray, add_shadow) -> tuple[np.ndarray, list[SceneDistractor]]:
@@ -368,10 +429,15 @@ class SceneComposer:
         full_area: list[int] = []
         min_visible = 1 - cfg.max_occlusion
 
-        for _ in range(requested):
+        fan = []
+        if cfg.fan.prob > 0 and requested > 0 and rng.random() < cfg.fan.prob:
+            fan = self._fan(rng, h_cam, h_cam_inv)
+            requested = max(requested, len(fan))
+
+        for i in range(requested):
             placed = None
-            for _ in range(cfg.max_attempts):
-                trial = self._try_place(rng, h_cam, h_cam_inv)
+            for _ in range(1 if i < len(fan) else cfg.max_attempts):
+                trial = fan[i] if i < len(fan) else self._try_place(rng, h_cam, h_cam_inv)
                 if trial is None:
                     continue
                 h_card = trial[0]

@@ -77,3 +77,24 @@ def test_summarize_picks_best_fitness():
     assert summary["best_epoch"] == 1
     assert summary["epochs_run"] == 3
     assert summary["best_epoch_metrics"]["mAP50-95"] == 0.70
+
+
+def test_dataset_yaml_with_corners(tmp_path):
+    cfg = make_dirs(tmp_path)
+    (tmp_path / "scenes" / "images").mkdir(parents=True)
+    cfg["data"]["val_synthetic"] = [str(tmp_path / "scenes")]
+    cfg["keypoints"] = {"shape": [4, 2], "sigma": 0.05}
+    data = yaml.safe_load(ty.write_dataset_yaml(cfg, tmp_path).read_text(encoding="utf-8"))
+    assert data["kpt_shape"] == [4, 2] and data["kpt_oks_sigmas"] == [0.05] * 4
+    assert len(data["val"]) == 2 and data["val"][1].endswith("scenes/images")
+
+
+def test_summarize_adds_corner_metric():
+    def row(epoch, box, corners):
+        return {"epoch": epoch, "metrics/precision(B)": 0.9, "metrics/recall(B)": 0.8,
+                "metrics/mAP50(B)": 0.9, "metrics/mAP50-95(B)": box,
+                "metrics/mAP50(P)": 0.9, "metrics/mAP50-95(P)": corners}
+
+    summary = ty.summarize([row(1, 0.80, 0.30), row(2, 0.78, 0.60)])
+    assert summary["best_epoch"] == 2
+    assert summary["best_epoch_metrics"]["corners_mAP50-95"] == 0.60

@@ -16,7 +16,7 @@ class Detection:
     det_confidence:  pewność detekcji w [0, 1]; detektor konturowy, który nie ma
                      naturalnej miary pewności, podaje własną ocenę dopasowania
     corners:         (4, 2) float - narożniki karty, jeśli detektor je wyznacza
-                     (konturowy tak, YOLO nie); kolejność ustala dopiero geometry.corners
+                     (konturowy i YOLO z narożnikami); kolejność ustala dopiero geometry.corners
     contour:         (N, 2) - kontur źródłowy, do wizualizacji i diagnostyki
     """
 

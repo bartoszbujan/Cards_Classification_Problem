@@ -95,3 +95,21 @@ def test_boxes_in_original_coordinates(detector):
                              cv2.BORDER_CONSTANT, value=(114, 114, 114))
     shifted = [(2 * x0 + 300, 2 * y0, 2 * x1 + 300, 2 * y1) for x0, y0, x1, y1 in boxes]
     assert matches(detector.detect(big), shifted)
+
+
+BOX = np.array([[10, 10, 60, 90]], np.float32)
+QUAD = np.array([[[20, 10], [60, 20], [50, 90], [10, 80]]], np.float32)
+
+
+def test_to_detections_keeps_reliable_corners():
+    det, = to_detections(BOX, np.array([0.9]), 100, 100, QUAD)
+    np.testing.assert_allclose(det.corners, QUAD[0])
+
+
+@pytest.mark.parametrize("corners", [
+    QUAD[:, [0, 2, 1, 3]],     # boki się przecinają
+    QUAD * 0.5,                # inne miejsce niż ramka
+])
+def test_to_detections_drops_unreliable_corners(corners):
+    det, = to_detections(BOX, np.array([0.9]), 100, 100, corners)
+    assert det.corners is None

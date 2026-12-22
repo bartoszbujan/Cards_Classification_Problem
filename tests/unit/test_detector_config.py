@@ -5,7 +5,8 @@ import yaml
 from ultralytics.cfg import get_cfg
 
 CONFIG_DIR = Path(__file__).resolve().parents[2] / "configs" / "detector"
-YOLO_CONFIGS = sorted(CONFIG_DIR.glob("yolo_*.yaml"))
+# yolo_corners.yaml dotyczy inferencji, nie treningu
+YOLO_CONFIGS = sorted(set(CONFIG_DIR.glob("yolo_*.yaml")) - {CONFIG_DIR / "yolo_corners.yaml"})
 
 
 def load(path: Path) -> dict:

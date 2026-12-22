@@ -18,6 +18,7 @@ i nie służą do porównań.
 | F5-T9 | 2026-12-19 | rozmiar detektora: YOLO26n kontra YOLO26s | mAP50-95 0,874 / 0,888; własne zdjęcia: po 77/79 kart, fałszywe 2 / 1; czas na CPU 28 / 65 ms, na GPU ok. 8 ms dla obu | wybrany wariant `n` | `experiments/2026-12-19_f5-t9_yolo-s-v3_s42/` |
 | F6-T5 | 2026-12-20 | — (przebieg kontrolny całego pipeline'u, zbiór detekcyjny val) | 317/317 kart znalezionych, 273 poprawnie rozpoznane (86,1%); bez prostowania 259 (81,7%) | pipeline działa; prostowana tylko 36% kart | `scripts/evaluate_pipeline.py` |
 | F7-T10 | 2026-12-22 | zbiór: publiczny kontra własny (jedno ziarno, przebieg kontrolny) | klasyfikator: publiczny test 94,4%, własne całe karty 534/534, zasłonięte 22/30; cały potok: całe 523/534 (97,9%), zasłonięte 7/30 | klasyczne talie rozpoznawane bezbłędnie z dobrych wycinków; słabe miejsca to prostowanie i karty zasłonięte | `experiments/2026-12-17_f4-t9_resnet18_s42/`, `experiments/2026-12-22_f7-t10_pipeline-own/` |
+| F7-T12 | 2026-12-22 | detektor z narożnikami karty (a), dodatkowe wachlarze w scenach (b) | własny `test`: zasłonięte 7/30 → 21/30, całe 523/534 → 530/534; czas 143 → 57 ms | główną przyczyną błędów na zasłoniętych kartach były narożniki; do systemu wybrany wariant b | `experiments/2026-12-22_f7-t12a_yolo-n-pose-v3_s42/`, `experiments/2026-12-22_f7-t12b_yolo-n-pose-v4_s42_2/`, `experiments/2026-12-22_f7-t12_pipeline-own/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -355,3 +356,64 @@ Podziały: `own_crops_v1.json`, `own_scenes_v1.json`. W nawiasach 95% przedział
 Odtworzenie: `scripts/evaluate.py --split-file data/splits/own_crops_v1.json --split test`,
 `scripts/evaluate_pipeline.py --split-file data/splits/own_scenes_v1.json --split test`, tabele:
 `scripts/report_own.py`.
+
+## F7-T12 — karty nachodzące i obrócone
+
+### Przyczyna błędów (pomiar na `tune`, 20 kart zasłoniętych)
+
+- Detektor znajdował 16 z 20 kart, ale żadna nie miała narożników z błędem poniżej 5% przekątnej.
+- Klasyfikator na ręcznych narożnikach: 19/20, na wycinku z idealnej ramki bez prostowania: 3/20.
+- Kontur w ramce nie pokaże zasłoniętego rogu, dlatego narożniki przewiduje teraz sieć
+  (YOLO26n-pose, 4 punkty). Klasyfikator pozostał bez zmian.
+
+### Zmiany mierzone osobno
+
+Wariant a: nowy model na scenach `v3`. Wariant b: ten sam model, dodatkowo 2000 scen z wachlarzami
+(`v4_fans`). Oba po 100 epok, ziarno 42, najlepsza epoka 100.
+
+| Pomiar | przed (F5-T8) | a | b |
+|---|---|---|---|
+| `tune`, całe, poprawne | 59/60 | 60/60 | 60/60 |
+| `tune`, zasłonięte, poprawne | 3/20 (15%; 5–36%) | 12/20 (60%; 39–78%) | **14/20 (70%; 48–85%)** |
+| `tune`, zasłonięte, znalezione | 16/20 | 15/20 | 15/20 |
+| `tune`, fałszywe detekcje | 1 | 0 | 0 |
+| publiczny `val`, znalezione / poprawne (z 317) | 317 / 273 | 317 / 306 | 317 / 306 |
+| publiczny `val`, fałszywe detekcje | 2 | 3 | 5 |
+| sceny `v4_val`, zasłonięte, znalezione (z 1221) | 1008 | 936 | 976 |
+| sceny `v4_val`, zasłonięte, błąd narożników < 5% (z 1221) | 5 | 742 | 833 |
+| sceny `v4_val`, fałszywe detekcje | 20 | 33 | 24 |
+
+Warunki przyjęte przed treningiem (zasłonięte co najmniej 10/20, całe co najmniej 59/60, najwyżej
+1 fałszywa detekcja na `tune`, 317/317 kart na `val`) spełniły oba warianty. Wybrany b. Różnica
+a–b na `tune` to 2 karty, więc sama nie rozstrzyga; na scenach syntetycznych b też jest lepszy.
+
+### Pomiar końcowy na `test` (jednorazowy, wariant b)
+
+| Zbiór | przed | po |
+|---|---|---|
+| karty całe, poprawne | 523/534 (97,9%; 96,3–98,8%) | **530/534 (99,3%; 98,1–99,7%)** |
+| karty całe, znalezione | 534/534 | 531/534 |
+| karty zasłonięte, poprawne | 7/30 (23,3%; 11,8–40,9%) | **21/30 (70,0%; 52,1–83,3%)** |
+| karty zasłonięte, znalezione | 25/30 | 26/30 |
+| fałszywe detekcje | 5 | 8 |
+| całe, błąd narożników < 5% | 396/534 | 415/534 |
+| zasłonięte, błąd narożników < 5% | 0/30 | 25/30 |
+| mediana czasu na zdjęcie (GPU) | 143 ms | 57 ms |
+
+Sesje S01–S08 i S10–S12: wszystkie całe karty poprawne. S09 (> 45°): 48/52, wcześniej 50/52.
+
+### Ograniczenia
+
+- **Zdjęcia pod kątem.** Narożniki są przekoszone: mediana błędu 5,0% (S07), 7,7% (S08) i 6,0%
+  (S09) wobec 1,5–2,3% w pozostałych sesjach. Klasyfikator w większości to znosi. W S09 trzy
+  nieostre karty z dalszego rzędu nie zostały znalezione, choć poprzedni detektor je znajdował.
+  `tune` nie zawiera zdjęć pod kątem, więc przy wyborze modelu nie było tego widać.
+- **Wzorzyste tło (S06).** 7 fałszywych detekcji zamiast 4, wszystkie z pewnością detekcji do 0,42;
+  pewność klasyfikacji do 0,26. Próg jest przedmiotem fazy 8.
+- Zasłonięte: z 9 błędnych kart 4 nie zostały znalezione, 5 źle sklasyfikowanych.
+- Jedno ziarno; małe liczby kart zasłoniętych (20 i 30); narożniki uczone tylko na scenach
+  syntetycznych. Po pomiarze na `test` nic nie zmieniano.
+
+Odtworzenie: `scripts/train_detector.py --config configs/detector/yolo_n_pose_fans.yaml`,
+`scripts/evaluate_pipeline.py --split-file data/splits/own_scenes_v1.json --split test`,
+`scripts/evaluate_corners.py --split test`. Poprzedni detektor: `detector.name: yolo`.

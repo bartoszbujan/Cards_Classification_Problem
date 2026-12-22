@@ -1,0 +1,27 @@
+{
+  "split_file": "detection_v1.json",
+  "split": "val",
+  "images": 65,
+  "iou": 0.5,
+  "detector": "yolo_corners",
+  "classifier": "resnet18",
+  "classifier_weights": "models/classifier/2026-12-17_f4-t9_resnet18_s42.pt",
+  "device": "cuda",
+  "cards": 317,
+  "detections": 322,
+  "found": 317,
+  "correct": 306,
+  "false_detections": 5,
+  "detection_recall": 1.0,
+  "card_accuracy": 0.9652996845425867,
+  "recall": 0.9652996845425867,
+  "precision": 0.9503105590062112,
+  "rectified_share": 0.9621451104100947,
+  "median_times_ms": {
+    "detekcja": 12.122449988964945,
+    "prostowanie": 1.5482500311918557,
+    "jakość": 1.0910999844782054,
+    "klasyfikacja": 5.864650069270283,
+    "razem": 21.40630007488653
+  }
+}

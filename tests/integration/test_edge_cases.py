@@ -39,7 +39,7 @@ def make_config(directory, detector):
     return path
 
 
-@pytest.fixture(scope="module", params=["yolo", "contour"])
+@pytest.fixture(scope="module", params=["yolo_corners", "yolo", "contour"])
 def pipeline(request, tmp_path_factory):
     config = load_config(make_config(tmp_path_factory.mktemp("model"), request.param))
     if isinstance(config.detector_config, YoloConfig):

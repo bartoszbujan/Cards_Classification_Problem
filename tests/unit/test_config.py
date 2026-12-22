@@ -30,7 +30,7 @@ def weights(tmp_path):
 
 def test_default_config():
     cfg = load_config("configs/pipeline/default.yaml")
-    assert cfg.detector == "yolo" and isinstance(cfg.detector_config, YoloConfig)
+    assert cfg.detector == "yolo_corners" and isinstance(cfg.detector_config, YoloConfig)
     assert cfg.classifier == "resnet18"
     # wartości domyślne w kodzie i w pliku nie mogą się rozjechać
     assert cfg.pipeline == PipelineConfig()

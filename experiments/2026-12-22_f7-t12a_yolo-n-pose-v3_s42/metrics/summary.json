@@ -1,0 +1,22 @@
+{
+  "epochs_run": 100,
+  "best_epoch": 100,
+  "best_epoch_metrics": {
+    "precision": 0.96464,
+    "recall": 0.95709,
+    "mAP50": 0.98401,
+    "mAP50-95": 0.89933,
+    "corners_mAP50": 0.68581,
+    "corners_mAP50-95": 0.62276
+  },
+  "train_time_s": 5142.1,
+  "val": {
+    "precision": 0.9646322186162899,
+    "recall": 0.9569937226584527,
+    "mAP50": 0.9840193159184447,
+    "mAP50-95": 0.8996556642070374,
+    "corners_mAP50": 0.6866135194702386,
+    "corners_mAP50-95": 0.623636466500624
+  },
+  "weights": "models/detector/2026-12-22_f7-t12a_yolo-n-pose-v3_s42.pt"
+}

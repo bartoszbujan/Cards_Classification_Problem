@@ -53,16 +53,23 @@ def write_dataset_yaml(cfg: dict[str, Any], out_dir: Path) -> Path:
     train = [real / "images" / "train"]
     for synth in cfg["data"].get("synthetic") or []:
         train.append(_resolve(synth) / "images")
-    for d in train + [real / "images" / "val", real / "images" / "test"]:
+    # narożniki mają tylko sceny syntetyczne, więc walidacja detektora z narożnikami
+    # potrzebuje osobnych scen (F7-T12)
+    val = [real / "images" / "val"]
+    val += [_resolve(d) / "images" for d in cfg["data"].get("val_synthetic") or []]
+    for d in train + val + [real / "images" / "test"]:
         if not d.is_dir():
             raise FileNotFoundError(f"Brak katalogu danych: {d}")
     data = {
         "train": [d.as_posix() for d in train],
-        "val": (real / "images" / "val").as_posix(),
+        "val": [d.as_posix() for d in val] if len(val) > 1 else val[0].as_posix(),
         "test": (real / "images" / "test").as_posix(),
         "nc": len(CLASS_NAMES),
         "names": CLASS_NAMES,
     }
+    if "keypoints" in cfg:
+        data["kpt_shape"] = list(cfg["keypoints"]["shape"])
+        data["kpt_oks_sigmas"] = [float(cfg["keypoints"]["sigma"])] * data["kpt_shape"][0]
     path = out_dir / "dataset.yaml"
     with path.open("w", encoding="utf-8") as f:
         yaml.safe_dump(data, f, allow_unicode=True, sort_keys=False)
@@ -100,11 +107,13 @@ def read_results(csv_path: Path) -> list[dict[str, float]]:
 
 
 def summarize(rows: list[dict[str, float]]) -> dict[str, Any]:
-    """Najlepsza epoka według fitness Ultralytics (0,1 * mAP50 + 0,9 * mAP50-95)."""
+    """Najlepsza epoka według fitness Ultralytics: mAP50-95 ramek, a z narożnikami suma obu mAP."""
     def fitness(r):
-        return 0.1 * r["metrics/mAP50(B)"] + 0.9 * r["metrics/mAP50-95(B)"]
+        return r["metrics/mAP50-95(B)"] + r.get("metrics/mAP50-95(P)", 0.0)
 
     best = max(rows, key=fitness)
+    pose = {f"corners_{k}": best[f"metrics/{k}(P)"] for k in ("mAP50", "mAP50-95")
+            if f"metrics/{k}(P)" in best}
     return {
         "epochs_run": len(rows),
         "best_epoch": int(best["epoch"]),
@@ -113,6 +122,7 @@ def summarize(rows: list[dict[str, float]]) -> dict[str, Any]:
             "recall": best["metrics/recall(B)"],
             "mAP50": best["metrics/mAP50(B)"],
             "mAP50-95": best["metrics/mAP50-95(B)"],
+            **pose,
         },
     }
 
@@ -170,6 +180,8 @@ def train_run(cfg: dict[str, Any], experiment: str, variant: str, root: Path | N
                 "recall": float(val.box.mr),
                 "mAP50": float(val.box.map50),
                 "mAP50-95": float(val.box.map),
+                **({"corners_mAP50": float(val.pose.map50), "corners_mAP50-95": float(val.pose.map)}
+                   if "keypoints" in cfg else {}),
             },
             "weights": export.relative_to(REPO_ROOT).as_posix() if export else None,
         })

@@ -1,0 +1,19 @@
+# Inferencja detektora YOLO z narożnikami karty (src/cardvision/detection/yolo.py, F7-T12).
+# Parametry treningu są osobno, w yolo_n_pose_fans.yaml. Progi jak w yolo.yaml.
+
+# kopia bez ścieżek lokalnych (scripts/export_weights.py), parametry sieci jak po treningu
+weights: models/detector/2026-12-22_f7-t12b_yolo-n-pose-v4_s42_2_release.pt
+imgsz: 640                # jak w treningu
+# na 36 własnych zdjęciach (F5-T8) karty miały pewność >= 0.70, fałszywe <= 0.60; próg do
+# ustalenia na większym zbiorze własnym
+conf: 0.25
+max_det: 100
+device: null              # null = wybór automatyczny; np. cpu, "0"
+
+filters:
+  # pole ramki jako ułamek pola obrazu; najmniejsza karta w danych treningowych ma 0.005
+  min_area: 0.002
+  max_area: 1.0
+  # wyżej niż w detektorze konturowym (0.5): ramki nachodzących na siebie kart mają IoU
+  # do 0.47 na zdjęciach i do 0.745 w scenach syntetycznych, niższy próg usuwałby karty
+  nms_iou: 0.75

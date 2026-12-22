@@ -94,7 +94,7 @@ def test_predict_script(untrained_config, photo, tmp_path, capsys):
     assert annotated.shape == image.shape and (annotated != image).any()
 
 
-@pytest.mark.parametrize("detector", ["yolo", "contour"])
+@pytest.mark.parametrize("detector", ["yolo_corners", "yolo", "contour"])
 def test_trained_models(detector, photo, tmp_path):
     config = load_config(write_config(tmp_path / "pipeline.yaml", detector={"name": detector}))
     needed = [REPO_ROOT / config.classifier_weights]

@@ -124,3 +124,12 @@ def test_ap_agrees_with_ultralytics(seed):
     n_gt = sum(len(im.gt) for im in images)
     expected = ap_per_class(np.concatenate(tps), conf, np.zeros(len(conf)), np.zeros(n_gt))[5][0]
     assert list(m.mean_average_precision(images).values()) == pytest.approx(expected, abs=1e-9)
+
+
+def test_corner_error_ignores_numbering():
+    card = np.array([[0, 0], [30, 0], [30, 40], [0, 40]], float)
+    assert m.corner_error(np.roll(card, 2, axis=0), card) == 0
+    assert m.corner_error(card[::-1], card) == 0
+    moved = card.copy()
+    moved[1] += (0, 5)
+    assert m.corner_error(moved, card) == pytest.approx(0.1)   # 5 px przy przekątnej 50
