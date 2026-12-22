@@ -1,0 +1,20 @@
+{
+  "n": 20,
+  "accuracy": 0.95,
+  "macro_f1": 0.9047619047619048,
+  "rank_accuracy": 0.95,
+  "suit_accuracy": 0.95,
+  "color_accuracy": 1.0,
+  "suit_errors": 1,
+  "same_color": 1,
+  "cross_color": 0,
+  "top3_accuracy": 1.0,
+  "top_confusions": [
+    {
+      "true": "AD",
+      "pred": "3H",
+      "count": 1
+    }
+  ],
+  "split": "own_tune_covered"
+}

@@ -33,6 +33,21 @@ def test_evaluate_run_writes_outputs(tmp_path):
     assert "accuracy" in describe(result)
 
 
+def test_other_split_file_does_not_overwrite_results(tmp_path):
+    split_file = _write_split(tmp_path)
+    run_dir, _ = train_run(_run_cfg(split_file), "test", "own", root=tmp_path / "exp", device=CPU)
+    evaluate_run(run_dir, "val", CPU)
+    before = (run_dir / "metrics" / "eval_val.json").read_bytes()
+    data = json.loads(split_file.read_text(encoding="utf-8"))
+    own = tmp_path / "own_crops_v1.json"
+    own.write_text(json.dumps(data | {"splits": {"val": data["splits"]["val"][:3]}}),
+                   encoding="utf-8")
+    result = evaluate_run(run_dir, "val", CPU, split_file=own)
+    assert (result["split"], result["n"]) == ("own_val", 3)
+    assert (run_dir / "metrics" / "predictions_own_val.csv").is_file()
+    assert (run_dir / "metrics" / "eval_val.json").read_bytes() == before
+
+
 def test_evaluate_multihead_run(tmp_path):
     cfg = _run_cfg(_write_split(tmp_path))
     cfg["model"]["multihead"] = True

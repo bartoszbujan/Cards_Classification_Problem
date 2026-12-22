@@ -83,13 +83,19 @@ def error_grid(ds: CardDataset, rows: pd.DataFrame, path: Path, cols: int = 8) -
 
 
 def evaluate_run(run_dir: str | Path, split: str = "val", device: torch.device | None = None,
-                 batch_size: int = 128, max_errors: int = 48) -> dict[str, Any]:
-    """Pełna ewaluacja przebiegu na podziale ``split``; zwraca podsumowanie metryk."""
+                 batch_size: int = 128, max_errors: int = 48,
+                 split_file: str | Path | None = None) -> dict[str, Any]:
+    """Pełna ewaluacja przebiegu na podziale ``split``; zwraca podsumowanie metryk.
+
+    ``split_file`` zastępuje plik podziału z konfiguracji przebiegu. Nazwa wyników dostaje wtedy
+    przedrostek zbioru (``own_crops_v1.json``, ``test`` -> ``own_test``), żeby nie nadpisać
+    wyników na zbiorze, na którym model był uczony.
+    """
     run_dir = Path(run_dir)
     device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model, cfg = load_run_model(run_dir, device)
     inp = cfg.get("input") or {}
-    ds = CardDataset(_repo_path(cfg["data"]["split_file"]), split, target="card",
+    ds = CardDataset(_repo_path(split_file or cfg["data"]["split_file"]), split, target="card",
                      size=tuple(inp.get("size", (160, 224))),
                      resize_mode=inp.get("resize_mode", "resize"),
                      normalization=inp.get("normalization", "imagenet"))
@@ -102,6 +108,8 @@ def evaluate_run(run_dir: str | Path, split: str = "val", device: torch.device |
     card_cm = cf.card_confusion(y_true, y_pred)
     summary["top_confusions"] = [
         {"true": t, "pred": p, "count": c} for t, p, c in cf.top_confusions(card_cm, CARDS, 15)]
+    if split_file:
+        split = f"{Path(split_file).stem.split('_')[0]}_{split}"
     summary["split"] = split
 
     metrics, plots = run_dir / "metrics", run_dir / "plots"

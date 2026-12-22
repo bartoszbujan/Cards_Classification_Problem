@@ -1,0 +1,14 @@
+{
+  "n": 534,
+  "accuracy": 1.0,
+  "macro_f1": 1.0,
+  "rank_accuracy": 1.0,
+  "suit_accuracy": 1.0,
+  "color_accuracy": 1.0,
+  "suit_errors": 0,
+  "same_color": 0,
+  "cross_color": 0,
+  "top3_accuracy": 1.0,
+  "top_confusions": [],
+  "split": "own_test"
+}

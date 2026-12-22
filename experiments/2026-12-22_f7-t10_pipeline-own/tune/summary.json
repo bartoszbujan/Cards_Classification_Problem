@@ -1,0 +1,27 @@
+{
+  "split_file": "own_scenes_v1.json",
+  "split": "tune",
+  "images": 14,
+  "iou": 0.5,
+  "detector": "yolo",
+  "classifier": "resnet18",
+  "classifier_weights": "models/classifier/2026-12-17_f4-t9_resnet18_s42.pt",
+  "device": "cuda",
+  "cards": 80,
+  "detections": 77,
+  "found": 76,
+  "correct": 62,
+  "false_detections": 1,
+  "detection_recall": 0.95,
+  "card_accuracy": 0.8157894736842105,
+  "recall": 0.775,
+  "precision": 0.8051948051948052,
+  "rectified_share": 0.7631578947368421,
+  "median_times_ms": {
+    "detekcja": 35.58339993469417,
+    "prostowanie": 145.28109994716942,
+    "jakość": 2.01039994135499,
+    "klasyfikacja": 14.99519997742027,
+    "razem": 204.8965998692438
+  }
+}

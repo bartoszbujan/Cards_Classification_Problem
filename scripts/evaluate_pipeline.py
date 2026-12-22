@@ -32,7 +32,7 @@ def main(argv: list[str] | None = None) -> int:
                         default=REPO_ROOT / "configs" / "pipeline" / "default.yaml")
     parser.add_argument("--split-file", type=Path,
                         default=REPO_ROOT / "data" / "splits" / "detection_v1.json")
-    parser.add_argument("--split", default="val", choices=["train", "val", "test"])
+    parser.add_argument("--split", default="val", help="nazwa części z pliku podziału")
     parser.add_argument("--iou", type=float, default=0.5, help="próg IoU dopasowania ramek")
     parser.add_argument("--output", type=Path, default=REPO_ROOT / "results" / "pipeline_eval")
     args = parser.parse_args(argv)
@@ -53,7 +53,7 @@ def main(argv: list[str] | None = None) -> int:
         rows += match_cards(result, sample.boxes_xyxy(w, h), sample.cards, args.iou)
         results.append(result)
 
-    summary = {"split": args.split, "images": len(results), "iou": args.iou,
+    summary = {"split_file": args.split_file.name, "split": args.split, "images": len(results), "iou": args.iou,
                "detector": config.detector, "classifier": config.classifier,
                "classifier_weights": config.classifier_weights,
                "device": str(pipeline.classifier.device),

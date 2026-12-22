@@ -17,6 +17,7 @@ i nie służą do porównań.
 | F5-T8 | 2026-12-19 | przykłady negatywne w scenach syntetycznych (v3 zamiast v2) | 36 własnych zdjęć: 77/79 kart jak wcześniej, fałszywe detekcje 27 → 2; val: mAP50 1,000, mAP50-95 0,874 (v2: 0,879) | fałszywe detekcje prawie zniknęły bez utraty recall; wachlarz bez zmian | `experiments/2026-12-19_f5-t8_yolo-n-v3_s42/` |
 | F5-T9 | 2026-12-19 | rozmiar detektora: YOLO26n kontra YOLO26s | mAP50-95 0,874 / 0,888; własne zdjęcia: po 77/79 kart, fałszywe 2 / 1; czas na CPU 28 / 65 ms, na GPU ok. 8 ms dla obu | wybrany wariant `n` | `experiments/2026-12-19_f5-t9_yolo-s-v3_s42/` |
 | F6-T5 | 2026-12-20 | — (przebieg kontrolny całego pipeline'u, zbiór detekcyjny val) | 317/317 kart znalezionych, 273 poprawnie rozpoznane (86,1%); bez prostowania 259 (81,7%) | pipeline działa; prostowana tylko 36% kart | `scripts/evaluate_pipeline.py` |
+| F7-T10 | 2026-12-22 | zbiór: publiczny kontra własny (jedno ziarno, przebieg kontrolny) | klasyfikator: publiczny test 94,4%, własne całe karty 534/534, zasłonięte 22/30; cały potok: całe 523/534 (97,9%), zasłonięte 7/30 | klasyczne talie rozpoznawane bezbłędnie z dobrych wycinków; słabe miejsca to prostowanie i karty zasłonięte | `experiments/2026-12-17_f4-t9_resnet18_s42/`, `experiments/2026-12-22_f7-t10_pipeline-own/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -302,3 +303,55 @@ z F5-T8, ResNet18 z F4-T9), zbiór detekcyjny v1, podział val: 65 zdjęć, 317 
   Progów nie zmieniono.
 - Ograniczenia: val to 4 serie zdjęć, w większości te same karty kier; obrazy są rozciągnięte
   do 640x640, co zmienia proporcje kart. Na tym podziale wybierano epokę detektora.
+
+## F7-T10 — pierwsza ewaluacja na zbiorze własnym
+
+Model ResNet18 z F4-T9 i potok z `configs/pipeline/default.yaml`, bez żadnych zmian ustawień.
+Podziały: `own_crops_v1.json`, `own_scenes_v1.json`. W nawiasach 95% przedział ufności (Wilson).
+
+### Klasyfikator
+
+| Zbiór | Poprawne |
+|---|---|
+| publiczny `test` | 1122/1189 (94,4%; 92,9–95,5%) |
+| własny `test`, karty całe | 534/534 (100%; 99,3–100%) |
+| — w tym S12 (Piatnik) | 52/52 (100%; 93,1–100%) |
+| własny `test`, karty zasłonięte | 22/30 (73,3%; 55,6–85,8%) |
+| `tune`, karty całe | 60/60 (100%; 94,0–100%) |
+| `tune`, karty zasłonięte | 19/20 (95,0%; 76,4–99,1%) |
+
+### Cały potok
+
+| Zbiór, sesja | Znalezione | Poprawne ze wszystkich | Wyprostowane | Fałszywe |
+|---|---|---|---|---|
+| S01, S02, S04 | 156/156 | 156/156 | 156/156 | 0 |
+| S05 (jasne tło) | 52/52 | 49/52 (94,2%) | 4/52 | 1 |
+| S06 (wzorzyste tło) | 52/52 | 49/52 (94,2%) | 17/52 | 4 |
+| S07 (15–30°) | 52/52 | 50/52 (96,2%) | 50/52 | 0 |
+| S08 (30–45°) | 52/52 | 51/52 (98,1%) | 45/52 | 0 |
+| S09 (> 45°) | 52/52 | 50/52 (96,2%) | 35/52 | 0 |
+| S10 (1–10 kart) | 54/54 | 54/54 | 54/54 | 0 |
+| S11, karty całe | 12/12 | 12/12 | 7/12 | 0 |
+| S12 (Piatnik) | 52/52 | 52/52 | 52/52 | 0 |
+| **test, karty całe** | 534/534 | **523/534 (97,9%; 96,3–98,8%)** | 420/534 | 5 |
+| **test, karty zasłonięte** (S11) | 25/30 | **7/30 (23,3%; 11,8–40,9%)** | 12/25 | — |
+| tune, karty całe | 60/60 | 59/60 (98,3%; 91,1–99,7%) | 52/60 | 1 |
+| tune, karty zasłonięte (S14) | 16/20 | 3/20 (15,0%; 5,2–36,0%) | 6/16 | — |
+
+- Wynik na własnych całych kartach jest wyższy niż na zbiorze publicznym. Publiczny test zawiera
+  wiele nietypowych, ozdobnych talii i to one dominują wśród błędów; Bicycle i Piatnik mają
+  klasyczny wygląd.
+- Potok na całych kartach: wyprostowane 418/420 poprawnych, niewyprostowane 105/114. To nie jest
+  czysty efekt prostowania, bo kontur łatwiej znaleźć na łatwiejszych zdjęciach.
+- Karty zasłonięte: z wycinków z ręcznych narożników poprawne 22/30, z potoku 7/30. Większość straty
+  powstaje więc przed klasyfikatorem, w detekcji i wyznaczaniu narożników.
+- Kontrola wyniku 100%: osobna ścieżka kodu, z wycinkami liczonymi od nowa ze zdjęć i w losowej
+  kolejności, też daje 534/534; po obrocie wycinka o 90° jest 299/534, a dla jednolitego
+  szarego obrazu 10/534.
+- Ograniczenia: jedno ziarno; dwie klasyczne talie; karty z jednego zdjęcia mają wspólne warunki,
+  więc przedziały ufności są zbyt optymistyczne; wycinki z ręcznych narożników są lepsze niż z potoku.
+- Zbiór testowy posłużył tylko do pomiaru. Punktem wyjścia dla zmian w F7-T12 jest `tune`.
+
+Odtworzenie: `scripts/evaluate.py --split-file data/splits/own_crops_v1.json --split test`,
+`scripts/evaluate_pipeline.py --split-file data/splits/own_scenes_v1.json --split test`, tabele:
+`scripts/report_own.py`.

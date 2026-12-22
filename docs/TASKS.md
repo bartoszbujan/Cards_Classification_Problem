@@ -1012,7 +1012,7 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 - [x] F7-T7 — Anotacja scen detekcyjnych
 - [x] F7-T8 — Etykietowanie wycinków klasyfikacyjnych
 - [x] F7-T9 — Podział własny rozłączny na poziomie sesji
-- [ ] F7-T10 — Pierwsza ewaluacja na zbiorze własnym
+- [x] F7-T10 — Pierwsza ewaluacja na zbiorze własnym
 - [ ] F7-T11 — Decyzja o publikacji zbioru własnego
 - [ ] F7-T12 — Poprawa rozpoznawania kart nachodzących i obróconych
 
@@ -1105,7 +1105,9 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 
 #### F7-T10 — Pierwsza ewaluacja na zbiorze własnym · 1 h
 - **Cel:** punkt odniesienia dla E11.
-- **Kroki:** `evaluate.py` na `test_own` i na `test_public` tym samym modelem; zapis obu wyników.
+- **Kroki:** `evaluate.py` na `test_own` i na `test_public` tym samym modelem; cały potok
+  (`evaluate_pipeline.py`) na własnych zdjęciach; wyniki według sesji (`report_own.py`); ten sam
+  pomiar na `tune` jako punkt wyjścia dla F7-T12.
 - **Rezultat:** wpis w `EXPERIMENTS.md`.
 - **Gotowe, gdy:** oba wyniki zapisane w katalogu przebiegu.
 - **Zależy od:** F7-T9
