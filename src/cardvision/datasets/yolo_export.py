@@ -32,9 +32,9 @@ def format_label(boxes: tuple[Box, ...]) -> str:
 
 
 def label_path_for(image_rel: str) -> str:
-    """Ścieżka anotacji dla obrazu w układzie ``<podział>/images/<plik>``."""
+    """Ścieżka anotacji dla obrazu w układzie ``[<podział>/]images/<plik>``."""
     parts = Path(image_rel).parts
-    if len(parts) < 3 or parts[-2] != "images":
+    if len(parts) < 2 or parts[-2] != "images":
         raise ValueError(f"Nieoczekiwany układ ścieżki obrazu: {image_rel}")
     return Path(*parts[:-2], "labels", Path(parts[-1]).stem + ".txt").as_posix()
 
