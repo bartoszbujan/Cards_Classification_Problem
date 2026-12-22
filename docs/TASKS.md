@@ -1011,7 +1011,7 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 - [x] F7-T6 — Metadane sesji
 - [x] F7-T7 — Anotacja scen detekcyjnych
 - [x] F7-T8 — Etykietowanie wycinków klasyfikacyjnych
-- [ ] F7-T9 — Podział własny rozłączny na poziomie sesji
+- [x] F7-T9 — Podział własny rozłączny na poziomie sesji
 - [ ] F7-T10 — Pierwsza ewaluacja na zbiorze własnym
 - [ ] F7-T11 — Decyzja o publikacji zbioru własnego
 - [ ] F7-T12 — Poprawa rozpoznawania kart nachodzących i obróconych
@@ -1096,9 +1096,10 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 
 #### F7-T9 — Podział własny rozłączny na poziomie sesji · 1 h
 - **Cel:** `test_own` i mała porcja do dostrajania (E11) bez przecieku.
-- **Kroki:** `data/splits/own_test_v1.json`; wydzielenie sesji przeznaczonych do dostrajania
-  w E11 — rozłącznych z `test_own`.
-- **Rezultat:** plik podziału własnego.
+- **Kroki:** test: S01, S02, S04–S12; dostrajanie: S13 i S14 (kolumna `split` w `sessions.csv`);
+  dwa pliki, bo klasyfikator czyta wycinki, a potok całe zdjęcia; karty zasłonięte w osobnych
+  częściach (`test_covered`, `tune_covered`); kontrola podobieństwa między częściami.
+- **Rezultat:** `data/splits/own_crops_v1.json` i `own_scenes_v1.json` (`scripts/build_own_split.py`).
 - **Gotowe, gdy:** żadna sesja nie występuje w dwóch podziałach.
 - **Zależy od:** F7-T6…T8
 
@@ -1423,7 +1424,8 @@ i wybór konfiguracji produkcyjnej na podstawie pomiarów.
 - **Cel:** ilościowa ocena przenoszalności modelu z danych publicznych na rzeczywiste (B7).
 - **Kroki:** (a) model tylko na danych publicznych; (b) dostrojony na małej porcji danych
   własnych (rozłącznej z `test_own` na poziomie sesji); ewaluacja obu na `test_public`
-  i `test_own`; przykłady obrazów błędnych tylko na zbiorze własnym.
+  i `test_own`; przykłady obrazów błędnych tylko na zbiorze własnym. Wynik po dostrojeniu podać
+  osobno dla S12 (Piatnik) i pozostałych sesji, bo S13 i S14 używają tej samej talii Bicycle.
 - **Rezultat:** wykres słupkowy; ilustracje.
 - **Gotowe, gdy:** różnica (domain gap) i jej zmiana po dostrojeniu zmierzone.
 - **Zależy od:** F7-T9

@@ -485,6 +485,29 @@ podaje dla każdego wycinka zdjęcie, kartę, widoczną część, kąt karty, os
 - Wycinki pomijają błędy detekcji i wyznaczania narożników, więc mierzą sam klasyfikator.
   Cały potok jest oceniany osobno, na pełnych zdjęciach.
 
+### Podział (`F7-T9`)
+
+O przynależności decyduje cała sesja, bez losowania (`scripts/build_own_split.py`).
+
+| Część | Sesje | Zdjęcia | Całe karty | Karty zasłonięte | Całych kart na klasę |
+|---|---|---|---|---|---|
+| test | S01, S02, S04–S12 | 78 | 534 | 30 (S11) | 10–11 |
+| dostrajanie (`tune`) | S13, S14 | 14 | 60 | 20 (S14) | 1–2 |
+
+- `data/splits/own_crops_v1.json`: wycinki dla klasyfikatora; części `test` i `tune` mają tylko
+  karty całe, zasłonięte są w `test_covered` i `tune_covered`.
+- `data/splits/own_scenes_v1.json`: całe zdjęcia dla potoku, części `test` i `tune`.
+
+**Rozłączność:** żadna sesja, zdjęcie ani układ nie jest w obu częściach; identycznych plików (MD5)
+brak, także względem zbioru publicznego. Reguła kopii z podziału zbioru publicznego wskazuje
+107 par wycinków test–dostrajanie i 87 par z obrazami publicznymi. Po 12 najbliższych par obejrzano:
+to różne zdjęcia, a nie kopie.
+
+**Ograniczenie:** te 107 par dotyczy 106 z 564 kart testowych. Są to te same egzemplarze kart
+Bicycle, które po wyprostowaniu wyglądają prawie tak samo. Wynik po dostrojeniu na S13 i S14 może
+być więc zawyżony względem innej talii. Niezależnym sprawdzeniem jest S12 (Piatnik), gdzie takich
+par nie ma. S14 ma ponadto tło i światło podobne do S11.
+
 ---
 
 ## Odtworzenie zbioru od zera

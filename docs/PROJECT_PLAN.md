@@ -2522,7 +2522,7 @@ i jakiego materiału naprawdę potrzeba. Korzysta z talii opisanych w `F1-T6`.
 | F7-T6 | Uzupełnić `data/metadata/sessions.csv`: oświetlenie, tło, talia, przybliżony kąt, liczba kart | 1 | metadane do E10 |
 | F7-T7 | Anotacja bounding boxów dla ~100 scen (jedna klasa „karta") w LabelImg lub CVAT | 2,5 | zbiór detekcyjny własny |
 | F7-T8 | Wygenerowanie wycinków klasyfikacyjnych i **ręczne nadanie im etykiet** | 2 | zbiór klasyfikacyjny własny |
-| F7-T9 | Budowa `data/splits/own_test_v1.json` z zachowaniem rozłączności **na poziomie sesji** | 1 | podział własny |
+| F7-T9 | Budowa `data/splits/own_crops_v1.json` i `own_scenes_v1.json` z zachowaniem rozłączności **na poziomie sesji** | 1 | podział własny |
 | F7-T10 | Pierwsza ewaluacja obecnego systemu na własnym zbiorze — punkt odniesienia dla E11 | 1 | wynik `[DO ZMIERZENIA]` |
 | F7-T11 | Decyzja o publikacji zbioru własnego (rekomendacja: wydanie repozytorium, CC BY 4.0) albo opis, których eksperymentów nie da się odtworzyć bez niego | 0,5 | decyzja zapisana w `DATASET.md` |
 | F7-T12 | Poprawa rozpoznawania kart nachodzących i obróconych: narożniki, klasyfikator na kartach zasłoniętych, wachlarze w scenach syntetycznych; pomiar poza `test_own` | 6 | porównanie przed i po w `EXPERIMENTS.md` |
