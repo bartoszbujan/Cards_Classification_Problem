@@ -1010,7 +1010,7 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 - [x] F7-T5 — Import zdjęć
 - [x] F7-T6 — Metadane sesji
 - [x] F7-T7 — Anotacja scen detekcyjnych
-- [ ] F7-T8 — Etykietowanie wycinków klasyfikacyjnych
+- [x] F7-T8 — Etykietowanie wycinków klasyfikacyjnych
 - [ ] F7-T9 — Podział własny rozłączny na poziomie sesji
 - [ ] F7-T10 — Pierwsza ewaluacja na zbiorze własnym
 - [ ] F7-T11 — Decyzja o publikacji zbioru własnego
@@ -1083,15 +1083,16 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 - **Zależy od:** F7-T5
 
 #### F7-T8 — Etykietowanie wycinków klasyfikacyjnych · 2 h
-- **Cel:** ~300–400 wycinków z poprawnymi etykietami.
-- **Kroki:** wycinki z pipeline'u; etykiety z `layouts.csv`: w układach prostych według pozycji,
-  w obróconych i nachodzących odczytane ze zdjęcia i sprawdzone z listą kart, a nie z predykcji modelu, więc bez obciążenia na jego korzyść; **ręczna weryfikacja każdej**.
-  Wycinki nieostre oznaczane filtrem z `quality.py`, ale nie odrzucane, bo odrzucanie
-  zawyżyłoby wynik w trudnych warunkach. Na zdjęciach S08_U02, S09_U01–U03, S10_L04–L06,
-  S10_L08 i S10_L09 karty leżą bokiem: etykiety odczytane ze zdjęcia, nie z pozycji.
-- **Rezultat:** zbiór klasyfikacyjny własny.
+- **Cel:** wycinki wszystkich 644 kart z poprawnymi etykietami i opisem warunków.
+- **Kroki:** wycinki 160x224 z ręcznie zaznaczonych narożników (F7-T7), a nie z pipeline'u, żeby
+  wynik klasyfikatora nie zależał od błędów detekcji; etykiety z anotacji, bez predykcji
+  modelu; **wzrokowa weryfikacja każdej**. Wycinki nieostre i ciemne oznaczane filtrem
+  z `quality.py`, ale nie odrzucane, bo odrzucanie zawyżyłoby wynik w trudnych warunkach.
+  Karty częściowo zasłonięte zostają z zapisaną widoczną częścią; główny wynik liczony
+  na kartach całych, zasłonięte osobno.
+- **Rezultat:** `data/own/crops/` (`scripts/build_own_crops.py`), lista `data/metadata/crops.csv`.
 - **Gotowe, gdy:** każda z 52 klas ma kilka reprezentantów.
-- **Zależy od:** F7-T5
+- **Zależy od:** F7-T7
 
 #### F7-T9 — Podział własny rozłączny na poziomie sesji · 1 h
 - **Cel:** `test_own` i mała porcja do dostrajania (E11) bez przecieku.

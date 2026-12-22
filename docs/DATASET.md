@@ -470,6 +470,21 @@ Kontrola: komplet kart zgodny z układami, nazwy sprawdzone na wyprostowanych wy
 dopasowania narożników do kształtu karty najwyżej 1,45% średniego boku. Powtórne zaznaczenie
 jednego zdjęcia (9 kart) dało różnicę narożników o medianie 8,5 px i IoU ramek co najmniej 0,978.
 
+### Wycinki klasyfikacyjne (`F7-T8`)
+
+`scripts/build_own_crops.py` prostuje każdą kartę z ręcznych narożników do 160x224 (to samo
+prostowanie co w potoku) i zapisuje bez strat w `data/own/crops/`. Lista `data/metadata/crops.csv`
+podaje dla każdego wycinka zdjęcie, kartę, widoczną część, kąt karty, ostrość, jasność i ostrzeżenia.
+
+- **644 wycinki, 594 całe karty**, co najmniej 11 całych kart na każdą z 52 klas.
+- **50 kart zasłoniętych** (widoczne 38–56%): wycinek zawiera też fragment karty leżącej wyżej,
+  więc wyniki dla nich podaje się osobno.
+- **Ostrzeżenia:** 19 nieostrych (S09: 13, S08: 5, S05: 1), 1 zbyt ciemny (S04). Wycinki z S08 i S09
+  z ostrzeżeniem to karty widziane pod kątem 55–65°. Ostrzeżenie dla 4♥ z S05_U03 jest błędne:
+  karta jest ostra, ale przecina ją granica cienia. Żaden wycinek nie został usunięty.
+- Wycinki pomijają błędy detekcji i wyznaczania narożników, więc mierzą sam klasyfikator.
+  Cały potok jest oceniany osobno, na pełnych zdjęciach.
+
 ---
 
 ## Odtworzenie zbioru od zera
