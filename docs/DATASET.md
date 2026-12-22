@@ -508,6 +508,22 @@ Bicycle, które po wyprostowaniu wyglądają prawie tak samo. Wynik po dostrojen
 być więc zawyżony względem innej talii. Niezależnym sprawdzeniem jest S12 (Piatnik), gdzie takich
 par nie ma. S14 ma ponadto tło i światło podobne do S11.
 
+### Udostępnienie (`F7-T11`)
+
+**Decyzja:** zbiór udostępniany jako osobne wydanie repozytorium (`own-v1`), bez zdjęć z sesji S06.
+Paczkę `own-cards-v1.zip` (510 MB) tworzy `scripts/package_own_dataset.py`.
+
+- **Zawartość:** 86 zdjęć JPG (592 karty) z etykietami YOLO i narożnikami, 644 wycinki kart ze
+  wszystkich sesji, opis warunków.
+- **Przegląd 92 zdjęć:** brak twarzy, dokumentów, ekranów i adresów; pliki bez metadanych. Oryginały
+  HEIC mają współrzędne GPS i nie są udostępniane.
+- **S06:** tłem jest tył pudełka gry z ilustracją i znakami producenta, więc zdjęć nie można
+  objąć własną licencją. Udostępnione są tylko wycinki kart.
+- **Licencja:** CC BY 4.0 na zdjęcia i anotacje; nie obejmuje wzorów kart ani znaków Bicycle i Piatnik.
+- **Co można sprawdzić z zewnątrz:** klasyfikator na całym własnym zbiorze; cały potok na 72 z 78
+  zdjęć testowych i wszystkich 14 do dostrajania. Wyników całego potoku dla S06 nie da się
+  odtworzyć, dlatego są podawane według sesji.
+
 ---
 
 ## Odtworzenie zbioru od zera

@@ -1013,7 +1013,7 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
 - [x] F7-T8 — Etykietowanie wycinków klasyfikacyjnych
 - [x] F7-T9 — Podział własny rozłączny na poziomie sesji
 - [x] F7-T10 — Pierwsza ewaluacja na zbiorze własnym
-- [ ] F7-T11 — Decyzja o publikacji zbioru własnego
+- [x] F7-T11 — Decyzja o publikacji zbioru własnego
 - [ ] F7-T12 — Poprawa rozpoznawania kart nachodzących i obróconych
 
 ### Zadania
@@ -1119,7 +1119,8 @@ głównego wyniku pracy oraz eksperymentów E5–E7, E10–E12.
   zdjęcia nie zawierają danych osobowych ani elementów otoczenia, których nie można
   upublicznić; w razie braku publikacji wypisać eksperymenty, których nie da się odtworzyć
   z zewnątrz (E5–E7, E10–E12).
-- **Rezultat:** sekcja „Udostępnienie" w `docs/DATASET.md`.
+- **Decyzja:** wydanie `own-v1` bez zdjęć S06 (cudza grafika w tle), licencja CC BY 4.0.
+- **Rezultat:** sekcja „Udostępnienie" w `docs/DATASET.md`, `scripts/package_own_dataset.py`.
 - **Gotowe, gdy:** decyzja zapisana i uwzględniona w planie README (F15-T4).
 - **Zależy od:** F7-T9
 
@@ -1846,7 +1847,7 @@ przechodzą.
   `reproduce.py --level verify` i opis, które liczby w pracy potwierdza; **„Pełne
   odtworzenie"** — kolejne komendy: pobranie danych (z wydania lub ze źródeł, z opisem
   kont/kluczy API), podziały, trening, ewaluacja, `make_report.py`, oczekiwany przedział
-  wyników; informacja o dostępności zbioru własnego (F7-T11); aktualizacja statusu
+  wyników; informacja o dostępności zbioru własnego (F7-T11, bez zdjęć S06); aktualizacja statusu
   projektu.
 - **Gotowe, gdy:** README opisuje stan faktyczny, a nie docelowy.
 
@@ -1899,7 +1900,8 @@ przechodzą.
   1. `--level demo`: pobranie wag, `predict.py --input examples/`.
   2. `--level verify`: dodatkowo pobranie danych (domyślnie z wydania), ewaluacja wag
      konfiguracji produkcyjnej na zbiorach testowych, porównanie z `summary.json`
-     z katalogu eksperymentu; wypisanie zgodności lub różnic.
+     z katalogu eksperymentu; wypisanie zgodności lub różnic. Własny zbiór z wydania `own-v1`
+     nie ma zdjęć S06, więc potok porównywany jest na pozostałych sesjach.
   3. `--level full`: podziały, trening modeli finalnych, ewaluacja, `make_report.py`;
      porównanie z przedziałem średnia ± odchylenie.
   4. Każdy krok sprawdza warunki wstępne i przy braku czegoś kończy się czytelnym
