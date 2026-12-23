@@ -56,7 +56,7 @@ pomiary** — do planowania sesji, nie do raportowania.
 | F5 | Detektor YOLO | 12–16 h | **ukończona** | recall 77/79 na 36 własnych zdjęciach, `YoloDetector` spełnia kontrakt; detektor: YOLO26n |
 | **F6** | **Integracja end-to-end** | 13–16 h | **ukończona** | **kamień milowy: MVP**; scenariusze P1–P3: 48/48 kart, P4 (karty nachodzące): 4/10; wydanie `v0.1-mvp` |
 | F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) + 5 h (F7-T13) | **ukończona** | kryterium: każda z 52 klas w `test`, metadane kompletne — spełnione; 104 zdjęcia, 748 kart; `test`: całe 534/534, zasłonięte 19/30; zdjęcia pod kątem (S16): 50/52 |
-| F8 | Confidence, kalibracja, obsługa błędów | 10–12 h | nierozpoczęta | |
+| F8 | Confidence, kalibracja, obsługa błędów | 10–12 h | **ukończona** | kryterium: próg z udokumentowanej procedury, P7 i P8 przechodzą — spełnione; margines 0,91, na `test` pokrycie 82,3% i dokładność przyjętych 99,1% |
 | F9 | Eksperymenty klasyfikacji (E1–E4, E8) | 20–26 h | nierozpoczęta | |
 | F10 | Eksperymenty systemowe (E5–E7, E9–E12) | 20–26 h | nierozpoczęta | |
 | F11 | Aplikacja GUI | 16–20 h | nierozpoczęta | |
@@ -1183,7 +1183,7 @@ procedurą opartą na danych (cele C5, C9, B6).
 - [x] F8-T5 — Porównanie miar niepewności
 - [x] F8-T6 — Próg w pipelinie
 - [x] F8-T7 — Obsługa sytuacji błędnych
-- [ ] F8-T8 — Scenariusze praktyczne P5–P8
+- [x] F8-T8 — Scenariusze praktyczne P5–P8
 
 ### Zadania
 

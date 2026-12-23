@@ -5,7 +5,7 @@
 Projekt inżynierski realizujący temat **„Zastosowanie narzędzi sztucznej inteligencji do
 klasyfikacji kart do gry"** (Polsko-Japońska Akademia Technik Komputerowych).
 
-> **Status: ukończone Fazy 1–7; następna — Faza 8 (pewność predykcji i kalibracja).**
+> **Status: ukończone Fazy 1–8; następna — Faza 9 (eksperymenty klasyfikacji).**
 > Faza 1: środowisko, szkielet pakietu `cardvision`, moduł etykiet i narzędzia
 > reprodukowalności. Faza 2: zbiory publiczne pobrane, zaudytowane i oczyszczone,
 > podziały train / val / test rozłączne na poziomie kopii obrazów i serii zdjęć,
@@ -15,7 +15,8 @@ klasyfikacji kart do gry"** (Polsko-Japońska Akademia Technik Komputerowych).
 > Faza 4: klasyfikator ResNet18, 94,3% na zbiorze walidacyjnym. Faza 5: detektor YOLO26n
 > uczony także na scenach syntetycznych. Faza 6: pełny pipeline, komenda `predict.py`,
 > wydania z wagami i danymi, automatyczne testy. Faza 7: własny zbiór testowy; karty leżące
-> osobno: 534 z 534 rozpoznane, częściowo zasłonięte: 19 z 30, zdjęcia pod kątem: 50 z 52
+> osobno: 534 z 534 rozpoznane, częściowo zasłonięte: 19 z 30, zdjęcia pod kątem: 50 z 52.
+> Faza 8: skalibrowana pewność i próg; niepewna karta nie jest podawana jako rozpoznana
 > ([EXPERIMENTS.md](docs/EXPERIMENTS.md)). GUI i eksperymenty w sekcji 10 opisują stan docelowy.
 
 ---

@@ -1,0 +1,51 @@
+﻿source,card_index,card,confidence,status,score,det_confidence,x0,y0,x1,y1,rectified,top_k,warnings
+IMG_1839.jpg,0,7H,0.9974,pewna,0.9973,0.981,2994.4,1665.0,4104.0,3183.8,True,7H:0.9974 10H:0.0002 9D:0.0001,
+IMG_1839.jpg,1,KD,0.9988,pewna,0.9987,0.9781,1594.6,1699.5,2687.4,3204.2,True,KD:0.9988 KS:0.0001 8H:0.0001,
+IMG_1839.jpg,2,AS,0.999,pewna,0.9989,0.9762,4329.8,1693.0,5463.5,3227.1,True,AS:0.9990 8D:0.0001 JD:0.0001,
+IMG_1839.jpg,3,10C,0.9979,pewna,0.9978,0.9743,211.0,1634.3,1281.9,3132.1,True,10C:0.9979 3S:0.0001 7C:0.0001,
+IMG_1840.jpg,0,10C,0.9976,pewna,0.9975,0.9754,208.1,1755.4,1212.8,3138.1,True,10C:0.9976 3S:0.0001 QC:0.0001,
+IMG_1840.jpg,1,AS,0.999,pewna,0.9989,0.9753,3988.3,1895.2,4994.1,3257.8,True,AS:0.9990 8D:0.0001 QS:0.0000,
+IMG_1840.jpg,2,7H,0.9979,pewna,0.9978,0.9739,2784.5,1834.1,3800.2,3209.9,True,7H:0.9979 10H:0.0001 9D:0.0001,
+IMG_1840.jpg,3,KD,0.9985,pewna,0.9984,0.973,1497.6,1842.5,2505.0,3221.7,True,KD:0.9985 KS:0.0001 8H:0.0001,
+IMG_1841.jpg,0,AS,0.9989,pewna,0.9988,0.9729,1259.6,362.2,2663.8,1405.0,True,AS:0.9989 8D:0.0001 6D:0.0001,
+IMG_1841.jpg,1,10C,0.9976,pewna,0.9975,0.9472,1367.4,4193.5,2732.1,5169.9,True,10C:0.9976 7C:0.0001 JC:0.0001,
+IMG_1841.jpg,2,KD,0.9982,pewna,0.998,0.88,1338.2,2950.4,2714.2,3933.0,True,KD:0.9982 KS:0.0001 AC:0.0001,
+IMG_1841.jpg,3,7H,0.9974,pewna,0.9973,0.8325,1277.0,1677.8,2658.4,2670.5,True,7H:0.9974 10H:0.0001 8H:0.0001,
+IMG_1843.jpg,0,5C,0.9985,pewna,0.9984,0.8494,4113.3,2893.7,5636.3,3792.2,True,5C:0.9985 3C:0.0001 5S:0.0001,
+IMG_1843.jpg,1,QH,0.9975,pewna,0.9973,0.7526,2955.2,2857.7,4065.9,3789.4,True,QH:0.9975 QS:0.0001 7C:0.0001,
+IMG_1843.jpg,2,9D,0.9971,pewna,0.997,0.5171,1568.9,2858.3,2747.9,3759.8,True,9D:0.9971 5H:0.0002 7H:0.0001,
+IMG_1843.jpg,3,2S,0.998,pewna,0.9978,0.2672,91.3,2873.6,1635.1,3839.2,True,2S:0.9980 2D:0.0001 4S:0.0001,
+IMG_1844.jpg,0,9D,0.9982,pewna,0.9981,0.7605,1675.4,2988.4,2808.7,3651.0,True,9D:0.9982 KS:0.0001 4C:0.0001,
+IMG_1844.jpg,1,QH,0.9939,pewna,0.9936,0.7467,2975.6,2996.1,4083.7,3676.1,True,QH:0.9939 QS:0.0004 5D:0.0003,
+IMG_1844.jpg,2,,0.8224,niepewna,0.6824,0.7058,4074.2,3005.6,5642.7,3702.7,True,4C:0.8224 5C:0.1400 3C:0.0102,nie udało się jednoznacznie rozpoznać karty
+IMG_1844.jpg,3,2S,0.9975,pewna,0.9973,0.4748,271.3,3000.3,1748.7,3673.5,True,2S:0.9975 3S:0.0002 AS:0.0001,
+IMG_1845.jpg,0,9D,0.997,pewna,0.9968,0.7059,2228.1,2034.1,3884.4,2534.1,True,9D:0.9970 9H:0.0002 KS:0.0001,obraz nieostry
+IMG_1845.jpg,1,2S,0.9976,pewna,0.9975,0.6768,1759.2,2702.0,3953.3,3470.3,True,2S:0.9976 5D:0.0001 2D:0.0001,
+IMG_1845.jpg,2,,0.8914,niepewna,0.8578,0.4691,2622.0,1371.5,3953.7,1889.9,True,5S:0.8914 3S:0.0336 3D:0.0334,"nie udało się jednoznacznie rozpoznać karty; karty nachodzą na siebie, możliwe zasłonięcie; obraz nieostry"
+IMG_1845.jpg,3,,0.9063,niepewna,0.8346,0.3044,2575.6,1621.7,3974.2,2068.9,True,KH:0.9063 QH:0.0717 4H:0.0045,"nie udało się jednoznacznie rozpoznać karty; karty nachodzą na siebie, możliwe zasłonięcie; obraz nieostry"
+IMG_1846.jpg,0,,0.2813,niepewna,0.1988,0.9309,1392.3,3737.7,2723.0,4711.4,True,AC:0.2813 5S:0.0825 QS:0.0807,nie udało się jednoznacznie rozpoznać karty
+IMG_1846.jpg,1,,0.2776,niepewna,0.1016,0.8995,1270.0,831.6,2643.6,1824.0,True,AC:0.2776 QS:0.1759 7S:0.0649,nie udało się jednoznacznie rozpoznać karty
+IMG_1846.jpg,2,,0.1877,niepewna,0.0579,0.6106,1345.3,2292.0,2702.2,3242.7,True,QS:0.1877 AC:0.1298 6S:0.1271,nie udało się jednoznacznie rozpoznać karty
+IMG_1847.jpg,0,,0.4036,niepewna,0.2316,0.9095,1351.1,906.0,2723.6,1807.6,True,5S:0.4036 4S:0.1719 AC:0.1037,nie udało się jednoznacznie rozpoznać karty
+IMG_1847.jpg,1,,0.2786,niepewna,0.0633,0.8917,1351.1,3643.0,2680.3,4527.3,True,5S:0.2786 4S:0.2153 AC:0.1508,nie udało się jednoznacznie rozpoznać karty
+IMG_1847.jpg,2,,0.3434,niepewna,0.1333,0.867,1382.0,2263.0,2733.1,3121.4,True,5S:0.3434 4S:0.2100 AC:0.0721,nie udało się jednoznacznie rozpoznać karty
+IMG_1848.jpg,0,3H,0.9986,pewna,0.9985,0.9544,342.1,3042.4,1677.5,4004.3,True,3H:0.9986 8H:0.0001 QS:0.0001,
+IMG_1848.jpg,1,JS,0.9978,pewna,0.9977,0.9334,2180.0,1488.7,3414.3,2395.3,True,JS:0.9978 4S:0.0001 8H:0.0001,
+IMG_1848.jpg,2,,0.235,niepewna,0.0972,0.8381,2161.2,3049.0,3386.8,3932.9,True,QS:0.2350 AC:0.1379 7S:0.0891,nie udało się jednoznacznie rozpoznać karty
+IMG_1848.jpg,3,,0.1579,niepewna,0.0352,0.8226,353.3,1467.9,1739.7,2399.3,True,QS:0.1579 6S:0.1227 AC:0.1049,nie udało się jednoznacznie rozpoznać karty
+IMG_1849.jpg,0,,0.4433,niepewna,0.3105,0.9432,593.9,3009.3,2000.0,3935.8,True,5S:0.4433 4S:0.1327 AC:0.0827,nie udało się jednoznacznie rozpoznać karty
+IMG_1849.jpg,1,8C,0.9982,pewna,0.9981,0.9392,451.0,1653.7,1879.1,2585.6,True,8C:0.9982 JD:0.0001 4S:0.0001,
+IMG_1849.jpg,2,6D,0.998,pewna,0.9979,0.9225,2259.0,2990.5,3597.0,3883.0,True,6D:0.9980 10C:0.0001 6H:0.0001,
+IMG_1849.jpg,3,,0.2427,niepewna,0.0311,0.6834,2165.1,1675.5,3505.5,2554.4,True,AC:0.2427 4S:0.2116 5S:0.1737,nie udało się jednoznacznie rozpoznać karty
+IMG_1850.jpg,0,,0.3141,niepewna,0.1764,0.3322,1811.0,1543.8,2454.4,2579.4,True,9C:0.3141 10S:0.1377 6S:0.1048,"nie udało się jednoznacznie rozpoznać karty; karty nachodzą na siebie, możliwe zasłonięcie"
+IMG_1850.jpg,1,,0.3142,niepewna,0.2194,0.3192,1817.3,2297.8,2436.0,2724.3,True,5S:0.3142 7D:0.0948 10C:0.0786,"nie udało się jednoznacznie rozpoznać karty; karty nachodzą na siebie, możliwe zasłonięcie"
+IMG_1852.jpg,0,,0.2212,niepewna,0.0104,0.8608,1569.8,2405.9,2810.1,4137.7,True,AH:0.2212 AS:0.2108 KS:0.0912,nie udało się jednoznacznie rozpoznać karty
+IMG_1853.jpg,0,KH,0.9984,pewna,0.9983,0.9632,371.5,3222.9,1537.9,4095.5,True,KH:0.9984 AC:0.0001 9S:0.0001,
+IMG_1853.jpg,1,4S,0.9972,pewna,0.9971,0.9503,306.7,1749.3,1457.5,2574.6,True,4S:0.9972 9H:0.0001 6D:0.0001,
+IMG_1855.jpg,0,,0.0894,niepewna,0.0005,0.9691,540.0,1146.2,2108.4,2282.1,True,JC:0.0894 8C:0.0890 KH:0.0879,nie udało się jednoznacznie rozpoznać karty
+IMG_1855.jpg,1,,0.3223,niepewna,0.2149,0.9673,523.7,3014.5,2091.5,4076.9,True,JD:0.3223 8H:0.1074 9D:0.0817,nie udało się jednoznacznie rozpoznać karty
+IMG_1855.jpg,2,,0.5551,niepewna,0.4785,0.9661,2411.9,2965.1,3788.2,3976.9,True,JC:0.5551 QS:0.0766 10C:0.0567,nie udało się jednoznacznie rozpoznać karty
+IMG_1855.jpg,3,,0.1889,niepewna,0.0572,0.8858,2427.2,1198.9,3826.4,2232.3,True,KH:0.1889 KD:0.1317 AS:0.0928,nie udało się jednoznacznie rozpoznać karty
+IMG_1856.jpg,0,AD,0.9983,pewna,0.9982,0.9542,1512.6,2034.7,3006.5,3131.5,True,AD:0.9983 10D:0.0001 6S:0.0001,
+IMG_1856.jpg,1,9S,0.9983,pewna,0.9982,0.9375,1534.6,3580.3,3031.5,4648.6,True,9S:0.9983 JS:0.0001 7H:0.0001,
+IMG_1856.jpg,2,JH,0.989,pewna,0.9879,0.8785,1471.1,5112.4,2965.4,5712.0,True,JH:0.9890 5S:0.0011 6S:0.0007,karta poza kadrem

@@ -22,6 +22,7 @@ i nie służą do porównań.
 | F7-T13 | 2026-12-23 | sceny z losowym kierunkiem pochylenia i ogniskową; orientacja karty według proporcji 63x88 | zdjęcia pod kątem (S16): 42/52 → 50/52, mediana błędu narożników 4,9% → 1,4%; publiczny `val`: 306 → 312 z 317; własny `test`: całe 530 → 534 z 534, zasłonięte 21 → 19 z 30 | dwie przyczyny: stały kierunek perspektywy w scenach i zły wybór krótszego boku karty; obie poprawki w systemie | `experiments/2026-12-23_f7-t13_yolo-n-pose-tilt_s42/`, `experiments/2026-12-23_f7-t13_pipeline-own/` |
 | F8-T1…T5 | 2026-12-23 | kalibracja (T) i próg pewności; maksimum softmax kontra margines (jedno ziarno, wstępny wynik E9) | `val`: T = 0,6232, ECE 0,150 → 0,015; margines ≥ 0,91: pokrycie 84,2%, dokładność przyjętych 99,0%; `test`: 82,3% i 99,1% | model zaniża pewność; cel 99% osiągnięty, ale przy pokryciu poniżej 90% | `experiments/2026-12-17_f4-t9_resnet18_s42/` |
 | F8-T6 | 2026-12-23 | próg pewności w całym potoku (jedno ziarno, przebieg kontrolny) | własny `test`: całe 533/534 pewne, wszystkie poprawne; zasłonięte 1/30 pewna; obie fałszywe detekcje niepewne | żaden błąd nie przechodzi jako pewny; ceną są karty zasłonięte | `experiments/2026-12-23_f8-t6_pipeline/` |
+| F8-T8 | 2026-12-23 | trudne scenariusze P5–P8 na 16 nowych zdjęciach (jeden pomiar) | 30 kart pewnych, wszystkie poprawne; rewersy, jokery, pilot i pudełko: 17 detekcji, żadna pewna | kryterium P7 i P8 spełnione | `experiments/2026-12-23_f8-t8_scenarios/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -643,3 +644,30 @@ najbliższa cała: 0,0022). Ostrzeżenia nie zmieniają statusu karty.
 - Uciętych kart w zbiorze własnym nie ma; próg krawędzi oparty jest na 13 kartach z `val`.
 - Filtr proporcji ramek pominięty: obie pozostałe fałszywe detekcje są niepewne, a filtr mógłby odrzucać
   karty pod kątem. Do ponownej oceny po F8-T8.
+
+## F8-T8 — scenariusze praktyczne P5–P8
+
+16 nowych zdjęć (iPhone 15, czarne tło), nieużytych do doboru niczego. Zawartość zdjęć spisana przed uruchomieniem
+systemu; po pomiarze nic nie zmieniano.
+
+| Scenariusz | Zdjęcia | Karty lub przedmioty | Wynik |
+|---|---|---|---|
+| P5, słabe światło | 3 | 12 kart | 12 pewnych i poprawnych, bez ostrzeżeń |
+| P6, duży kąt | 3 | 12 kart | 9 pewnych i poprawnych, 3 niepewne (najlepsza hipoteza błędna) |
+| P7, rewersy | 4 | 10 rewersów, 4 karty | rewersy: 10 niepewnych; karty: 4 pewne i poprawne |
+| P8, przedmioty | 4 | pilot, kubek, pudełko, notes, 2 karty | kubek i notes niewykryte; pilot (2 detekcje) i pudełko niepewne; karty: 2 pewne i poprawne |
+| jokery | 1 | 4 jokery | 4 niepewne |
+| karta ucięta | 1 | 3 karty | 3 pewne i poprawne, ucięta z ostrzeżeniem „karta poza kadrem” |
+
+- Żadna z 30 pewnych kart nie jest błędna, a z 17 detekcji czegoś innego niż karta z talii 52 żadna nie jest
+  pewna. Największy margines wśród nich to 0,48 (joker), daleko od progu 0,91.
+- P6: pochylenie oszacowane z wykrytych narożników to ok. 60–75°. Trzy błędne hipotezy mają margines 0,68, 0,83
+  i 0,86, więc zapas do progu jest tu mały.
+- P6: na jednym zdjęciu dwie karty leżące blisko siebie dostały błędne ostrzeżenie o nachodzeniu, bo przy tak
+  dużym kącie narożniki są niedokładne.
+- P5: telefon wydłużył naświetlanie i karty pozostały czytelne (ISO 1000–2500), więc próg jasności nie został
+  osiągnięty. Scenariusz nie sprawdza zdjęć naprawdę niedoświetlonych.
+- Filtr proporcji ramek niepotrzebny: jedyny wydłużony przedmiot (pilot) jest niepewny.
+- Mała próba (16 zdjęć, jedno tło), więc wynik potwierdza działanie, ale nie służy do szacowania odsetka błędów.
+
+Zdjęć nie ma w repozytorium.
