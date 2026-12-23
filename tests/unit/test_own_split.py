@@ -6,6 +6,7 @@ import csv
 import importlib.util
 import json
 from collections import Counter
+from itertools import combinations
 from pathlib import Path
 
 import pytest
@@ -28,12 +29,12 @@ def rows(name: str) -> list[dict]:
 
 @pytest.fixture(scope="module")
 def crops() -> dict:
-    return json.loads((SPLITS / "own_crops_v1.json").read_text(encoding="utf-8"))["splits"]
+    return json.loads((SPLITS / "own_crops_v2.json").read_text(encoding="utf-8"))["splits"]
 
 
 @pytest.fixture(scope="module")
 def scenes() -> dict:
-    return json.loads((SPLITS / "own_scenes_v1.json").read_text(encoding="utf-8"))["splits"]
+    return json.loads((SPLITS / "own_scenes_v2.json").read_text(encoding="utf-8"))["splits"]
 
 
 def test_sessions_photos_and_layouts_are_disjoint(crops, scenes):
@@ -44,9 +45,10 @@ def test_sessions_photos_and_layouts_are_disjoint(crops, scenes):
         assert {planned[e["session"]] for e in entries} == {name}
         assert all(photos[e["file"]]["session_id"] == e["session"] for e in entries)
         layouts[name] = {photos[e["file"]]["layout_id"] for e in entries}
-    assert not layouts["test"] & layouts["tune"]
+    for a, b in combinations(layouts, 2):
+        assert not layouts[a] & layouts[b], (a, b)
     for name, entries in crops.items():
-        assert {planned[e["session"]] for e in entries} == {name.removesuffix("_covered")}
+        assert {planned[e["session"]] for e in entries} <= {name.removesuffix("_covered")}
         assert all(e["file"].startswith(e["session"] + "/") for e in entries)
 
 
@@ -56,7 +58,7 @@ def test_every_photo_and_card_is_used_once(crops, scenes):
     assert used == Counter(listed.keys())
     for name, entries in crops.items():
         assert all(listed[e["file"]]["card"] == e["label"] for e in entries)
-        assert {float(listed[e["file"]]["visible"]) < 1 for e in entries} == {
+        assert {float(listed[e["file"]]["visible"]) < 1 for e in entries} <= {
             name.endswith("_covered")}
     assert Counter(e["file"] for entries in scenes.values() for e in entries) == Counter(
         f"images/{p['file']}" for p in rows("photos.csv"))
@@ -64,14 +66,21 @@ def test_every_photo_and_card_is_used_once(crops, scenes):
         Counter(r["card"] for r in listed.values()))
 
 
-def test_all_classes_are_in_test_and_tune(crops):
-    for name in ("test", "tune"):
+def test_all_classes_are_in_every_part(crops):
+    for name in ("test", "tune", "tune_angle", "test_angle"):
         assert {e["label"] for e in crops[name]} == set(CARDS)
+
+
+def test_v2_keeps_v1_unchanged():
+    for name in ("own_crops", "own_scenes"):
+        v1, v2 = (json.loads((SPLITS / f"{name}_{v}.json").read_text(encoding="utf-8"))["splits"]
+                  for v in ("v1", "v2"))
+        assert v1 == {part: v2[part] for part in v1}
 
 
 def test_build_reproduces_repository_files(tmp_path):
     script.build(output=tmp_path)
-    for name in ("own_crops_v1.json", "own_scenes_v1.json"):
+    for name in ("own_crops_v1.json", "own_scenes_v1.json", "own_crops_v2.json", "own_scenes_v2.json"):
         assert (tmp_path / name).read_text(encoding="utf-8") == (
             SPLITS / name).read_text(encoding="utf-8")
 
@@ -103,7 +112,7 @@ def test_planned_session_without_photos_is_skipped(tmp_path):
 
 
 @pytest.mark.parametrize("change, message", [
-    ({"tune_layout": "U01"}, "Układy w teście"), ({"split": "train"}, "Nieznany podział")])
+    ({"tune_layout": "U01"}, "Te same układy"), ({"split": "train"}, "Nieznany podział")])
 def test_wrong_metadata_is_rejected(tmp_path, change, message):
     write_metadata(tmp_path, **change)
     with pytest.raises(ValueError, match=message):

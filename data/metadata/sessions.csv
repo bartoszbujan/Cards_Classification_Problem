@@ -12,5 +12,5 @@ S11,test,lampa,ciemne,Bicycle,0-15,N01-N12,12,42,iPhone 15,2026-12-22,zdjęcia r
 S12,test,lampa,ciemne,Piatnik,0-15,U01-U06,6,52,iPhone 15,2026-12-22,zdjęcia rano; warunki zbliżone do S01; cienie lekko niebieskawe; odblaski na 9C 2S QS i 10D
 S13,tune,lampa,inne,Bicycle,0-15,DU01-DU06,6,52,iPhone 15,2026-12-22,tło: drewniany parkiet; zdjęcia rano; cień na części kart; odblask na 6S
 S14,tune,lampa,ciemne,Bicycle,0-15,DN01-DN08,8,28,iPhone 15,2026-12-22,zdjęcia rano; cień na części kart
-S15,tune_angle,lampa,ciemne,Bicycle,15-60,DK01-DK06,6,52,iPhone 15,,planowane pochylenie: DK01 i DK04 ok. 22 st.; DK02 i DK05 ok. 37 st.; DK03 i DK06 ok. 55 st.
-S16,test_angle,lampa,ciemne,Bicycle,15-60,K01-K06,6,52,iPhone 15,,planowane pochylenie: K01 i K04 ok. 22 st.; K02 i K05 ok. 37 st.; K03 i K06 ok. 55 st.
+S15,tune_angle,lampa,ciemne,Bicycle,15-60,DK01-DK06,6,52,iPhone 15,2026-12-23,pochylenie telefonu policzone z narożników: DK01 22 st.; DK02 38 st.; DK03 47 st.; DK04 24 st.; DK05 39 st.; DK06 45 st.; dalsze karty nieostre; w DK03 karty w odwrotnej kolejności
+S16,test_angle,lampa,ciemne,Bicycle,15-60,K01-K06,6,52,iPhone 15,2026-12-23,pochylenie telefonu policzone z narożników: K01 23 st.; K02 39 st.; K03 46 st.; K04 22 st.; K05 38 st.; K06 44 st.; dalsze karty nieostre

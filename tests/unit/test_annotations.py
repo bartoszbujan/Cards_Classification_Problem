@@ -139,9 +139,17 @@ def test_find_problems():
     assert "brak kart KH 2C" in text and "powtórzone AS" in text
 
 
+@pytest.mark.parametrize("x, count", [(-3, 0), (-30, 1)])
+def test_corner_slightly_outside_the_frame_is_allowed(x, count):
+    card = CardAnnotation("AS", ((x, 10), (x + 252, 10), (x + 252, 362), (x, 362)))
+    poses = {"a.jpg": [card_pose(card.points, SIZE, FOCAL, CARD)]}
+    problems = find_problems({"a.jpg": [card]}, {"a.jpg": ["AS"]}, {"a.jpg": SIZE}, poses)
+    assert sum("poza kadrem" in p for p in problems) == count
+
+
 def test_own_photos_cover_the_plan():
     photos = load_own_photos(REPO_ROOT / "data" / "metadata")
-    assert len(photos) == 92 and sum(len(p.cards) for p in photos) == 644
+    assert len(photos) == 104 and sum(len(p.cards) for p in photos) == 748
     assert {p.card_size for p in photos if p.session_id == "S12"} == {(57.0, 89.0)}
 
 

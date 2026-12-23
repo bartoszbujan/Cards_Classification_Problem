@@ -208,7 +208,11 @@ def find_problems(annotations: Mapping[str, Sequence[CardAnnotation]],
         width, height = sizes[file]
         for a, pose in zip(annotations.get(file, ()), poses.get(file, ()), strict=True):
             exact = [p for i, p in enumerate(a.corners, start=1) if i not in a.approx]
-            if any(not (0 <= x <= width and 0 <= y <= height) for x, y in exact):
+            # przecięcie krawędzi leży dalej niż zaokrąglony róg, który może być jeszcze w kadrze
+            sides = a.points - np.roll(a.points, -1, axis=0)
+            slack = 0.02 * float(np.linalg.norm(sides, axis=1).mean())
+            if any(not (-slack <= x <= width + slack and -slack <= y <= height + slack)
+                   for x, y in exact):
                 problems.append(f"{file}: {a.card} ma narożnik poza kadrem")
             # zasłonięte narożniki są tylko oszacowane, więc ich błąd nie świadczy o pomyłce
             if not a.approx and pose.error > max_error:

@@ -27,7 +27,7 @@ LIMITS = (0.02, 0.05)
 
 def own_cards(split: str) -> list[tuple[Path, np.ndarray, list[float]]]:
     """Zdjęcia części podziału z narożnikami (N, 4, 2) i widoczną częścią każdej karty."""
-    scenes = json.loads((REPO_ROOT / "data/splits/own_scenes_v1.json").read_text(encoding="utf-8"))
+    scenes = json.loads((REPO_ROOT / "data/splits/own_scenes_v2.json").read_text(encoding="utf-8"))
     annotations = read_annotations(REPO_ROOT / "data/metadata/annotations.csv")
     out = []
     for entry in scenes["splits"][split]:

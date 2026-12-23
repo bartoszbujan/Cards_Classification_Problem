@@ -77,10 +77,13 @@ def check_no_metadata(path: Path) -> None:
 def collect(metadata: Path, own: Path) -> dict[str, Path | bytes]:
     """Zawartość archiwum: nazwa pliku i jego źródło (ścieżka albo gotowa treść)."""
     all_photos = read_rows(metadata / "photos.csv")
+    # wersja 1 nie obejmuje sesji pod kątem, dodanych później (F7-T13)
+    sessions = [s for s in read_rows(metadata / "sessions.csv") if s["split"] in ("test", "tune")]
+    all_photos = [p for p in all_photos if p["session_id"] in {s["session_id"] for s in sessions}]
     photos = [p for p in all_photos if p["session_id"] not in EXCLUDED_SESSIONS]
-    taken = {p["session_id"] for p in all_photos}   # bez sesji dopiero zaplanowanych
     names = {p["file"] for p in photos}
-    crops = read_rows(metadata / "crops.csv")
+    released = {p["file"] for p in all_photos}
+    crops = [c for c in read_rows(metadata / "crops.csv") if c["photo"] in released]
     annotations = [a for a in read_rows(metadata / "annotations.csv") if a["file"] in names]
 
     files: dict[str, Path | bytes] = {}
@@ -97,8 +100,7 @@ def collect(metadata: Path, own: Path) -> dict[str, Path | bytes]:
     files["data.yaml"] = (own / "data.yaml").read_bytes().replace(b"\r\n", b"\n")
     files["metadata/annotations.csv"] = to_csv(annotations)
     files["metadata/crops.csv"] = to_csv(crops)
-    files["metadata/sessions.csv"] = to_csv(
-        [s for s in read_rows(metadata / "sessions.csv") if s["session_id"] in taken])
+    files["metadata/sessions.csv"] = to_csv(sessions)
     files["README.md"] = README.format(photos=len(photos), cards=len(annotations), crops=len(crops),
                                        excluded=", ".join(EXCLUDED_SESSIONS)).encode("utf-8")
     return files

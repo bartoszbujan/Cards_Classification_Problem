@@ -436,7 +436,32 @@ perspektywy. Detektor z F7-T12 bez zmian, po 150 scen na wariant, stałe pochyle
 - Samo pochylenie nie pogarsza narożników, dopóki ogniskowa jest taka jak w treningu.
 - Krótsza ogniskowa zwiększa błąd, tym bardziej, im większe pochylenie.
 - Na własnych zdjęciach błąd jest większy (S07-S09: 5,0-7,7%), więc ogniskowa wyjaśnia tylko jego
-  część. Reszta wymaga sprawdzenia na sesji S15.
+  część. Główną przyczynę pokazała dopiero sesja S15 (niżej).
 
 Odtworzenie: `scripts/generate_synthetic.py --count 150 --name focal_f075_t37 --seed 300000
 --focal 0.75 --tilt 37 37`, `scripts/evaluate_corners.py --scenes data/synthetic/focal_f075_t37`.
+
+### Główna przyczyna: stały kierunek pochylenia w scenach
+
+Punkt wyjścia na S15 (`tune_angle`, 6 zdjęć, 52 karty, detektor z F7-T12): znalezione 52/52, błąd
+narożników < 2%: 0/52, < 5%: 27/52, mediana 4,8%, bez fałszywych detekcji.
+
+Zbieżność boków to logarytm stosunku długości przeciwległych boków karty. Nachylenie 1 oznacza, że
+detektor odtwarza ją w całości, wartość ujemna, że widzi perspektywę w przeciwną stronę.
+
+| Obrazy | mediana błędu | nachylenie zbieżności |
+|---|---|---|
+| S15 bez zmian | 4,8% | -0,52 |
+| S15 obrócone o 180° | **1,6%** | **+0,80** |
+| S15 obrócone o 90° / 270° | 4,8% / 5,5% | -0,01 / +0,05 |
+| S15: dokładne zmniejszenie, przycięcie do kart, rozmycie, rozjaśnienie | 4,4-5,0% | od -0,46 do -0,55 |
+| sceny syntetyczne (ogniskowa 1,5, pochylenie 37°, 80 scen) | 1,2% | +0,99 |
+| te same sceny obrócone o 180° | 5,4% | -0,55 |
+
+- `camera_homography` obraca stół, a dopiero potem pochyla kamerę wokół poziomej osi obrazu. Dalsza
+  część stołu jest więc w każdej scenie na dole obrazu (sprawdzone dla 24 obrotów). Na zdjęciach robionych
+  zwykłym sposobem jest u góry.
+- Detektor nauczył się stałego kierunku perspektywy zamiast odczytywać go z obrazu.
+- Zdjęcia z góry (`tune`) nie zależą od obrotu: 1,6% i 1,5%.
+- Kąt >45° był planowany na ok. 55°, wyszło 44-47° (policzone z narożników).
+- Sesja S16 (`test_angle`) nie była używana.

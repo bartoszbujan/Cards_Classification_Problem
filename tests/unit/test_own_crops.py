@@ -135,6 +135,6 @@ def test_repository_list_matches_annotations():
     with (metadata / "annotations.csv").open(encoding="utf-8", newline="") as f:
         annotated = [(r["file"], r["card"], bool(r["approx"])) for r in csv.DictReader(f)]
     assert sorted((r["photo"], r["card"], float(r["visible"]) < 1) for r in crops) == sorted(annotated)
-    assert len({r["file"] for r in crops}) == len(crops) == 644
+    assert len({r["file"] for r in crops}) == len(crops) == 748
     whole = Counter(r["card"] for r in crops if float(r["visible"]) == 1)
     assert len(whole) == 52 and min(whole.values()) >= 10

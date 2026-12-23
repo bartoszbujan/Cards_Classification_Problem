@@ -511,6 +511,11 @@ O przynależności decyduje cała sesja, bez losowania (`scripts/build_own_split
   karty całe, zasłonięte są w `test_covered` i `tune_covered`.
 - `data/splits/own_scenes_v1.json`: całe zdjęcia dla potoku, części `test` i `tune`.
 
+**Zdjęcia pod kątem (`F7-T13`):** sesje S15 (`tune_angle`, do poprawiania detektora) i S16
+(`test_angle`, tylko do końcowego pomiaru), po 6 zdjęć i 52 całe karty, pochylenie telefonu 22–47°.
+Są w wersji v2 plików podziału; części z v1 są w niej bez zmian. Liczby w pozostałych punktach
+i wydanie `own-v1` dotyczą 13 wcześniejszych sesji.
+
 **Rozłączność:** żadna sesja, zdjęcie ani układ nie jest w obu częściach; identycznych plików (MD5)
 brak, także względem zbioru publicznego. Reguła kopii z podziału zbioru publicznego wskazuje
 107 par wycinków test–dostrajanie i 87 par z obrazami publicznymi. Po 12 najbliższych par obejrzano:
