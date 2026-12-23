@@ -121,14 +121,18 @@ def parse_config(data: Any) -> SystemConfig:
     if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 1:
         raise ConfigError(f"top_k: oczekiwano liczby całkowitej >= 1, jest {top_k!r}")
 
+    decision = (None if data.get("decision") is None else
+                _build(lambda d: DecisionConfig(**d), data["decision"], "decision"))
+    if decision is not None and top_k < 2:
+        raise ConfigError(f"top_k: przy ustawionym decision musi być >= 2, jest {top_k}")
+
     pipeline = PipelineConfig(
         rectify_enabled=enabled, top_k=top_k,
         segment=_build(SegmentConfig.from_dict, geo.get("segment"), "geometry.segment"),
         corners=_build(lambda d: CornerConfig(**d), geo.get("corners"), "geometry.corners"),
         rectify=_build(RectifyConfig.from_dict, geo.get("rectify"), "geometry.rectify"),
         quality=_build(lambda d: QualityConfig(**d), data.get("quality"), "quality"),
-        decision=None if data.get("decision") is None else
-        _build(lambda d: DecisionConfig(**d), data["decision"], "decision"))
+        decision=decision)
     return SystemConfig(det_name, det_config, clf_name, str(clf["weights"]),
                         float(temperature), device, pipeline)
 

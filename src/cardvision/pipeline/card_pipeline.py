@@ -7,13 +7,13 @@ from dataclasses import dataclass, field, replace
 import numpy as np
 
 from cardvision.classification.base import CardClassifier
-from cardvision.classification.selective import MEASURES
+from cardvision.classification.selective import MEASURES, confidence_score
 from cardvision.detection.base import CardDetector, Detection
 from cardvision.geometry.corners import CornerConfig
 from cardvision.geometry.rectify import RectifiedCard, RectifyConfig, rectify
 from cardvision.geometry.segment import SegmentConfig, add_contour
 from cardvision.labels import index_to_card
-from cardvision.pipeline.result import CardResult, FrameResult
+from cardvision.pipeline.result import CardResult, CardStatus, FrameResult
 from cardvision.preprocessing.quality import QualityConfig, assess
 from cardvision.utils.timing import StageTimer
 
@@ -31,6 +31,11 @@ class DecisionConfig:
         if self.measure not in MEASURES:
             raise ValueError(f"nieznana miara {self.measure!r}; dostępne: {MEASURES}")
 
+    def assess(self, probs: np.ndarray) -> tuple[CardStatus, float]:
+        """Status karty i wartość miary dla wektora prawdopodobieństw."""
+        score = min(float(confidence_score(probs[None], self.measure)[0]), 1.0)
+        return CardStatus.CERTAIN if score >= self.threshold else CardStatus.UNCERTAIN, score
+
 
 @dataclass(frozen=True)
 class PipelineConfig:
@@ -45,6 +50,8 @@ class PipelineConfig:
     def __post_init__(self):
         if self.top_k < 1:
             raise ValueError(f"top_k musi być >= 1, jest {self.top_k}")
+        if self.decision is not None and self.top_k < 2:
+            raise ValueError("top_k musi być >= 2, bo dla niepewnej karty podawane są dwie hipotezy")
 
 
 class CardPipeline:
@@ -81,10 +88,14 @@ class CardPipeline:
         with timer.stage("klasyfikacja"):
             probs = self.classifier.predict([c.image for c in crops])
 
+        decision = self.config.decision
+        assessed = [decision.assess(p) if decision else (CardStatus.NOT_ASSESSED, None)
+                    for p in probs]
         cards = [
             CardResult(bbox=d.bbox, det_confidence=d.det_confidence, top_k=self._top_k(p),
-                       rectified=c.rectified, corners=c.corners, warnings=q.warnings)
-            for d, c, q, p in zip(detections, crops, quality, probs)
+                       rectified=c.rectified, corners=c.corners, status=status,
+                       score=score, warnings=q.warnings)
+            for d, c, q, p, (status, score) in zip(detections, crops, quality, probs, assessed)
         ]
         h, w = image.shape[:2]
         return FrameResult((w, h), cards, timer.times_ms, source=source)

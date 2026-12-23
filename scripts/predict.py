@@ -18,7 +18,7 @@ from cardvision.config import ConfigError, build_pipeline, load_config
 from cardvision.evaluation.pipeline_eval import median_times
 from cardvision.io.image_source import open_source
 from cardvision.io.writers import draw_result, write_csv, write_image, write_json
-from cardvision.pipeline.result import FrameResult
+from cardvision.pipeline.result import CardStatus, FrameResult
 from cardvision.utils.experiment import REPO_ROOT
 
 DEFAULT_CONFIG = REPO_ROOT / "configs" / "pipeline" / "default.yaml"
@@ -35,7 +35,11 @@ def describe(result: FrameResult) -> str:
     for card in result.cards:
         notes = [] if card.rectified else ["bez prostowania"]
         notes += card.warnings
-        lines.append(f"  {card.card:3s} {card.confidence:6.1%}"
+        if card.status is CardStatus.UNCERTAIN:
+            text = "?   niepewna: " + " / ".join(f"{name} {p:.1%}" for name, p in card.hypotheses)
+        else:
+            text = f"{card.card:3s} {card.confidence:6.1%}"
+        lines.append(f"  {text}"
                      + (f"  ({'; '.join(notes)})" if notes else ""))
     lines.append(f"  czas: {format_times({**result.times_ms, 'razem': result.total_ms})}")
     return "\n".join(lines)

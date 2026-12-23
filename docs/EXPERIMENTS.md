@@ -21,6 +21,7 @@ i nie służą do porównań.
 | F7-T12 | 2026-12-22 | detektor z narożnikami karty (a), dodatkowe wachlarze w scenach (b) | własny `test`: zasłonięte 7/30 → 21/30, całe 523/534 → 530/534; czas 143 → 57 ms | główną przyczyną błędów na zasłoniętych kartach były narożniki; do systemu wybrany wariant b | `experiments/2026-12-22_f7-t12a_yolo-n-pose-v3_s42/`, `experiments/2026-12-22_f7-t12b_yolo-n-pose-v4_s42_2/`, `experiments/2026-12-22_f7-t12_pipeline-own/` |
 | F7-T13 | 2026-12-23 | sceny z losowym kierunkiem pochylenia i ogniskową; orientacja karty według proporcji 63x88 | zdjęcia pod kątem (S16): 42/52 → 50/52, mediana błędu narożników 4,9% → 1,4%; publiczny `val`: 306 → 312 z 317; własny `test`: całe 530 → 534 z 534, zasłonięte 21 → 19 z 30 | dwie przyczyny: stały kierunek perspektywy w scenach i zły wybór krótszego boku karty; obie poprawki w systemie | `experiments/2026-12-23_f7-t13_yolo-n-pose-tilt_s42/`, `experiments/2026-12-23_f7-t13_pipeline-own/` |
 | F8-T1…T5 | 2026-12-23 | kalibracja (T) i próg pewności; maksimum softmax kontra margines (jedno ziarno, wstępny wynik E9) | `val`: T = 0,6232, ECE 0,150 → 0,015; margines ≥ 0,91: pokrycie 84,2%, dokładność przyjętych 99,0%; `test`: 82,3% i 99,1% | model zaniża pewność; cel 99% osiągnięty, ale przy pokryciu poniżej 90% | `experiments/2026-12-17_f4-t9_resnet18_s42/` |
+| F8-T6 | 2026-12-23 | próg pewności w całym potoku (jedno ziarno, przebieg kontrolny) | własny `test`: całe 533/534 pewne, wszystkie poprawne; zasłonięte 1/30 pewna; obie fałszywe detekcje niepewne | żaden błąd nie przechodzi jako pewny; ceną są karty zasłonięte | `experiments/2026-12-23_f8-t6_pipeline/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -594,9 +595,33 @@ jeśli daje pokrycie większe co najmniej o 1 pp.
 ### Ograniczenia
 
 - Dolna granica przedziału ufności jest poniżej 99%, więc cel jest spełniony dla oszacowania punktowego.
-- Własne wycinki mają ręczne narożniki; wpływ progu na cały potok zostanie zmierzony po F8-T6.
+- Własne wycinki mają ręczne narożniki; wynik całego potoku jest w F8-T6.
 - Próg dobrany na kartach nie mówi nic o rewersach i innych przedmiotach (F8-T8).
 - Jedno ziarno.
 
 Odtworzenie: `scripts/calibrate.py` i `scripts/select_threshold.py` z `--run`; wyniki w `metrics/calibration_val.json`,
 `threshold_val.json`, `threshold_val.csv` i `threshold_verify.json`.
+
+## F8-T6 — próg pewności w całym potoku
+
+**Cel:** sprawdzenie statusu `pewna` / `niepewna` po detekcji i prostowaniu, z progiem ustalonym w F8-T4
+(margines 0,91). Po pomiarze nic nie zmieniano.
+
+| Zbiór | Karty | Rozpoznane poprawnie bez progu | Pewne | Błędne wśród pewnych |
+|---|---|---|---|---|
+| publiczny `val` | 317 | 312 | 308 | 1 (błąd anotacji) |
+| własny `test`, całe | 534 | 534 | 533 (99,8%; 98,9–100%) | 0 |
+| własny `test`, zasłonięte | 30 | 19 | 1 (3,3%; 0,6–16,7%) | 0 |
+| własny pod kątem (S16) | 52 | 50 | 49 (94,2%; 84,4–98,0%) | 0 |
+| `tune`, całe / zasłonięte | 60 / 20 | 60 / 14 | 60 / 1 | 0 |
+| `tune` pod kątem (S15) | 52 | 51 | 48 | 0 |
+
+- Obie fałszywe detekcje z S06 mają status `niepewna`.
+- Próg praktycznie wyłącza rozpoznawanie kart zasłoniętych: z 19 poprawnych pewna jest 1. Dla nich
+  użytkownik dostaje dwie hipotezy.
+- Jedyna pewna pomyłka na `val` (`train/images/IMG_20220316_161523`, margines 0,997) to błąd anotacji:
+  na zdjęciu jest 10♥, a etykieta to 10♦. Zbiór pozostaje bez zmian.
+- Czasy w `summary.json` zmierzono przy obciążonym komputerze i nie nadają się do porównań
+  (każdy etap ok. 2 razy dłuższy niż w F7-T13).
+
+Odtworzenie: `scripts/evaluate_pipeline.py`, dla zdjęć własnych z `--split-file data/splits/own_scenes_v2.json`.

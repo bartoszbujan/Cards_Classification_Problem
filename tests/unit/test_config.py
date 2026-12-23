@@ -89,6 +89,7 @@ def test_optional_sections_have_defaults(data):
     (("quality", "min_brightness"), 300, "quality"),
     (("quality",), 5, "quality"),
     (("top_k",), 0, "top_k"),
+    (("top_k",), 1, "top_k.*decision"),
     (("top_k",), "3", "top_k"),
     (("device",), 0, "device"),
 ])

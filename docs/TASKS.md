@@ -1181,7 +1181,7 @@ procedurą opartą na danych (cele C5, C9, B6).
 - [x] F8-T3 — Testy kalibracji
 - [x] F8-T4 — Krzywa ryzyko–pokrycie i wybór progu
 - [x] F8-T5 — Porównanie miar niepewności
-- [ ] F8-T6 — Próg w pipelinie
+- [x] F8-T6 — Próg w pipelinie
 - [ ] F8-T7 — Obsługa sytuacji błędnych
 - [ ] F8-T8 — Scenariusze praktyczne P5–P8
 

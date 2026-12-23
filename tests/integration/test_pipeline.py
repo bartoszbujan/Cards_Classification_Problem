@@ -69,8 +69,9 @@ def check_contract(result, image):
         assert card.card in CARDS and len(card.top_k) == 3
         assert 0 < card.confidence <= 1
         assert card.rectified and card.corners.shape == (4, 2)
-        assert card.status is CardStatus.NOT_ASSESSED
-    assert json.loads(result.to_json())["cards"][0]["card"] == result.cards[0].card
+        assert card.status in (CardStatus.CERTAIN, CardStatus.UNCERTAIN)
+        assert (card.recognized is None) == (card.status is CardStatus.UNCERTAIN)
+    assert json.loads(result.to_json())["cards"][0]["card"] == result.cards[0].recognized
 
 
 def test_untrained_model(untrained_config, photo):

@@ -14,7 +14,7 @@ from cardvision.datasets.index import read_yolo_labels
 from cardvision.datasets.yolo_export import label_path_for
 from cardvision.evaluation.metrics_det import match_detections
 from cardvision.labels import parse_label
-from cardvision.pipeline.result import FrameResult
+from cardvision.pipeline.result import CardStatus, FrameResult
 from cardvision.utils.experiment import REPO_ROOT
 
 
@@ -72,6 +72,8 @@ def match_cards(result: FrameResult, gt_boxes: np.ndarray, gt_cards: Iterable[st
             "confidence": round(card.confidence, 4) if card else None,
             "det_confidence": round(card.det_confidence, 4) if card else None,
             "rectified": card.rectified if card else None,
+            "status": card.status.value if card else None,
+            "score": round(card.score, 4) if card and card.score is not None else None,
         }
 
 
@@ -85,12 +87,20 @@ def pipeline_summary(rows: Iterable[dict]) -> dict[str, float | int | None]:
     card_accuracy:  trafność klasy wśród kart znalezionych przez detektor
     recall:         karty znalezione i poprawnie rozpoznane / wszystkie karty
     precision:      jw. / wszystkie detekcje
+
+    Metryki ``certain_*`` dotyczą kart o statusie "pewna" (None bez progu pewności):
+    coverage to ich udział wśród kart znalezionych, precision - poprawne wśród wszystkich
+    pewnych, razem z fałszywymi detekcjami.
     """
     rows = list(rows)
     n_gt = sum(r["true"] is not None for r in rows)
     n_pred = sum(r["pred"] is not None for r in rows)
     matched = [r for r in rows if r["true"] is not None and r["pred"] is not None]
     correct = sum(r["true"] == r["pred"] for r in matched)
+    assessed = any(r.get("status") in (CardStatus.CERTAIN, CardStatus.UNCERTAIN) for r in rows)
+    certain = [r for r in rows if r.get("status") == CardStatus.CERTAIN]
+    certain_matched = [r for r in certain if r["true"] is not None]
+    certain_correct = sum(r["true"] == r["pred"] for r in certain_matched)
     return {
         "cards": n_gt, "detections": n_pred, "found": len(matched), "correct": correct,
         "false_detections": n_pred - len(matched),
@@ -98,6 +108,12 @@ def pipeline_summary(rows: Iterable[dict]) -> dict[str, float | int | None]:
         "card_accuracy": _ratio(correct, len(matched)),
         "recall": _ratio(correct, n_gt), "precision": _ratio(correct, n_pred),
         "rectified_share": _ratio(sum(bool(r["rectified"]) for r in matched), len(matched)),
+        "certain": len(certain) if assessed else None,
+        "certain_correct": certain_correct if assessed else None,
+        "certain_errors": len(certain_matched) - certain_correct if assessed else None,
+        "certain_false_detections": len(certain) - len(certain_matched) if assessed else None,
+        "certain_coverage": _ratio(len(certain_matched), len(matched)) if assessed else None,
+        "certain_precision": _ratio(certain_correct, len(certain)) if assessed else None,
     }
 
 

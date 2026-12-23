@@ -26,6 +26,7 @@ def test_frame_json_round_trip_with_numpy_values():
         rectified=np.bool_(True),
         corners=np.array([[10, 20], [50, 20], [50, 80], [10, 80]], np.float32),
         status="niepewna",
+        score=np.float32(0.5),
         warnings=["obraz nieostry"],
     )
     frame = FrameResult((np.int64(200), np.int64(100)), [card],
@@ -34,9 +35,10 @@ def test_frame_json_round_trip_with_numpy_values():
         "source": "zdjęcie.jpg",
         "image_size": [200, 100],
         "cards": [{
-            "card": "10H",
+            "card": None,
             "confidence": 0.75,
             "status": "niepewna",
+            "score": 0.5,
             "top_k": [{"card": "10H", "confidence": 0.75}, {"card": "9H", "confidence": 0.25}],
             "bbox": [10, 20, 50, 80],
             "det_confidence": 0.5,
@@ -68,6 +70,7 @@ def test_frame_without_cards():
     {"corners": np.zeros((3, 2))},
     {"corners": np.full((4, 2), np.nan)},
     {"status": "inna"},
+    {"score": 1.5},
 ])
 def test_card_rejects_bad_values(kwargs):
     with pytest.raises(ValueError):

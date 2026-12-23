@@ -13,11 +13,7 @@ from cardvision.labels import card_to_index
 
 
 class CardStatus(StrEnum):
-    """Ocena wiarygodności rozpoznania.
-
-    Próg pewności powstaje dopiero w F8; do tego czasu karty mają ``NOT_ASSESSED``,
-    żeby wynik nie sugerował oceny, której nie było.
-    """
+    """Ocena wiarygodności rozpoznania; ``NOT_ASSESSED``, gdy konfiguracja nie ma progu."""
 
     NOT_ASSESSED = "nieoceniona"
     CERTAIN = "pewna"
@@ -34,7 +30,8 @@ def _check_probability(value, name: str) -> float:
 class CardResult:
     """Jedna rozpoznana karta, współrzędne w pikselach obrazu oryginalnego.
 
-    top_k:      pary (kod karty, prawdopodobieństwo), malejąco; pierwsza to rozpoznanie
+    top_k:      pary (kod karty, prawdopodobieństwo), malejąco; pierwsza to najlepsza hipoteza
+    score:      wartość porównana z progiem pewności (np. margines), jeśli był
     rectified:  False, gdy wycinek powstał bez korekcji perspektywy
     corners:    (4, 2) - narożniki użyte do prostowania, jeśli były
     warnings:   uwagi o jakości wycinka
@@ -46,6 +43,7 @@ class CardResult:
     rectified: bool
     corners: np.ndarray | None = None
     status: CardStatus = CardStatus.NOT_ASSESSED
+    score: float | None = None
     warnings: tuple[str, ...] = ()
 
     def __post_init__(self):
@@ -75,11 +73,24 @@ class CardResult:
             object.__setattr__(self, "corners", corners)
         object.__setattr__(self, "rectified", bool(self.rectified))
         object.__setattr__(self, "status", CardStatus(self.status))
+        if self.score is not None:
+            object.__setattr__(self, "score", _check_probability(self.score, "score"))
         object.__setattr__(self, "warnings", tuple(self.warnings))
 
     @property
     def card(self) -> str:
+        """Najlepsza hipoteza, także niepewna; do raportowania służy ``recognized``."""
         return self.top_k[0][0]
+
+    @property
+    def recognized(self) -> str | None:
+        """Rozpoznana karta albo ``None``, gdy pewność jest poniżej progu."""
+        return None if self.status is CardStatus.UNCERTAIN else self.card
+
+    @property
+    def hypotheses(self) -> tuple[tuple[str, float], ...]:
+        """Dwie najlepsze hipotezy niepewnej karty; dla pozostałych puste."""
+        return self.top_k[:2] if self.status is CardStatus.UNCERTAIN else ()
 
     @property
     def confidence(self) -> float:
@@ -87,9 +98,10 @@ class CardResult:
 
     def to_dict(self) -> dict:
         return {
-            "card": self.card,
+            "card": self.recognized,
             "confidence": self.confidence,
             "status": self.status.value,
+            "score": self.score,
             "top_k": [{"card": card, "confidence": prob} for card, prob in self.top_k],
             "bbox": list(self.bbox),
             "det_confidence": self.det_confidence,

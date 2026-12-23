@@ -23,7 +23,7 @@ STATUS_COLORS = {
     CardStatus.UNCERTAIN: (190, 80, 0),
 }
 
-CSV_FIELDS = ("source", "card_index", "card", "confidence", "status", "det_confidence",
+CSV_FIELDS = ("source", "card_index", "card", "confidence", "status", "score", "det_confidence",
               "x0", "y0", "x1", "y1", "rectified", "top_k", "warnings")
 
 
@@ -35,9 +35,10 @@ def _font(size: int) -> ImageFont.FreeTypeFont:
 
 
 def card_label(card: CardResult) -> str:
-    """Podpis karty, np. ``"A♠ 93%"``; niepewne rozpoznanie ma na początku znak zapytania."""
-    text = f"{card_display(card.card)} {card.confidence:.0%}"
-    return f"? {text}" if card.status is CardStatus.UNCERTAIN else text
+    """Podpis karty, np. ``"A♠ 93%"``; niepewna karta ma dwie hipotezy, np. ``"? A♠ / 4♠"``."""
+    if card.status is CardStatus.UNCERTAIN:
+        return "? " + " / ".join(card_display(name) for name, _ in card.hypotheses)
+    return f"{card_display(card.card)} {card.confidence:.0%}"
 
 
 def draw_result(image: np.ndarray, result: FrameResult) -> np.ndarray:
@@ -101,7 +102,10 @@ def write_json(path: str | Path, results: Iterable[FrameResult]) -> Path:
 
 
 def write_csv(path: str | Path, results: Iterable[FrameResult]) -> Path:
-    """Jeden wiersz na kartę; obraz bez kart nie ma wiersza (jest w JSON)."""
+    """Jeden wiersz na kartę; obraz bez kart nie ma wiersza (jest w JSON).
+
+    Niepewna karta ma pustą kolumnę ``card``, a hipotezy w ``top_k``.
+    """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     # utf-8-sig: bez BOM Excel źle odczytuje polskie znaki
@@ -112,8 +116,9 @@ def write_csv(path: str | Path, results: Iterable[FrameResult]) -> Path:
             for i, card in enumerate(result.cards):
                 x0, y0, x1, y1 = (round(v, 1) for v in card.bbox)
                 writer.writerow({
-                    "source": result.source, "card_index": i, "card": card.card,
+                    "source": result.source, "card_index": i, "card": card.recognized,
                     "confidence": round(card.confidence, 4), "status": card.status.value,
+                    "score": None if card.score is None else round(card.score, 4),
                     "det_confidence": round(card.det_confidence, 4),
                     "x0": x0, "y0": y0, "x1": x1, "y1": y1, "rectified": card.rectified,
                     "top_k": " ".join(f"{name}:{prob:.4f}" for name, prob in card.top_k),

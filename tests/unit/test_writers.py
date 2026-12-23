@@ -26,7 +26,7 @@ def _image():
 
 def test_label():
     assert card_label(_card()) == "10♥ 93%"
-    assert card_label(_card(status=CardStatus.UNCERTAIN)) == "? 10♥ 93%"
+    assert card_label(_card(status=CardStatus.UNCERTAIN)) == "? 10♥ / 9♥"
 
 
 def test_font_has_suit_symbols():
@@ -94,10 +94,19 @@ def test_csv(tmp_path):
     assert len(rows) == 2
     assert rows[0] == {
         "source": "zdjęcie ż.jpg", "card_index": "0", "card": "10H", "confidence": "0.934",
-        "status": "nieoceniona", "det_confidence": "0.9", "x0": "50.0", "y0": "60.0",
+        "status": "nieoceniona", "score": "", "det_confidence": "0.9", "x0": "50.0", "y0": "60.0",
         "x1": "120.0", "y1": "160.0", "rectified": "False", "top_k": "10H:0.9340 9H:0.0500",
         "warnings": "obraz nieostry; zbyt słabe oświetlenie",
     }
+
+
+def test_csv_uncertain_card_is_not_reported_as_recognized(tmp_path):
+    card = _card(status=CardStatus.UNCERTAIN, score=0.884)
+    path = write_csv(tmp_path / "a.csv", [_result(card)])
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        row, = csv.DictReader(f)
+    assert (row["card"], row["status"], row["score"]) == ("", "niepewna", "0.884")
+    assert row["top_k"] == "10H:0.9340 9H:0.0500"
 
 
 def test_csv_without_cards_has_header(tmp_path):

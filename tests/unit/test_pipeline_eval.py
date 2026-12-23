@@ -8,8 +8,8 @@ from cardvision.evaluation.pipeline_eval import (load_annotated, match_cards, me
 from cardvision.pipeline.result import CardResult, FrameResult
 
 
-def _card(bbox, card, det=0.9):
-    return CardResult(bbox, det, ((card, 0.8),), rectified=True)
+def _card(bbox, card, det=0.9, **kwargs):
+    return CardResult(bbox, det, ((card, 0.8),), rectified=True, **kwargs)
 
 
 def test_matching_and_summary():
@@ -29,6 +29,22 @@ def test_matching_and_summary():
     assert s["detection_recall"] == pytest.approx(2 / 3)
     assert s["card_accuracy"] == 0.5
     assert s["recall"] == s["precision"] == pytest.approx(1 / 3)
+    assert s["certain"] is None and s["certain_coverage"] is None
+
+
+def test_summary_of_certain_cards():
+    gt = np.array([[0, 0, 10, 10], [20, 0, 30, 10], [40, 0, 50, 10], [60, 0, 70, 10]], float)
+    result = FrameResult((100, 100), [
+        _card((0, 0, 10, 10), "AS", status="pewna", score=0.95),
+        _card((20, 0, 30, 10), "KH", status="pewna", score=0.92),       # zła klasa
+        _card((40, 0, 50, 10), "2C", status="niepewna", score=0.4),
+        _card((80, 50, 90, 60), "3C", status="pewna", score=0.99),      # fałszywa detekcja
+    ], source="a.jpg")
+    s = pipeline_summary(match_cards(result, gt, ["AS", "QH", "2C", "5D"]))
+    assert (s["certain"], s["certain_correct"], s["certain_errors"],
+            s["certain_false_detections"]) == (3, 1, 1, 1)
+    assert s["certain_coverage"] == pytest.approx(2 / 3)
+    assert s["certain_precision"] == pytest.approx(1 / 3)
 
 
 def test_image_without_cards():
