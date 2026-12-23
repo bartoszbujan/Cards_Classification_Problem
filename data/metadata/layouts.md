@@ -50,3 +50,15 @@ do wierzchu.
 | DN06 | nachodzące | 4 | K♠  4♦  3♠  J♠ |
 | DN07 | wachlarz | 5 | 9♠  6♣  7♦  Q♣  J♥ |
 | DN08 | wachlarz | 5 | 6♥  K♦  Q♦  9♦  10♣ |
+| DK01 | osobno, prosto | 9 | 4♥  7♣  3♣  6♣  5♣  8♥  7♥  10♦  8♠ |
+| DK02 | osobno, prosto | 9 | Q♠  9♣  10♥  7♦  2♦  A♥  10♣  8♦  5♠ |
+| DK03 | osobno, prosto | 9 | 6♦  J♥  10♠  9♠  8♣  A♣  4♠  Q♥  2♥ |
+| DK04 | osobno, obrócone | 9 | 2♣  J♣  9♥  J♦  7♠  K♣  4♦  2♠  3♠ |
+| DK05 | osobno, obrócone | 8 | 3♥  Q♣  4♣  6♠  3♦  6♥  K♥  J♠ |
+| DK06 | osobno, obrócone | 8 | K♠  Q♦  A♦  A♠  5♥  9♦  5♦  K♦ |
+| K01 | osobno, prosto | 9 | 5♥  7♦  2♥  3♥  7♣  Q♠  7♠  8♥  6♦ |
+| K02 | osobno, prosto | 9 | 5♣  9♠  J♥  Q♦  3♣  10♣  J♣  K♥  4♠ |
+| K03 | osobno, prosto | 9 | 9♦  J♦  A♣  2♣  6♥  2♦  4♥  9♣  K♣ |
+| K04 | osobno, obrócone | 9 | K♠  5♠  3♠  7♥  9♥  6♠  8♦  J♠  4♦ |
+| K05 | osobno, obrócone | 8 | 6♣  A♦  10♦  Q♥  5♦  8♠  A♥  3♦ |
+| K06 | osobno, obrócone | 8 | Q♣  K♦  10♥  A♠  10♠  2♠  8♣  4♣ |

@@ -41,6 +41,10 @@ W sesjach S07-S09 najlepiej celować w środek przedziału: ok. 22°, 37° i 55�
 Kolumna `angle` to przedział zaplanowany dla sesji; zmierzone pochylenie S07-S09 jest w `notes`
 (S09: 43-46°, czyli na granicy przedziału).
 
+S15 i S16 (F7-T13) mają po trzy kąty w jednej sesji, po dwa zdjęcia na kąt: ok. 22° (układy 01 i 04),
+37° (02 i 05) i 55° (03 i 06). Tło, lampa i talia jak w S01. Zmierzony kąt każdego zdjęcia trzeba
+zapisać w `notes`.
+
 ## Po sesji
 
 W `sessions.csv` uzupełniana jest data i uwagi, np. odblaski, cień na kartach, rodzaj tła.

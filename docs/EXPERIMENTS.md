@@ -417,3 +417,26 @@ Sesje S01–S08 i S10–S12: wszystkie całe karty poprawne. S09 (> 45°): 48/52
 Odtworzenie: `scripts/train_detector.py --config configs/detector/yolo_n_pose_fans.yaml`,
 `scripts/evaluate_pipeline.py --split-file data/splits/own_scenes_v1.json --split test`,
 `scripts/evaluate_corners.py --split test`. Poprzedni detektor: `detector.name: yolo`.
+
+## F7-T13 — zdjęcia pod kątem (w toku)
+
+### Ogniskowa w scenach syntetycznych
+
+Sceny treningowe mają ogniskową 1,5 boku obrazu. Aparat telefonu (26 mm w przeliczeniu na 35 mm) ma
+ok. 0,75 dłuższego boku, więc przy tym samym pochyleniu daje ok. 2 razy silniejszą zbieżność
+perspektywy. Detektor z F7-T12 bez zmian, po 150 scen na wariant, stałe pochylenie, to samo ziarno.
+
+| Pochylenie | całe, mediana błędu: 1,5 / 0,75 | całe, błąd < 2%: 1,5 / 0,75 | zasłonięte, mediana błędu: 1,5 / 0,75 |
+|---|---|---|---|
+| 0° (kontrola) | 1,0% / 1,0% | 223/229 / 223/229 | 2,5% / 2,5% |
+| 22° | 0,9% / 1,5% | 258/267 / 197/277 | 2,0% / 3,7% |
+| 37° | 0,9% / 2,0% | 332/354 / 204/415 | 1,9% / 4,7% |
+| 45° | 0,9% / 2,3% | 428/451 / 178/474 | 1,9% / 5,1% |
+
+- Samo pochylenie nie pogarsza narożników, dopóki ogniskowa jest taka jak w treningu.
+- Krótsza ogniskowa zwiększa błąd, tym bardziej, im większe pochylenie.
+- Na własnych zdjęciach błąd jest większy (S07-S09: 5,0-7,7%), więc ogniskowa wyjaśnia tylko jego
+  część. Reszta wymaga sprawdzenia na sesji S15.
+
+Odtworzenie: `scripts/generate_synthetic.py --count 150 --name focal_f075_t37 --seed 300000
+--focal 0.75 --tilt 37 37`, `scripts/evaluate_corners.py --scenes data/synthetic/focal_f075_t37`.

@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import re
 from collections import defaultdict
+from itertools import combinations
 from pathlib import Path
 
 import pytest
@@ -82,16 +83,18 @@ def test_tuning_layouts_are_not_used_in_test_sessions():
     for session in read_csv("sessions.csv"):
         used[session["split"]].update(expand(session["layouts"]))
     assert used["test"] and used["tune"]
-    assert not used["test"] & used["tune"]
+    for a, b in combinations(used, 2):
+        assert not used[a] & used[b], (a, b)
 
 
 def test_session_metadata_is_complete():
     for session in read_csv("sessions.csv"):
-        empty = [k for k, v in session.items() if not v and k != "notes"]
+        # sesja zaplanowana nie ma jeszcze daty (F7-T13)
+        empty = [k for k, v in session.items() if not v and k not in ("notes", "date")]
         assert not empty, (session["session_id"], empty)
 
 
 def test_photo_list_agrees_with_sessions():
     photos = [(p["session_id"], p["layout_id"]) for p in read_csv("photos.csv")]
-    assert photos == [(s["session_id"], layout) for s in read_csv("sessions.csv")
+    assert photos == [(s["session_id"], layout) for s in read_csv("sessions.csv") if s["date"]
                       for layout in expand(s["layouts"])]

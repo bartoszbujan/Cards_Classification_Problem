@@ -25,3 +25,11 @@ groups:
   DN:
     - {arrangement: overlap, sizes: [2, 2, 3, 3, 4, 4]}
     - {arrangement: fan, sizes: [5, 5]}
+  # zdjęcia pod kątem (F7-T13): układ prosty i obrócony na każdy z trzech kątów;
+  # DK do poprawiania detektora (S15), K tylko do końcowego pomiaru (S16)
+  DK:
+    - {arrangement: straight, sizes: [9, 9, 9]}
+    - {arrangement: rotated, sizes: [9, 8, 8]}
+  K:
+    - {arrangement: straight, sizes: [9, 9, 9]}
+    - {arrangement: rotated, sizes: [9, 8, 8]}

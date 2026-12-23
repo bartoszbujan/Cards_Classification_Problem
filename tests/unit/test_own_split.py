@@ -94,6 +94,14 @@ def test_covered_cards_are_kept_apart(tmp_path):
         "test": [], "test_covered": ["AS"], "tune": ["KH"], "tune_covered": []}
 
 
+def test_planned_session_without_photos_is_skipped(tmp_path):
+    write_metadata(tmp_path)
+    with (tmp_path / "sessions.csv").open("a", encoding="utf-8") as f:
+        f.write("S15,tune_angle\n")
+    _, scenes = script.own_splits(tmp_path)
+    assert set(scenes) == {"test", "tune"}
+
+
 @pytest.mark.parametrize("change, message", [
     ({"tune_layout": "U01"}, "Układy w teście"), ({"split": "train"}, "Nieznany podział")])
 def test_wrong_metadata_is_rejected(tmp_path, change, message):

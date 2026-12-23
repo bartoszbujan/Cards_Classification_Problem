@@ -30,11 +30,14 @@ def read_csv(path: Path) -> list[dict[str, str]]:
 
 def own_splits(metadata: Path) -> tuple[dict, dict]:
     """Wycinki i zdjęcia podzielone według sesji: ``{podział: wpisy}``."""
-    split_of = {s["session_id"]: s["split"] for s in read_csv(metadata / "sessions.csv")}
+    photos = read_csv(metadata / "photos.csv")
+    # sesje z planu, które nie mają jeszcze zdjęć, nie wchodzą do podziału
+    taken = {p["session_id"] for p in photos}
+    split_of = {s["session_id"]: s["split"] for s in read_csv(metadata / "sessions.csv")
+                if s["session_id"] in taken}
     unknown = set(split_of.values()) - set(SPLITS)
     if unknown:
         raise ValueError(f"Nieznany podział w sessions.csv: {sorted(unknown)}")
-    photos = read_csv(metadata / "photos.csv")
     crop_rows = read_csv(metadata / "crops.csv")
 
     # ten sam układ po obu stronach to te same karty w tym samym ustawieniu
