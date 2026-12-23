@@ -1,0 +1,18 @@
+# Wybór progu pewności (scripts/select_threshold.py, F8-T4 i F8-T5, E9).
+# Cel i reguły ustalone przed obejrzeniem wyników, żeby nie dopasować ich do danych.
+
+pipeline: configs/pipeline/default.yaml   # stąd temperatura, a przy sprawdzaniu także próg
+
+split: val
+target_accuracy: 0.99       # wymagana dokładność przyjętych rozpoznań
+thresholds: {start: 0.50, stop: 0.99, step: 0.01}
+# margines zastępuje maksimum tylko wtedy, gdy przy wybranym progu daje pokrycie
+# wyższe co najmniej o tyle; w innym razie zostaje prostsza miara
+min_coverage_gain: 0.01
+
+# jednorazowe sprawdzenie gotowego progu (--verify)
+verify:
+  - {name: test, split: test}
+  - {name: own_test, split_file: data/splits/own_crops_v2.json, split: test}
+  - {name: own_test_angle, split_file: data/splits/own_crops_v2.json, split: test_angle}
+  - {name: own_test_covered, split_file: data/splits/own_crops_v2.json, split: test_covered}

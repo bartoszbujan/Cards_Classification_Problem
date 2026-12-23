@@ -18,6 +18,13 @@ classifier:
   # w przebiegu 2026-12-17_f4-t9_resnet18_s42); po zmianie wag wyznaczyć ponownie. 1 = bez kalibracji
   temperature: 0.6232
 
+decision:
+  # najniższy próg, od którego dokładność przyjętych rozpoznań na val wynosi co najmniej 99%
+  # (F8-T4, metrics/threshold_val.json w przebiegu 2026-12-17_f4-t9_resnet18_s42).
+  # Obowiązuje tylko razem z classifier.temperature
+  measure: margin           # max = maksimum softmax | margin = różnica dwóch najlepszych klas
+  threshold: 0.91
+
 geometry:
   enabled: true               # false = same cropy z ramek, bez prostowania (E5)
   segment:                    # kontur karty w ramce detektora bez narożników (YOLO)

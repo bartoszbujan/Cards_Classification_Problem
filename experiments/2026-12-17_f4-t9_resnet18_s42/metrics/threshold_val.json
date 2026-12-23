@@ -1,0 +1,38 @@
+{
+  "split": "val",
+  "n": 1214,
+  "temperature": 0.6232,
+  "target_accuracy": 0.99,
+  "min_coverage_gain": 0.01,
+  "selected_measure": "margin",
+  "aurc": {
+    "max": 0.007377743154351512,
+    "margin": 0.006988121568989635
+  },
+  "chosen": {
+    "max": {
+      "threshold": 0.94,
+      "accepted": 1005,
+      "coverage": 0.8278418451400329,
+      "accepted_errors": 8,
+      "rejected_correct": 148,
+      "selective_accuracy": 0.9920398009950249,
+      "selective_accuracy_ci95": [
+        0.984371219433007,
+        0.9959610745564558
+      ]
+    },
+    "margin": {
+      "threshold": 0.91,
+      "accepted": 1022,
+      "coverage": 0.841845140032949,
+      "accepted_errors": 10,
+      "rejected_correct": 133,
+      "selective_accuracy": 0.9902152641878669,
+      "selective_accuracy_ci95": [
+        0.9820823762422098,
+        0.9946766087706808
+      ]
+    }
+  }
+}

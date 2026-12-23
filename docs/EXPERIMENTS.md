@@ -20,6 +20,7 @@ i nie służą do porównań.
 | F7-T10 | 2026-12-22 | zbiór: publiczny kontra własny (jedno ziarno, przebieg kontrolny) | klasyfikator: publiczny test 94,4%, własne całe karty 534/534, zasłonięte 22/30; cały potok: całe 523/534 (97,9%), zasłonięte 7/30 | klasyczne talie rozpoznawane bezbłędnie z dobrych wycinków; słabe miejsca to prostowanie i karty zasłonięte | `experiments/2026-12-17_f4-t9_resnet18_s42/`, `experiments/2026-12-22_f7-t10_pipeline-own/` |
 | F7-T12 | 2026-12-22 | detektor z narożnikami karty (a), dodatkowe wachlarze w scenach (b) | własny `test`: zasłonięte 7/30 → 21/30, całe 523/534 → 530/534; czas 143 → 57 ms | główną przyczyną błędów na zasłoniętych kartach były narożniki; do systemu wybrany wariant b | `experiments/2026-12-22_f7-t12a_yolo-n-pose-v3_s42/`, `experiments/2026-12-22_f7-t12b_yolo-n-pose-v4_s42_2/`, `experiments/2026-12-22_f7-t12_pipeline-own/` |
 | F7-T13 | 2026-12-23 | sceny z losowym kierunkiem pochylenia i ogniskową; orientacja karty według proporcji 63x88 | zdjęcia pod kątem (S16): 42/52 → 50/52, mediana błędu narożników 4,9% → 1,4%; publiczny `val`: 306 → 312 z 317; własny `test`: całe 530 → 534 z 534, zasłonięte 21 → 19 z 30 | dwie przyczyny: stały kierunek perspektywy w scenach i zły wybór krótszego boku karty; obie poprawki w systemie | `experiments/2026-12-23_f7-t13_yolo-n-pose-tilt_s42/`, `experiments/2026-12-23_f7-t13_pipeline-own/` |
+| F8-T1…T5 | 2026-12-23 | kalibracja (T) i próg pewności; maksimum softmax kontra margines (jedno ziarno, wstępny wynik E9) | `val`: T = 0,6232, ECE 0,150 → 0,015; margines ≥ 0,91: pokrycie 84,2%, dokładność przyjętych 99,0%; `test`: 82,3% i 99,1% | model zaniża pewność; cel 99% osiągnięty, ale przy pokryciu poniżej 90% | `experiments/2026-12-17_f4-t9_resnet18_s42/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -546,3 +547,56 @@ tego zadania. Konfiguracja była już ustalona i po pomiarze nic nie zmieniano.
 
 Odtworzenie: `scripts/evaluate_pipeline.py --split-file data/splits/own_scenes_v2.json --split test_angle`,
 `scripts/evaluate_corners.py --split test_angle`. Wyniki: `experiments/2026-12-23_f7-t13_pipeline-own/`.
+
+## F8-T1…F8-T5 — kalibracja i próg pewności
+
+**Cel:** wiarygodna miara pewności i próg, przy którym dokładność przyjętych rozpoznań wynosi co najmniej
+99% (materiał do E9, pełne opracowanie w F10-T6). Klasyfikator z F4-T9, bez ponownego treningu.
+
+**Procedura:** T z minimalizacji NLL na `val` (1214 obrazów). Progi 0,50–0,99 co 0,01; wybrany najniższy, od
+którego każdy wyższy też spełnia cel. Reguły ustalone przed wyborem progu: margines zastępuje maksimum,
+jeśli daje pokrycie większe co najmniej o 1 pp.
+
+### Kalibracja
+
+| `val` | przed | po (T = 0,6232) |
+|---|---|---|
+| dokładność | 94,3% | 94,3% |
+| średnia pewność | 79,4% | 94,2% |
+| ECE (10 koszyków) | 0,150 | 0,015 |
+| NLL | 0,402 | 0,263 |
+
+- Hipoteza E9 o przesadnej pewności się nie potwierdza: model pewność zaniża. Prawdopodobna przyczyna to
+  label smoothing 0,1 w treningu (niesprawdzone osobnym treningiem).
+
+### Miara i próg (`val`)
+
+| Miara | AURC | Próg | Pokrycie | Dokładność przyjętych (95% CI) | Błędy przyjęte |
+|---|---|---|---|---|---|
+| maksimum softmax | 0,00738 | 0,94 | 82,8% | 99,2% (98,4–99,6%) | 8 |
+| **margines dwóch najlepszych** | 0,00699 | **0,91** | **84,2%** | 99,0% (98,2–99,5%) | 10 |
+
+- Margines wybrany zgodnie z regułą, ale przewaga jest krucha: maksimum z progiem 0,93 przyjmuje tyle samo
+  obrazów z 11 błędami zamiast 10 i tylko przez to nie spełnia celu. Obie krzywe prawie się pokrywają.
+
+### Jednorazowe sprawdzenie progu
+
+| Zbiór | n | Dokładność bez progu | ECE przed → po | Pokrycie | Dokładność przyjętych (95% CI) | Błędy przyjęte |
+|---|---|---|---|---|---|---|
+| publiczny `test` | 1189 | 94,4% | 0,162 → 0,011 | 82,3% | 99,1% (98,3–99,5%) | 9 |
+| własny, całe karty | 534 | 100% | 0,088 → 0,003 | 99,8% | 100% (99,3–100%) | 0 |
+| własny, pod kątem | 52 | 100% | 0,112 → 0,009 | 96,2% | 100% (92,9–100%) | 0 |
+| własny, zasłonięte | 30 | 73,3% | 0,412 → 0,191 | 16,7% | 100% (56,6–100%) | 0 |
+
+- Hipoteza o pokryciu powyżej 90% nie potwierdza się na zbiorze publicznym; na własnych całych kartach tak.
+- Zasłonięte: odrzucone wszystkie 8 błędów, ale też 17 z 22 poprawnych.
+
+### Ograniczenia
+
+- Dolna granica przedziału ufności jest poniżej 99%, więc cel jest spełniony dla oszacowania punktowego.
+- Własne wycinki mają ręczne narożniki; wpływ progu na cały potok zostanie zmierzony po F8-T6.
+- Próg dobrany na kartach nie mówi nic o rewersach i innych przedmiotach (F8-T8).
+- Jedno ziarno.
+
+Odtworzenie: `scripts/calibrate.py` i `scripts/select_threshold.py` z `--run`; wyniki w `metrics/calibration_val.json`,
+`threshold_val.json`, `threshold_val.csv` i `threshold_verify.json`.

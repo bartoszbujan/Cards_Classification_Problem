@@ -1,0 +1,79 @@
+{
+  "measure": "margin",
+  "threshold": 0.91,
+  "temperature": 0.6232,
+  "splits": {
+    "test": {
+      "n": 1189,
+      "accuracy": 0.943650126156434,
+      "ece_raw": 0.16185303449237123,
+      "ece_calibrated": 0.011234239157715568,
+      "nll_raw": 0.417003613011559,
+      "nll_calibrated": 0.263593326316438,
+      "threshold": 0.91,
+      "accepted": 979,
+      "coverage": 0.8233809924306139,
+      "accepted_errors": 9,
+      "rejected_correct": 152,
+      "selective_accuracy": 0.9908069458631257,
+      "selective_accuracy_ci95": [
+        0.9826209688669602,
+        0.9951561215614468
+      ]
+    },
+    "own_test": {
+      "n": 534,
+      "accuracy": 1.0,
+      "ece_raw": 0.08832975929082762,
+      "ece_calibrated": 0.002610125591078649,
+      "nll_raw": 0.09311603593608636,
+      "nll_calibrated": 0.002622707928832916,
+      "threshold": 0.91,
+      "accepted": 533,
+      "coverage": 0.99812734082397,
+      "accepted_errors": 0,
+      "rejected_correct": 1,
+      "selective_accuracy": 1.0,
+      "selective_accuracy_ci95": [
+        0.9928440716963813,
+        1.0
+      ]
+    },
+    "own_test_angle": {
+      "n": 52,
+      "accuracy": 1.0,
+      "ece_raw": 0.11160001954329352,
+      "ece_calibrated": 0.00934211376268739,
+      "nll_raw": 0.12429836496280935,
+      "nll_calibrated": 0.00991308001873036,
+      "threshold": 0.91,
+      "accepted": 50,
+      "coverage": 0.9615384615384616,
+      "accepted_errors": 0,
+      "rejected_correct": 2,
+      "selective_accuracy": 1.0,
+      "selective_accuracy_ci95": [
+        0.9286499658256813,
+        1.0
+      ]
+    },
+    "own_test_covered": {
+      "n": 30,
+      "accuracy": 0.7333333333333333,
+      "ece_raw": 0.4117653066503759,
+      "ece_calibrated": 0.19106645622833499,
+      "nll_raw": 1.4738253196080526,
+      "nll_calibrated": 0.8911390350971924,
+      "threshold": 0.91,
+      "accepted": 5,
+      "coverage": 0.16666666666666666,
+      "accepted_errors": 0,
+      "rejected_correct": 17,
+      "selective_accuracy": 1.0,
+      "selective_accuracy_ci95": [
+        0.565508505247919,
+        1.0
+      ]
+    }
+  }
+}

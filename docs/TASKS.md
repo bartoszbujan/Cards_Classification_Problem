@@ -1179,8 +1179,8 @@ procedurą opartą na danych (cele C5, C9, B6).
 - [x] F8-T1 — Pomiar kalibracji (ECE, wykres niezawodności)
 - [x] F8-T2 — Temperature scaling
 - [x] F8-T3 — Testy kalibracji
-- [ ] F8-T4 — Krzywa ryzyko–pokrycie i wybór progu
-- [ ] F8-T5 — Porównanie miar niepewności
+- [x] F8-T4 — Krzywa ryzyko–pokrycie i wybór progu
+- [x] F8-T5 — Porównanie miar niepewności
 - [ ] F8-T6 — Próg w pipelinie
 - [ ] F8-T7 — Obsługa sytuacji błędnych
 - [ ] F8-T8 — Scenariusze praktyczne P5–P8

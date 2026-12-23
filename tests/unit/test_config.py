@@ -1,4 +1,5 @@
 import copy
+from dataclasses import replace
 
 import pytest
 import torch
@@ -33,7 +34,9 @@ def test_default_config():
     assert cfg.detector == "yolo_corners" and isinstance(cfg.detector_config, YoloConfig)
     assert cfg.classifier == "resnet18"
     # wartości domyślne w kodzie i w pliku nie mogą się rozjechać
-    assert cfg.pipeline == PipelineConfig()
+    assert replace(cfg.pipeline, decision=None) == PipelineConfig()
+    # próg i temperatura nie mają wartości domyślnych w kodzie, bo zależą od wag
+    assert cfg.pipeline.decision is not None and cfg.temperature != 1
 
 
 def test_detector_switched_by_name_only(data, weights):
@@ -73,6 +76,8 @@ def test_optional_sections_have_defaults(data):
     (("detector", "nmae"), "yolo", "nmae"),
     (("classifier", "name"), "vgg", "vgg"),
     (("classifier", "weights"), None, "weights"),
+    (("decision",), {"threshold": 1.5}, "threshold"),
+    (("decision",), {"threshold": 0.9, "measure": "entropia"}, "miara"),
     (("classifier", "temperature"), 0, "temperature"),
     (("classifier", "temperature"), "0.5", "temperature"),
     (("geometry", "enabled"), "nie", "geometry.enabled"),

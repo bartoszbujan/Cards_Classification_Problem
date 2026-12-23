@@ -7,6 +7,7 @@ from dataclasses import dataclass, field, replace
 import numpy as np
 
 from cardvision.classification.base import CardClassifier
+from cardvision.classification.selective import MEASURES
 from cardvision.detection.base import CardDetector, Detection
 from cardvision.geometry.corners import CornerConfig
 from cardvision.geometry.rectify import RectifiedCard, RectifyConfig, rectify
@@ -18,6 +19,20 @@ from cardvision.utils.timing import StageTimer
 
 
 @dataclass(frozen=True)
+class DecisionConfig:
+    """Próg pewności wyznaczony na walidacji (F8-T4)."""
+
+    threshold: float
+    measure: str = "max"
+
+    def __post_init__(self):
+        if isinstance(self.threshold, bool) or not 0 <= self.threshold <= 1:
+            raise ValueError(f"threshold musi być w [0, 1], jest {self.threshold}")
+        if self.measure not in MEASURES:
+            raise ValueError(f"nieznana miara {self.measure!r}; dostępne: {MEASURES}")
+
+
+@dataclass(frozen=True)
 class PipelineConfig:
     rectify_enabled: bool = True     # False - same cropy z ramek (porównanie w E5)
     top_k: int = 3
@@ -25,6 +40,7 @@ class PipelineConfig:
     corners: CornerConfig = field(default_factory=CornerConfig)
     rectify: RectifyConfig = field(default_factory=RectifyConfig)
     quality: QualityConfig = field(default_factory=QualityConfig)
+    decision: DecisionConfig | None = None   # bez progu karty zostają nieocenione
 
     def __post_init__(self):
         if self.top_k < 1:
