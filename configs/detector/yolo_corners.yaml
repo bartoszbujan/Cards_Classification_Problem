@@ -1,8 +1,8 @@
-# Inferencja detektora YOLO z narożnikami karty (src/cardvision/detection/yolo.py, F7-T12).
-# Parametry treningu są osobno, w yolo_n_pose_fans.yaml. Progi jak w yolo.yaml.
+# Inferencja detektora YOLO z narożnikami karty (src/cardvision/detection/yolo.py, F7-T12, F7-T13).
+# Parametry treningu są osobno, w yolo_n_pose_tilt.yaml. Progi jak w yolo.yaml.
 
 # kopia bez ścieżek lokalnych (scripts/export_weights.py), parametry sieci jak po treningu
-weights: models/detector/2026-12-22_f7-t12b_yolo-n-pose-v4_s42_2_release.pt
+weights: models/detector/2026-12-23_f7-t13_yolo-n-pose-tilt_s42_release.pt
 imgsz: 640                # jak w treningu
 # na 36 własnych zdjęciach (F5-T8) karty miały pewność >= 0.70, fałszywe <= 0.60; próg do
 # ustalenia na większym zbiorze własnym

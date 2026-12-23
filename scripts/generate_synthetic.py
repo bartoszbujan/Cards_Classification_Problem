@@ -8,6 +8,7 @@ z jedną klasą i ``scenes.jsonl`` z parametrami każdej sceny (do E10b/E10c i E
     python scripts/generate_synthetic.py --count 5000 --name v1
     python scripts/generate_synthetic.py --count 2000 --name v4_fans --seed 100000 --fans 1
     python scripts/generate_synthetic.py --count 150 --name f075_t37 --seed 300000 --focal 0.75 --tilt 37 37
+    python scripts/generate_synthetic.py --count 5000 --name v5 --any-direction --focal 0.7 1.6
 """
 
 from __future__ import annotations
@@ -107,7 +108,9 @@ def main() -> int:
     parser.add_argument("--name", default="v1", help="podkatalog w output_dir")
     parser.add_argument("--seed", type=int, help="ziarno zamiast wartości z konfiguracji")
     parser.add_argument("--fans", type=float, help="udział scen z wachlarzem zamiast wartości z konfiguracji")
-    parser.add_argument("--focal", type=float, help="ogniskowa / bok obrazu zamiast wartości z konfiguracji")
+    parser.add_argument("--focal", type=float, nargs="+", metavar="F",
+                        help="ogniskowa / bok obrazu zamiast wartości z konfiguracji; dwie liczby = zakres")
+    parser.add_argument("--any-direction", action="store_true", help="losowy kierunek pochylenia kamery")
     parser.add_argument("--tilt", type=float, nargs=2, metavar=("OD", "DO"),
                         help="zakres pochylenia kamery w stopniach zamiast wartości z konfiguracji")
     parser.add_argument("--rebuild-pool", action="store_true", help="zbuduj od nowa pulę kart detekcyjnych")
@@ -120,7 +123,11 @@ def main() -> int:
     if args.fans is not None:
         cfg["scene"].setdefault("fan", {})["prob"] = args.fans
     if args.focal is not None:
-        cfg["scene"]["focal"] = args.focal
+        if len(args.focal) > 2:
+            parser.error("--focal przyjmuje jedną albo dwie liczby")
+        cfg["scene"]["focal"] = args.focal if len(args.focal) == 2 else args.focal[0]
+    if args.any_direction:
+        cfg["scene"]["any_direction"] = True
     if args.tilt is not None:
         cfg["scene"]["tilt_deg"] = args.tilt
     synth_cfg = SynthConfig.from_dict(cfg["scene"])

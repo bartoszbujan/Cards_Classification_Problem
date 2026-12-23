@@ -1,0 +1,19 @@
+train:
+- C:/Users/Bartek/Desktop/Praca inżynierska/Cards_Classification_Problem/data/processed/detection_corners_v5/real/images/train
+- C:/Users/Bartek/Desktop/Praca inżynierska/Cards_Classification_Problem/data/processed/detection_corners_v5/v5/images
+- C:/Users/Bartek/Desktop/Praca inżynierska/Cards_Classification_Problem/data/processed/detection_corners_v5/v5_fans/images
+val:
+- C:/Users/Bartek/Desktop/Praca inżynierska/Cards_Classification_Problem/data/processed/detection_corners_v5/real/images/val
+- C:/Users/Bartek/Desktop/Praca inżynierska/Cards_Classification_Problem/data/processed/detection_corners_v5/v5_val/images
+test: C:/Users/Bartek/Desktop/Praca inżynierska/Cards_Classification_Problem/data/processed/detection_corners_v5/real/images/test
+nc: 1
+names:
+- card
+kpt_shape:
+- 4
+- 2
+kpt_oks_sigmas:
+- 0.05
+- 0.05
+- 0.05
+- 0.05

@@ -12,6 +12,7 @@ import cv2
 import numpy as np
 
 from cardvision.geometry.corners import order_corners
+from cardvision.geometry.pose import CardPose, card_pose
 from cardvision.labels import card_to_index
 
 # nominalne wymiary kart w mm (docs/DATASET.md)
@@ -46,41 +47,8 @@ class CardAnnotation:
                        approx=tuple(sorted((i - 2) % 4 + 1 for i in self.approx)))
 
 
-@dataclass(frozen=True)
-class CardPose:
-    camera_tilt: float   # stopnie: płaszczyzna karty względem płaszczyzny matrycy
-    view_angle: float    # stopnie: prosta aparat-karta względem prostopadłej do karty
-    error: float         # błąd odwzorowania narożników jako ułamek średniego boku
-
-
 def focal_pixels(focal_35mm: float, width: int, height: int) -> float:
     return focal_35mm * float(np.hypot(width, height)) / FULL_FRAME_DIAGONAL
-
-
-def card_pose(corners, image_size: tuple[int, int], focal: float,
-              card_size: tuple[float, float]) -> CardPose:
-    """Ustawienie karty względem aparatu bez zniekształceń i ze środkiem optycznym w środku kadru."""
-    pts = np.asarray(corners, np.float64).reshape(4, 2)
-    w, h = card_size
-    model = np.array([[-w, -h, 0], [w, -h, 0], [w, h, 0], [-w, h, 0]], np.float64) / 2
-    camera = np.array([[focal, 0, image_size[0] / 2], [0, focal, image_size[1] / 2], [0, 0, 1]])
-    _, rvecs, tvecs, _ = cv2.solvePnPGeneric(model, pts, camera, None, flags=cv2.SOLVEPNP_IPPE)
-    side = np.linalg.norm(pts - np.roll(pts, -1, axis=0), axis=1).mean()
-
-    best = None
-    for rvec, tvec in zip(rvecs, tvecs, strict=True):
-        rvec, tvec = cv2.solvePnPRefineLM(model, pts, camera, None, rvec, tvec)
-        projected = cv2.projectPoints(model, rvec, tvec, camera, None)[0].reshape(4, 2)
-        error = float(np.sqrt(((projected - pts) ** 2).sum(axis=1).mean()) / side)
-        if best is None or error < best[0]:
-            best = error, rvec, tvec.ravel()
-    error, rvec, tvec = best
-    normal = cv2.Rodrigues(rvec)[0][:, 2]
-
-    def angle(cosine: float) -> float:
-        return float(np.degrees(np.arccos(np.clip(abs(cosine), 0, 1))))
-
-    return CardPose(angle(normal[2]), angle(normal @ tvec / np.linalg.norm(tvec)), error)
 
 
 def make_annotation(card: str, clicks: Sequence[tuple[float, float]], approx: Sequence[bool],

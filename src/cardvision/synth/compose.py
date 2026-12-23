@@ -92,7 +92,8 @@ class SynthConfig:
     card_height: tuple[float, float] = (0.28, 0.65)   # wysokość karty na płaszczyźnie / bok obrazu
     min_box: float = 0.15             # najkrótszy dopuszczalny dłuższy bok ramki / bok obrazu
     tilt_deg: tuple[float, float] = (0.0, 60.0)       # pochylenie kamery od pionu
-    focal: float = 1.5                                # ogniskowa / bok obrazu
+    focal: tuple[float, float] = (1.5, 1.5)           # ogniskowa / bok obrazu
+    any_direction: bool = False       # losowy kierunek pochylenia; bez tego dalsza strona jest na dole
     max_occlusion: float = 0.5        # największa zasłonięta część karty
     max_attempts: int = 30            # prób ułożenia jednej karty
     corner_radius: float = 0.06       # promień zaokrąglenia / szerokość karty
@@ -122,6 +123,9 @@ class SynthConfig:
         for key in ("card_height", "tilt_deg"):
             if key in cfg:
                 cfg[key] = _pair(cfg[key])
+        if "focal" in cfg:
+            f = cfg["focal"]
+            cfg["focal"] = _pair(f if isinstance(f, (list, tuple)) else (f, f))
         if "cards_per_scene" in cfg:
             cfg["cards_per_scene"] = tuple(int(v) for v in cfg["cards_per_scene"])
         if "distractors" in cfg:
@@ -205,11 +209,13 @@ class Scene:
         return "".join(lines)
 
 
-def camera_homography(size: int, focal: float, tilt_deg: float, roll_deg: float) -> np.ndarray:
+def camera_homography(size: int, focal: float, tilt_deg: float, roll_deg: float,
+                      direction_deg: float = 0.0) -> np.ndarray:
     """Homografia widoku z góry na widok z kamery pochylonej o ``tilt_deg``.
 
     Obrót kamery wokół środka optycznego: ``K R K^-1``, gdzie R = obrót wokół osi
-    optycznej (``roll``) złożony z pochyleniem wokół osi poziomej.
+    optycznej (``roll``) złożony z pochyleniem wokół osi poziomej. Sam ``roll`` obraca stół,
+    więc dalsza strona jest zawsze na dole obrazu; ``direction_deg`` obraca gotowy widok (F7-T13).
     """
     f = focal * size
     c = size / 2
@@ -217,8 +223,17 @@ def camera_homography(size: int, focal: float, tilt_deg: float, roll_deg: float)
     t, r = np.deg2rad(tilt_deg), np.deg2rad(roll_deg)
     rx = np.array([[1, 0, 0], [0, np.cos(t), -np.sin(t)], [0, np.sin(t), np.cos(t)]])
     rz = np.array([[np.cos(r), -np.sin(r), 0], [np.sin(r), np.cos(r), 0], [0, 0, 1]])
-    h = k @ rx @ rz @ np.linalg.inv(k)
+    d = np.deg2rad(direction_deg)
+    rd = np.array([[np.cos(d), -np.sin(d), 0], [np.sin(d), np.cos(d), 0], [0, 0, 1]])
+    h = k @ rd @ rx @ rz @ np.linalg.inv(k)
     return h / h[2, 2]
+
+
+def max_tilt(focal: float, direction_deg: float) -> float:
+    """Największe pochylenie, przy którym w kadrze nie ma horyzontu (z zapasem 5 st.)."""
+    d = np.deg2rad(direction_deg)
+    reach = (abs(np.cos(d)) + abs(np.sin(d))) / 2   # od środka do rogu kadru w kierunku pochylenia
+    return 85.0 - float(np.degrees(np.arctan(reach / focal)))
 
 
 def project(h: np.ndarray, pts: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -389,7 +404,16 @@ class SceneComposer:
         rng = np.random.default_rng(seed)
         tilt = float(rng.uniform(*cfg.tilt_deg))
         roll = float(rng.uniform(0, 360))
-        h_cam = camera_homography(size, cfg.focal, tilt, roll)
+        focal, direction = cfg.focal[0], 0.0
+        if cfg.focal[1] > cfg.focal[0]:
+            focal = float(rng.uniform(*cfg.focal))
+        if cfg.any_direction:
+            direction = float(rng.uniform(0, 360))
+        lo, hi = cfg.tilt_deg
+        limit = max(max_tilt(focal, direction), lo)
+        if limit < hi:
+            tilt = lo + (tilt - lo) * (limit - lo) / (hi - lo)
+        h_cam = camera_homography(size, focal, tilt, roll, direction)
         h_cam_inv = np.linalg.inv(h_cam)
 
         # tło też leży na stole, więc przechodzi przez tę samą kamerę. Przy dużym pochyleniu
@@ -478,7 +502,9 @@ class SceneComposer:
             card.visible = round(float(v.sum()) / a, 4)
 
         image, photo = adjust_photometric(canvas.clip(0, 255).astype(np.uint8), rng, cfg.photometric)
-        params = {"focal": cfg.focal, "shadow": use_shadow, "shadow_strength": round(float(shadow_strength), 3),
+        params = {"focal": round(focal, 3), "shadow": use_shadow, "shadow_strength": round(float(shadow_strength), 3),
                   **{k: round(v, 3) for k, v in photo.items()}}
+        if cfg.any_direction:
+            params["direction_deg"] = round(direction, 2)
         return Scene(image, seed, round(tilt, 2), round(roll, 2), bg_name, requested, cards, params,
                      distractors)

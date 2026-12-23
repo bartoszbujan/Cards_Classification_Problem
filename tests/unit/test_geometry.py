@@ -9,6 +9,7 @@ import yaml
 from cardvision.detection.base import Detection
 from cardvision.detection.contour import ContourDetector
 from cardvision.geometry.corners import CornerConfig, card_angle, find_corners, order_corners
+from cardvision.geometry.pose import orient_by_shape
 from cardvision.geometry.rectify import RectifyConfig, crop_card, rectify, warp_card
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -239,16 +240,53 @@ def test_rectify_config_from_repo_yaml():
     assert cfg.size == (160, 224) and cfg.crop_margin == 0.05
 
 
-@pytest.mark.parametrize("kwargs", [{"size": (0, 10)}, {"crop_margin": 1.0}, {"crop_margin": -0.1}])
+@pytest.mark.parametrize("kwargs", [{"size": (0, 10)}, {"crop_margin": 1.0}, {"crop_margin": -0.1},
+                                    {"orient_focal": 0.0}, {"card_size": (63, 0)}])
 def test_rectify_config_rejects_invalid(kwargs):
     with pytest.raises(ValueError):
         RectifyConfig(**kwargs)
+
+
+def _tilted_card(tilt: float, spin: float, focal=1000.0, size=(1000, 1000)) -> np.ndarray:
+    """Narożniki karty 63x88 widzianej kamerą pochyloną o ``tilt`` stopni; bok 0-1 jest krótszy."""
+    a, t = np.radians(spin), np.radians(tilt)
+    card = np.array([[-31.5, -44], [31.5, -44], [31.5, 44], [-31.5, 44]])
+    x, y = (card @ np.array([[np.cos(a), np.sin(a)], [-np.sin(a), np.cos(a)]])).T
+    z = 400 - y * np.sin(t)
+    return np.stack([focal * x / z + size[0] / 2, focal * y * np.cos(t) / z + size[1] / 2], axis=1)
+
+
+def _short_side_first(found, true) -> bool:
+    shift = min(range(4), key=lambda k: np.abs(np.roll(found, k, axis=0) - true).max())
+    return shift % 2 == 0
+
+
+@pytest.mark.parametrize("tilt, spin", list(itertools.product((0, 25, 45, 60), (0, 20, 70, 90, 180))))
+@pytest.mark.parametrize("assumed", [750.0, 1000.0, 1500.0])
+def test_orientation_follows_card_shape(tilt, spin, assumed):
+    true = _tilted_card(tilt, spin)
+    found = orient_by_shape(order_corners(true), (1000, 1000), assumed, (63.0, 88.0))
+    assert _short_side_first(found, true)
+    assert not _short_side_first(order_corners(_tilted_card(60, 0)), _tilted_card(60, 0))
+
+
+def test_rectify_orients_steep_card_only_when_enabled():
+    true = _tilted_card(60, 0)
+    detection = Detection((*true.min(axis=0), *true.max(axis=0)), 0.9, corners=true)
+    image = np.zeros((1000, 1000, 3), np.uint8)
+    assert not _short_side_first(rectify(image, detection, RectifyConfig(orient_focal=None)).corners, true)
+    result = rectify(image, detection, RectifyConfig(orient_focal=1.0))
+    assert _short_side_first(result.corners, true)
+    assert np.allclose(result.corners, true)   # bok położony wyżej zostaje u góry wycinka
 
 
 # odtworzenie karty zniekształconej znaną homografią (F3-T8)
 
 CARD_W, CARD_H = 200, 280
 OUT = (160, 224)
+# czworokąty niżej są umowne: "perspektywa_bok" nie jest możliwym widokiem karty 63x88, więc wybór
+# orientacji według kształtu słusznie by ją obrócił; tu sprawdzana jest sama homografia
+PLAIN = RectifyConfig(orient_focal=None)
 
 # czworokąty, na które rzutowana jest karta (TL, TR, BR, BL) - obrót, skos, silna perspektywa
 KNOWN_QUADS = {
@@ -319,7 +357,7 @@ def test_known_homography_is_recovered(quad_name):
     scene, dst, h_known = _project(quad_name)
     contour = _scene_contour(scene)
     bbox = tuple(contour.min(axis=0)) + tuple(contour.max(axis=0))
-    _assert_recovered(rectify(scene, Detection(bbox, 1.0, contour=contour)), dst, h_known)
+    _assert_recovered(rectify(scene, Detection(bbox, 1.0, contour=contour), PLAIN), dst, h_known)
 
 
 @pytest.mark.parametrize("quad_name", list(KNOWN_QUADS))
@@ -329,7 +367,7 @@ def test_known_homography_is_recovered_through_detector(quad_name):
     scene, dst, h_known = _project(quad_name)
     dets = ContourDetector().detect(scene)
     assert len(dets) == 1
-    _assert_recovered(rectify(scene, dets[0]), dst, h_known)
+    _assert_recovered(rectify(scene, dets[0], PLAIN), dst, h_known)
 
 
 @pytest.mark.parametrize("quad_name", ["poziomo", "poziomo_perspektywa"])

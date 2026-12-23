@@ -12,6 +12,10 @@
     "models/detector/2026-12-22_f7-t12b_yolo-n-pose-v4_s42_2_release.pt": {
       "sha256": "65cff0c95336f017a8f7639bfa41c676b8f8aba47a12552767f399b0b188664f",
       "size": 5956033
+    },
+    "models/detector/2026-12-23_f7-t13_yolo-n-pose-tilt_s42_release.pt": {
+      "sha256": "d7ace16cd81bdaa2692916236ad8a22d7f23348f8a508cf13da6b15d2979cb1d",
+      "size": 5955144
     }
   }
 }

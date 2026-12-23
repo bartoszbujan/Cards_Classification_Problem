@@ -1,0 +1,51 @@
+model:
+  weights: yolo26n-pose.pt
+  ultralytics_version: 8.4.236
+data:
+  real: data/processed/detection_corners_v5/real
+  synthetic:
+  - data/processed/detection_corners_v5/v5
+  - data/processed/detection_corners_v5/v5_fans
+  val_synthetic:
+  - data/processed/detection_corners_v5/v5_val
+keypoints:
+  shape:
+  - 4
+  - 2
+  sigma: 0.05
+train:
+  imgsz: 640
+  epochs: 100
+  patience: 20
+  batch: 16
+  workers: 1
+  optimizer: SGD
+  lr0: 0.01
+  cos_lr: false
+  amp: true
+  cache: false
+  seed: 42
+  deterministic: true
+augment:
+  fliplr: 0.0
+  flipud: 0.0
+  hsv_h: 0.01
+  hsv_s: 0.5
+  hsv_v: 0.4
+  degrees: 0.0
+  perspective: 0.0
+  shear: 0.0
+  translate: 0.1
+  scale: 0.5
+  mosaic: 1.0
+  close_mosaic: 10
+  mixup: 0.0
+  cutmix: 0.0
+  copy_paste: 0.0
+albumentations:
+- name: Blur
+  p: 0.01
+- name: MedianBlur
+  p: 0.01
+- name: CLAHE
+  p: 0.01

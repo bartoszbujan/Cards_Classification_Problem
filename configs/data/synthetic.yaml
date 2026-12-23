@@ -35,7 +35,10 @@ scene:
   # po dalszej stronie kadru miały ~20 px, czego w zbiorze rzeczywistym nie ma
   min_box: 0.15
   tilt_deg: [0, 60]
-  focal: 1.5              # ogniskowa jako wielokrotność boku obrazu
+  focal: 1.5              # ogniskowa jako wielokrotność boku obrazu; w v5 zakres 0,7-1,6 (--focal)
+  # w v2-v4 dalsza strona stołu jest zawsze na dole obrazu i detektor nauczył się tego kierunku;
+  # w v5 kierunek losowy (--any-direction, F7-T13)
+  any_direction: false
   # w v2 było 0,5; w wachlarzu widać ok. 1/4 karty i takie karty detektor pomijał (F5-T8)
   max_occlusion: 0.75
   max_attempts: 30

@@ -451,6 +451,15 @@ wachlarzy nadal daje sceny `v3` (sprawdzone 25 scen, identyczne).
 `scripts/export_corners.py` zapisuje etykiety z czterema narożnikami karty, także zasłoniętymi.
 Zdjęcia rzeczywiste mają tylko ramki, więc ich narożniki są oznaczone jako brakujące.
 
+### Wersja `v5` — kierunek pochylenia i ogniskowa (`F7-T13`)
+
+W scenach `v2`–`v4` dalsza strona stołu jest zawsze na dole obrazu, a ogniskowa stała (1,5 boku).
+Detektor nauczył się tego kierunku i na zdjęciach pod kątem przekaszał narożniki (`EXPERIMENTS.md`).
+W `v5` kierunek pochylenia jest losowy (0–360°), a ogniskowa losowana z 0,7–1,6; pochylenie jest
+ograniczane tak, żeby w kadrze nie było horyzontu. Reszta ustawień, ziarna i liczby scen jak
+w `v3` i `v4`: `v5` (5000), `v5_fans` (2000) do treningu, `v5_val` (400) do walidacji.
+Bez nowych opcji generator nadal daje sceny `v3` (sprawdzone 25 scen, identyczne).
+
 **Ograniczenia:** przedmioty są w większości rysowane, więc różnią się od zdjęć kart także
 fakturą; brak odblasków, głębi ostrości i rozmycia ruchu; cień jest przybliżeniem
 (rozmyta maska karty z przesunięciem). Wycinki ze zbioru klasyfikacyjnego obejmują wiele
@@ -574,6 +583,12 @@ python scripts/inspect_synthetic.py data/synthetic/v3 --sample 50
 python scripts/generate_synthetic.py --count 2000 --name v4_fans --seed 100000 --fans 1
 python scripts/generate_synthetic.py --count 400 --name v4_val --seed 1000000 --fans 0.4
 python scripts/export_corners.py --synthetic v3 v4_fans --val v4_val
+
+# 6. sceny z losowym kierunkiem pochylenia (F7-T13)
+python scripts/generate_synthetic.py --count 5000 --name v5 --any-direction --focal 0.7 1.6
+python scripts/generate_synthetic.py --count 2000 --name v5_fans --seed 100000 --fans 1 --any-direction --focal 0.7 1.6
+python scripts/generate_synthetic.py --count 400 --name v5_val --seed 1000000 --fans 0.4 --any-direction --focal 0.7 1.6
+python scripts/export_corners.py --synthetic v5 v5_fans --val v5_val --output data/processed/detection_corners_v5
 ```
 
 Sumy kontrolne archiwów:

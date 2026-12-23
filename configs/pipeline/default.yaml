@@ -5,7 +5,7 @@ device: null              # null = GPU, jeśli jest; np. cpu, cuda
 top_k: 3                  # liczba najbardziej prawdopodobnych kart w wyniku
 
 detector:
-  # yolo_corners (z narożnikami, F7-T12) | yolo (same ramki, F5-T8) | contour
+  # yolo_corners (z narożnikami, F7-T12 i F7-T13) | yolo (same ramki, F5-T8) | contour
   name: yolo_corners
   # parametry domyślnie z configs/detector/<name>.yaml; inny plik: klucz config
 
@@ -31,6 +31,11 @@ geometry:
     size: [160, 224]          # [szerokość, wysokość] wycinka karty
     crop_margin: 0.05         # margines cropu awaryjnego (ułamek boku ramki)
     pad_value: 114
+    # orientacja według proporcji karty, bo przy dużym kącie krótszy bok na zdjęciu bywa dłuższym
+    # bokiem karty (F7-T13). Ogniskowa / dłuższy bok obrazu; na S15 dla 0.75, 1.0 i 1.5
+    # poprawnych było 49, 51 i 51 z 52. null = wyłączone
+    orient_focal: 1.0
+    card_size: [63, 88]
 
 quality:
   # wartości startowe z pomiaru na 39 wycinkach zdjęć własnych (F3-T9). Ostrość względem

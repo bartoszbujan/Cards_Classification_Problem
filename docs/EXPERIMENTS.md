@@ -19,6 +19,7 @@ i nie służą do porównań.
 | F6-T5 | 2026-12-20 | — (przebieg kontrolny całego pipeline'u, zbiór detekcyjny val) | 317/317 kart znalezionych, 273 poprawnie rozpoznane (86,1%); bez prostowania 259 (81,7%) | pipeline działa; prostowana tylko 36% kart | `scripts/evaluate_pipeline.py` |
 | F7-T10 | 2026-12-22 | zbiór: publiczny kontra własny (jedno ziarno, przebieg kontrolny) | klasyfikator: publiczny test 94,4%, własne całe karty 534/534, zasłonięte 22/30; cały potok: całe 523/534 (97,9%), zasłonięte 7/30 | klasyczne talie rozpoznawane bezbłędnie z dobrych wycinków; słabe miejsca to prostowanie i karty zasłonięte | `experiments/2026-12-17_f4-t9_resnet18_s42/`, `experiments/2026-12-22_f7-t10_pipeline-own/` |
 | F7-T12 | 2026-12-22 | detektor z narożnikami karty (a), dodatkowe wachlarze w scenach (b) | własny `test`: zasłonięte 7/30 → 21/30, całe 523/534 → 530/534; czas 143 → 57 ms | główną przyczyną błędów na zasłoniętych kartach były narożniki; do systemu wybrany wariant b | `experiments/2026-12-22_f7-t12a_yolo-n-pose-v3_s42/`, `experiments/2026-12-22_f7-t12b_yolo-n-pose-v4_s42_2/`, `experiments/2026-12-22_f7-t12_pipeline-own/` |
+| F7-T13 | 2026-12-23 | sceny z losowym kierunkiem pochylenia i ogniskową; orientacja karty według proporcji 63x88 | zdjęcia pod kątem (S16): 42/52 → 50/52, mediana błędu narożników 4,9% → 1,4%; publiczny `val`: 306 → 312 z 317 | dwie przyczyny: stały kierunek perspektywy w scenach i zły wybór krótszego boku karty; obie poprawki w systemie | `experiments/2026-12-23_f7-t13_yolo-n-pose-tilt_s42/`, `experiments/2026-12-23_f7-t13_pipeline-own/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -418,7 +419,7 @@ Odtworzenie: `scripts/train_detector.py --config configs/detector/yolo_n_pose_fa
 `scripts/evaluate_pipeline.py --split-file data/splits/own_scenes_v1.json --split test`,
 `scripts/evaluate_corners.py --split test`. Poprzedni detektor: `detector.name: yolo`.
 
-## F7-T13 — zdjęcia pod kątem (w toku)
+## F7-T13 — zdjęcia pod kątem
 
 ### Ogniskowa w scenach syntetycznych
 
@@ -465,3 +466,65 @@ detektor odtwarza ją w całości, wartość ujemna, że widzi perspektywę w pr
 - Zdjęcia z góry (`tune`) nie zależą od obrotu: 1,6% i 1,5%.
 - Kąt >45° był planowany na ok. 55°, wyszło 44-47° (policzone z narożników).
 - Sesja S16 (`test_angle`) nie była używana.
+
+### Detektor uczony na scenach v5
+
+`configs/detector/yolo_n_pose_tilt.yaml`: losowy kierunek pochylenia i ogniskowa 0,7-1,6, poza danymi
+wszystko jak w F7-T12 (wariant b). 100 epok, 6684 s, najlepsza epoka 100. Obie zmiany scen w jednym
+treningu, więc ich wpływ nie jest rozdzielony. Mierzone na tych samych zdjęciach:
+
+| Pomiar | F7-T12 | v5 |
+|---|---|---|
+| S15, mediana błędu narożników | 4,8% | **1,4%** |
+| S15, błąd < 2% / < 5% (z 52) | 0 / 27 | 35 / 48 |
+| S15, znalezione / poprawne (z 52) | 52 / 45 | 52 / 44 |
+| `tune`, całe: poprawne, mediana błędu | 60/60, 1,6% | 60/60, 1,1% |
+| `tune`, zasłonięte: znalezione / poprawne (z 20) | 15 / 14 | 15 / 14 |
+| `tune`, zasłonięte: błąd < 5% (z 20) | 15 | 11 |
+| publiczny `val`, znalezione / poprawne (z 317) | 317 / 306 | 317 / 312 |
+| publiczny `val`, fałszywe detekcje | 5 | 0 |
+
+Na S15 obróconych o 90, 180 i 270° mediana błędu wynosi teraz 1,3-1,6%, więc kierunek nie ma znaczenia.
+
+### Karty obrócone o 90° przed klasyfikacją
+
+Mimo lepszych narożników liczba poprawnych kart na S15 nie wzrosła. Na wycinkach z ręcznych narożników
+klasyfikator ma 52/52. `order_corners` przyjmuje, że krótszy bok na zdjęciu to krótszy bok karty, a przy
+dużym kącie jest odwrotnie: 19 z 52 kart było prostowanych z obrotem o 90°, w tym wszystkie 8 błędnych.
+
+| Wybór orientacji | S15 (z 52) | `tune` (z 75 znalezionych) | `val` (z 317) |
+|---|---|---|---|
+| krótszy bok na zdjęciu (obecnie) | 44 | 74 | 312 |
+| pewniejsza z dwóch klasyfikacji | 52 | 71 | nie mierzono |
+| lepsze dopasowanie do karty 63x88, ogniskowa 0,75 / 1,0 / 1,5 | 49 / 51 / 51 | 74 / 74 / 74 | 312 / 312 / 312 |
+
+Dopasowanie geometryczne nie zepsuło żadnej karty. Do potoku weszło z ogniskową 1,0
+(`geometry.rectify.orient_focal`), bo na dowolnym zdjęciu ogniskowa nie jest znana.
+
+### Pomiar końcowy na S16 (jednorazowy)
+
+Sesja nie służyła do żadnej decyzji; trzy warianty ustalone przed pomiarem. 52 całe karty na 6 zdjęciach.
+
+| Pomiar | przed (F7-T12) | nowy detektor | nowy detektor i orientacja |
+|---|---|---|---|
+| poprawne | 42/52 (80,8%; 68,1–89,2%) | 40/52 (76,9%; 63,9–86,3%) | **50/52 (96,2%; 87,0–98,9%)** |
+| w tym pochylenie 22-23° / 38-39° / 44-46° | 18/18, 13/17, 11/17 | 18/18, 12/17, 10/17 | 18/18, 16/17, 16/17 |
+| znalezione | 52/52 | 52/52 | 52/52 |
+| mediana błędu narożników | 4,9% | 1,4% | 1,4% |
+| błąd < 2% / < 5% | 1 / 28 | 39 / 51 | 39 / 51 |
+| fałszywe detekcje | 0 | 0 | 0 |
+
+- Sam nowy detektor nie zwiększa liczby poprawnych kart; dopiero właściwa orientacja daje efekt.
+- Dwa pozostałe błędy mają niską pewność: 2♦ jako A♦ (0,28) i 3♦ jako 4♦ (0,25).
+- Po pomiarze na S16 nic nie zmieniano.
+
+### Ograniczenia
+
+- 6 zdjęć, jedna talia, tło i lampa jak w S15; pochylenie najwyżej 47°, choć planowane było ok. 55°.
+- Losowy kierunek i losowa ogniskowa weszły w jednym treningu, więc ich wpływ nie jest rozdzielony.
+- Na `tune` spadła dokładność narożników kart zasłoniętych (błąd < 5%: 15 → 11 z 20), bez wpływu na
+  liczbę rozpoznanych.
+- Nowej konfiguracji nie mierzono na `test` (S01-S12); wyniki z F7-T12 dotyczą poprzedniego detektora.
+
+Odtworzenie: `scripts/evaluate_pipeline.py --split-file data/splits/own_scenes_v2.json --split test_angle`,
+`scripts/evaluate_corners.py --split test_angle`. Wyniki: `experiments/2026-12-23_f7-t13_pipeline-own/`.

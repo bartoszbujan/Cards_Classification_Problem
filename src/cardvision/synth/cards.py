@@ -102,7 +102,8 @@ def extract_detection_cards(image: np.ndarray, boxes: tuple[Box, ...], detector:
     Zwraca listę (klasa z anotacji, wycinek BGR).
     """
     h, w = image.shape[:2]
-    cfg = RectifyConfig(size=size)
+    # bez wyboru orientacji, żeby pula kart była taka sama jak w v2-v5
+    cfg = RectifyConfig(size=size, orient_focal=None)
     out = []
     for box in boxes:
         x0, y0, x1, y1 = _box_to_pixels(box, w, h)

@@ -9,6 +9,7 @@ import numpy as np
 
 from cardvision.detection.base import Detection
 from cardvision.geometry.corners import CornerConfig, find_corners, order_corners
+from cardvision.geometry.pose import orient_by_shape
 from cardvision.preprocessing.basic import letterbox
 
 # warpPerspective nie ma interpolacji uśredniającej, więc przy dużym zmniejszeniu
@@ -21,18 +22,28 @@ class RectifyConfig:
     size: tuple[int, int] = (160, 224)   # (szerokość, wysokość) wycinka, proporcja ~1:1,4
     crop_margin: float = 0.05            # margines cropu awaryjnego jako ułamek boku ramki
     pad_value: int = 114                 # tło letterboxu w cropie awaryjnym
+    # wybór orientacji według kształtu karty (F7-T13): ogniskowa jako ułamek dłuższego boku obrazu;
+    # None - o orientacji decyduje krótszy bok na zdjęciu
+    orient_focal: float | None = 1.0
+    card_size: tuple[float, float] = (63.0, 88.0)   # mm, liczy się tylko proporcja
 
     def __post_init__(self):
         if len(self.size) != 2 or min(self.size) < 1:
             raise ValueError(f"Nieprawidłowy rozmiar {self.size}")
         if not 0 <= self.crop_margin < 1:
             raise ValueError(f"crop_margin musi być w [0, 1), jest {self.crop_margin}")
+        if self.orient_focal is not None and not self.orient_focal > 0:
+            raise ValueError(f"orient_focal musi być > 0, jest {self.orient_focal}")
+        if len(self.card_size) != 2 or min(self.card_size) <= 0:
+            raise ValueError(f"Nieprawidłowe wymiary karty {self.card_size}")
 
     @classmethod
     def from_dict(cls, cfg: dict) -> RectifyConfig:
         cfg = dict(cfg)
         if "size" in cfg:
             cfg["size"] = tuple(int(v) for v in cfg["size"])
+        if "card_size" in cfg:
+            cfg["card_size"] = tuple(float(v) for v in cfg["card_size"])
         return cls(**cfg)
 
 
@@ -105,6 +116,10 @@ def rectify(image: np.ndarray, detection: Detection, config: RectifyConfig | Non
             quad_corners, method = quad.corners, quad.method
 
     if quad_corners is not None:
+        # min_area_rect nie niesie informacji o perspektywie
+        if cfg.orient_focal is not None and method == "polygon":
+            h, w = image.shape[:2]
+            quad_corners = orient_by_shape(quad_corners, (w, h), cfg.orient_focal * max(w, h), cfg.card_size)
         out, homography = warp_card(image, quad_corners, cfg.size)
         return RectifiedCard(out, True, method, np.asarray(quad_corners, np.float64), homography)
     return RectifiedCard(crop_card(image, detection.bbox, cfg), False, "crop", None, None)

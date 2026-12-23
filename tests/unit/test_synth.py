@@ -67,6 +67,27 @@ def test_tilt_shrinks_far_side():
     assert top != pytest.approx(bottom, rel=0.05)
 
 
+@pytest.mark.parametrize("direction, near", [(0, (0, -1)), (90, (1, 0)), (180, (0, 1)), (270, (-1, 0))])
+def test_direction_moves_the_near_side(direction, near):
+    for roll in (0, 130):
+        h = camera_homography(640, 0.75, 40.0, roll, direction)
+        ends = 320 + np.array([near, np.negative(near)]) * 200.0
+        table, _ = project(np.linalg.inv(h), ends)
+        _, w = project(h, table)
+        assert 0 < w[0] < w[1]
+
+
+def test_scenes_have_all_directions_and_no_horizon():
+    composer = make_composer(focal=[0.7, 1.6], any_direction=True, cards_per_scene=[1, 1])
+    scenes = [composer.compose(seed) for seed in range(40)]
+    assert {int(s.params["direction_deg"] // 90) for s in scenes} == {0, 1, 2, 3}
+    frame = np.array([[0.0, 0.0], [320.0, 0.0], [320.0, 320.0], [0.0, 320.0]])
+    for s in scenes:
+        h = camera_homography(320, s.params["focal"], s.tilt_deg, s.roll_deg, s.params["direction_deg"])
+        _, w = project(np.linalg.inv(h), frame)
+        assert (w > 0).all()
+
+
 def test_background_covers_visible_table():
     assert background_region(np.eye(3), 640) == pytest.approx((0, 0, 640))
     h_inv = np.linalg.inv(camera_homography(640, 1.5, 60.0, 30.0))
