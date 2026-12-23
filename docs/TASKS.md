@@ -1176,7 +1176,7 @@ procedurą opartą na danych (cele C5, C9, B6).
 
 ### Postęp
 
-- [ ] F8-T1 — Pomiar kalibracji (ECE, wykres niezawodności)
+- [x] F8-T1 — Pomiar kalibracji (ECE, wykres niezawodności)
 - [ ] F8-T2 — Temperature scaling
 - [ ] F8-T3 — Testy kalibracji
 - [ ] F8-T4 — Krzywa ryzyko–pokrycie i wybór progu

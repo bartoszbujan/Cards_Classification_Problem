@@ -1,0 +1,4 @@
+# Pomiar kalibracji klasyfikatora (scripts/calibrate.py, F8, E9)
+
+split: val        # część, na której mierzona jest kalibracja; nigdy testowa
+n_bins: 10        # koszyki równej szerokości dla ECE i wykresu niezawodności
