@@ -55,7 +55,7 @@ pomiary** — do planowania sesji, nie do raportowania.
 | F4 | Klasyfikator kart | 14–18 h | **ukończona** | rdzeń tematu pracy; ResNet18, val accuracy 94,3% |
 | F5 | Detektor YOLO | 12–16 h | **ukończona** | recall 77/79 na 36 własnych zdjęciach, `YoloDetector` spełnia kontrakt; detektor: YOLO26n |
 | **F6** | **Integracja end-to-end** | 13–16 h | **ukończona** | **kamień milowy: MVP**; scenariusze P1–P3: 48/48 kart, P4 (karty nachodzące): 4/10; wydanie `v0.1-mvp` |
-| F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) + 5 h (F7-T13) | w toku | plan 13 sesji gotowy (F7-T1), wykonane wszystkie sesje (F7-T2–T4), 92 zdjęcia zaimportowane i opisane (F7-T5–T6); wszystkie zadania wykonane, w F7-T13 doszły sesje S15 i S16 |
+| F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) + 5 h (F7-T13) | **ukończona** | kryterium: każda z 52 klas w `test`, metadane kompletne — spełnione; 104 zdjęcia, 748 kart; `test`: całe 534/534, zasłonięte 19/30; zdjęcia pod kątem (S16): 50/52 |
 | F8 | Confidence, kalibracja, obsługa błędów | 10–12 h | nierozpoczęta | |
 | F9 | Eksperymenty klasyfikacji (E1–E4, E8) | 20–26 h | nierozpoczęta | |
 | F10 | Eksperymenty systemowe (E5–E7, E9–E12) | 20–26 h | nierozpoczęta | |
