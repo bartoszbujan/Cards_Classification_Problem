@@ -16,6 +16,7 @@ from cardvision.classification.models import build_model
 from cardvision.config import build_pipeline, load_config
 from cardvision.detection.yolo import YoloConfig
 from cardvision.io.writers import CSV_FIELDS, draw_result, write_image
+from cardvision.pipeline.checks import WARN_NO_CARDS
 from cardvision.utils.experiment import REPO_ROOT
 
 IMAGES = {
@@ -67,7 +68,7 @@ def predict(tmp_path):
 def test_image_without_cards(pipeline, name):
     image = IMAGES[name]
     result = pipeline.process(image)
-    assert result.cards == ()
+    assert result.cards == () and result.warnings == (WARN_NO_CARDS,)
     assert result.image_size == (image.shape[1], image.shape[0])
     assert json.loads(result.to_json())["cards"] == []
     np.testing.assert_array_equal(draw_result(image, result), image)

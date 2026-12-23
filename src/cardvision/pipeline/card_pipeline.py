@@ -13,6 +13,8 @@ from cardvision.geometry.corners import CornerConfig
 from cardvision.geometry.rectify import RectifiedCard, RectifyConfig, rectify
 from cardvision.geometry.segment import SegmentConfig, add_contour
 from cardvision.labels import index_to_card
+from cardvision.pipeline.checks import (WARN_NO_CARDS, WARN_UNCERTAIN, CheckConfig,
+                                        layout_warnings)
 from cardvision.pipeline.result import CardResult, CardStatus, FrameResult
 from cardvision.preprocessing.quality import QualityConfig, assess
 from cardvision.utils.timing import StageTimer
@@ -45,6 +47,7 @@ class PipelineConfig:
     corners: CornerConfig = field(default_factory=CornerConfig)
     rectify: RectifyConfig = field(default_factory=RectifyConfig)
     quality: QualityConfig = field(default_factory=QualityConfig)
+    checks: CheckConfig = field(default_factory=CheckConfig)
     decision: DecisionConfig | None = None   # bez progu karty zostają nieocenione
 
     def __post_init__(self):
@@ -78,6 +81,7 @@ class CardPipeline:
 
     def process(self, image: np.ndarray, source: str | None = None) -> FrameResult:
         """Rozpoznaje karty na obrazie BGR uint8; kolejność kart jak w wyniku detektora."""
+        h, w = image.shape[:2]
         timer = StageTimer()
         with timer.stage("detekcja"):
             detections = self.detector.detect(image)
@@ -85,6 +89,8 @@ class CardPipeline:
             crops = [self._rectify(image, d) for d in detections]
         with timer.stage("jakość"):
             quality = [assess(c.image, self.config.quality) for c in crops]
+            layout = layout_warnings([d.bbox for d in detections], [c.corners for c in crops],
+                                     (w, h), self.config.checks)
         with timer.stage("klasyfikacja"):
             probs = self.classifier.predict([c.image for c in crops])
 
@@ -94,8 +100,11 @@ class CardPipeline:
         cards = [
             CardResult(bbox=d.bbox, det_confidence=d.det_confidence, top_k=self._top_k(p),
                        rectified=c.rectified, corners=c.corners, status=status,
-                       score=score, warnings=q.warnings)
-            for d, c, q, p, (status, score) in zip(detections, crops, quality, probs, assessed)
+                       score=score, warnings=(
+                           *((WARN_UNCERTAIN,) if status is CardStatus.UNCERTAIN else ()),
+                           *position, *q.warnings))
+            for d, c, q, position, p, (status, score)
+            in zip(detections, crops, quality, layout, probs, assessed)
         ]
-        h, w = image.shape[:2]
-        return FrameResult((w, h), cards, timer.times_ms, source=source)
+        return FrameResult((w, h), cards, timer.times_ms, source=source,
+                           warnings=() if cards else (WARN_NO_CARDS,))

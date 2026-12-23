@@ -53,3 +53,10 @@ quality:
   # <= 0,024. Jasność: oryginały >= 107, przyciemnione do 30% <= 62
   min_sharpness: 0.12     # wariancja laplasjanu / wariancja jasności wycinka 160x224
   min_brightness: 70      # średnia jasność wycinka, 0-255
+
+checks:
+  # ostrzeżenia o położeniu kart (F8-T7); nie zmieniają statusu karty.
+  # Ucięte karty na val: ramka najwyżej 0,0007 od krawędzi, najbliższa cała: 0,0022
+  edge_margin: 0.002      # ułamek boku obrazu
+  # wspólne pole obrysów / pole mniejszej karty; na tune karty osobno: 0, zasłonięte: >= 0,048
+  max_overlap: 0.03

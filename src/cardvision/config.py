@@ -20,6 +20,7 @@ from cardvision.geometry.corners import CornerConfig
 from cardvision.geometry.rectify import RectifyConfig
 from cardvision.geometry.segment import SegmentConfig
 from cardvision.pipeline.card_pipeline import CardPipeline, DecisionConfig, PipelineConfig
+from cardvision.pipeline.checks import CheckConfig
 from cardvision.preprocessing.quality import QualityConfig
 from cardvision.utils.experiment import REPO_ROOT
 
@@ -92,7 +93,7 @@ def _choose(name: Any, known, where: str) -> str:
 def parse_config(data: Any) -> SystemConfig:
     """Waliduje wczytany YAML; nie wczytuje wag, więc działa też bez pobranych modeli."""
     data = _section(data, "konfiguracja", required=("detector", "classifier"),
-                    optional=("device", "top_k", "geometry", "quality", "decision"))
+                    optional=("device", "top_k", "geometry", "quality", "checks", "decision"))
     device = data.get("device")
     if device is not None and not isinstance(device, str):
         raise ConfigError(f"device: oczekiwano nazwy urządzenia, np. cpu, jest {device!r}")
@@ -132,6 +133,7 @@ def parse_config(data: Any) -> SystemConfig:
         corners=_build(lambda d: CornerConfig(**d), geo.get("corners"), "geometry.corners"),
         rectify=_build(RectifyConfig.from_dict, geo.get("rectify"), "geometry.rectify"),
         quality=_build(lambda d: QualityConfig(**d), data.get("quality"), "quality"),
+        checks=_build(lambda d: CheckConfig(**d), data.get("checks"), "checks"),
         decision=decision)
     return SystemConfig(det_name, det_config, clf_name, str(clf["weights"]),
                         float(temperature), device, pipeline)

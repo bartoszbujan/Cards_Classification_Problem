@@ -44,7 +44,12 @@ def test_uncertain_card_shows_two_hypotheses(predict):
     card = CardResult((1, 1, 20, 30), 0.9, (("6D", 0.53), ("9D", 0.31), ("8D", 0.1)),
                       rectified=True, status="niepewna", score=0.22)
     text = predict.describe(FrameResult((40, 40), [card], source="a.png"))
-    assert "niepewna: 6D 53.0% / 9D 31.0%" in text and "8D" not in text
+    assert "6D 53.0% / 9D 31.0%" in text and "8D" not in text
+
+
+def test_image_warning_is_printed(predict):
+    text = predict.describe(FrameResult((40, 40), source="a.png", warnings=["nie wykryto kart"]))
+    assert "a.png: kart 0 (nie wykryto kart)" in text
 
 
 def test_directory_keeps_structure(predict, photos, tmp_path):

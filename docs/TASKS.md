@@ -1182,7 +1182,7 @@ procedurą opartą na danych (cele C5, C9, B6).
 - [x] F8-T4 — Krzywa ryzyko–pokrycie i wybór progu
 - [x] F8-T5 — Porównanie miar niepewności
 - [x] F8-T6 — Próg w pipelinie
-- [ ] F8-T7 — Obsługa sytuacji błędnych
+- [x] F8-T7 — Obsługa sytuacji błędnych
 - [ ] F8-T8 — Scenariusze praktyczne P5–P8
 
 ### Zadania
@@ -1236,8 +1236,8 @@ procedurą opartą na danych (cele C5, C9, B6).
 #### F8-T7 — Obsługa sytuacji błędnych · 2 h
 - **Cel:** reakcje systemu z katalogu w sekcji 9.6.
 - **Kroki:** brak kart, karta na krawędzi kadru, nachodzenie, słabe światło, rozmycie,
-  obiekt niebędący kartą, brak wag modelu — każda sytuacja z jednoznacznym komunikatem
-  w `FrameResult.warnings`.
+  obiekt niebędący kartą, brak wag modelu — każda sytuacja z jednoznacznym komunikatem:
+  dotyczącym obrazu w `FrameResult.warnings`, dotyczącym karty w `CardResult.warnings`.
 - **Rezultat:** obsługa w pipelinie + testy.
 - **Gotowe, gdy:** każda sytuacja z tabeli ma test lub scenariusz praktyczny.
 - **Zależy od:** F8-T6, F3-T9

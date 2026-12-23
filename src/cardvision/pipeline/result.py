@@ -34,7 +34,7 @@ class CardResult:
     score:      wartość porównana z progiem pewności (np. margines), jeśli był
     rectified:  False, gdy wycinek powstał bez korekcji perspektywy
     corners:    (4, 2) - narożniki użyte do prostowania, jeśli były
-    warnings:   uwagi o jakości wycinka
+    warnings:   uwagi o rozpoznaniu, położeniu karty i jakości wycinka
     """
 
     bbox: tuple[float, float, float, float]
@@ -117,6 +117,7 @@ class FrameResult:
 
     image_size:  (szerokość, wysokość) obrazu oryginalnego
     times_ms:    czasy etapów ze ``StageTimer``
+    warnings:    uwagi do całego obrazu; dotyczące jednej karty są w ``CardResult.warnings``
     """
 
     image_size: tuple[int, int]

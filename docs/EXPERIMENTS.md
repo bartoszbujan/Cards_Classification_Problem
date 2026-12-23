@@ -625,3 +625,21 @@ Odtworzenie: `scripts/calibrate.py` i `scripts/select_threshold.py` z `--run`; w
   (każdy etap ok. 2 razy dłuższy niż w F7-T13).
 
 Odtworzenie: `scripts/evaluate_pipeline.py`, dla zdjęć własnych z `--split-file data/splits/own_scenes_v2.json`.
+
+## F8-T7 — ostrzeżenia o położeniu kart
+
+Progi dobrane na `tune` i publicznym `val`: nakładanie obrysów powyżej 0,03 pola mniejszej karty (karty osobno: 0,
+zasłonięte: co najmniej 0,048), odległość ramki od krawędzi najwyżej 0,002 boku obrazu (ucięte: do 0,0007,
+najbliższa cała: 0,0022). Ostrzeżenia nie zmieniają statusu karty.
+
+| Własny `test` | Znalezione | Ostrzeżenie o nakładaniu | Niepewne |
+|---|---|---|---|
+| zasłonięte | 28 | 28 | 27 |
+| całe, na wierzchu wachlarza (S11) | 12 | 12 | 0 |
+| całe, osobno | 522 | 2 | 1 |
+| fałszywe detekcje | 2 | 2 | 2 |
+
+- Karta na wierzchu wachlarza też dostaje ostrzeżenie, bo z obrysów nie wiadomo, która leży wyżej.
+- Uciętych kart w zbiorze własnym nie ma; próg krawędzi oparty jest na 13 kartach z `val`.
+- Filtr proporcji ramek pominięty: obie pozostałe fałszywe detekcje są niepewne, a filtr mógłby odrzucać
+  karty pod kątem. Do ponownej oceny po F8-T8.

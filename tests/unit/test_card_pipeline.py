@@ -9,6 +9,8 @@ from cardvision.detection.base import CardDetector, Detection
 from cardvision.labels import card_to_index
 from cardvision.pipeline.card_pipeline import CardPipeline, DecisionConfig, PipelineConfig
 from cardvision.pipeline.result import CardStatus
+from cardvision.pipeline.checks import (WARN_EDGE, WARN_NO_CARDS, WARN_OVERLAP,
+                                        WARN_UNCERTAIN)
 
 QUAD = cv2.boxPoints(((150, 150), (100, 140), 20))
 BBOX = (*QUAD.min(axis=0), *QUAD.max(axis=0))
@@ -81,10 +83,11 @@ def test_decision(measure, threshold, status):
                          config).process(_image()).cards
     assert card.status is status and card.score == (0.5 if measure == "margin" else 0.75)
     if status is CardStatus.UNCERTAIN:
-        assert card.recognized is None
+        assert card.recognized is None and WARN_UNCERTAIN in card.warnings
         assert card.hypotheses == (("AS", 0.75), ("2C", 0.25))
     else:
         assert card.recognized == "AS" and card.hypotheses == ()
+        assert WARN_UNCERTAIN not in card.warnings
 
 
 def test_no_decision_leaves_cards_not_assessed():
@@ -98,6 +101,22 @@ def test_no_cards():
     classifier = FakeClassifier()
     result = CardPipeline(FakeDetector(), classifier).process(_image())
     assert result.cards == () and classifier.batches == []
+    assert result.warnings == (WARN_NO_CARDS,)
+
+
+def test_layout_warnings_do_not_change_status():
+    shifted = np.float32(QUAD) + (30, 0)
+    detector = FakeDetector(
+        Detection(BBOX, 0.9, corners=QUAD),
+        Detection((*shifted.min(axis=0), *shifted.max(axis=0)), 0.8, corners=shifted),
+        Detection((330, 100, 400, 220), 0.7,
+                  corners=[[335, 100], [400, 100], [400, 220], [335, 220]]))
+    config = PipelineConfig(decision=DecisionConfig(0.5, "margin"))
+    result = CardPipeline(detector, FakeClassifier("AS", "KS", "QS"), config).process(_image())
+    assert result.warnings == ()
+    assert [WARN_OVERLAP in c.warnings for c in result.cards] == [True, True, False]
+    assert [WARN_EDGE in c.warnings for c in result.cards] == [False, False, True]
+    assert all(c.status is CardStatus.CERTAIN for c in result.cards)
 
 
 def test_bad_top_k():

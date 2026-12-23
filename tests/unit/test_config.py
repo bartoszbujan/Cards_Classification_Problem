@@ -88,6 +88,7 @@ def test_optional_sections_have_defaults(data):
     (("geometry", "rectify", "sizee"), [1, 1], "geometry.rectify.*sizee"),
     (("quality", "min_brightness"), 300, "quality"),
     (("quality",), 5, "quality"),
+    (("checks", "max_overlap"), 2, "checks"),
     (("top_k",), 0, "top_k"),
     (("top_k",), 1, "top_k.*decision"),
     (("top_k",), "3", "top_k"),

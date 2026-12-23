@@ -31,12 +31,13 @@ def format_times(times: dict[str, float]) -> str:
 
 def describe(result: FrameResult) -> str:
     # kody kart zamiast symboli: konsola Windows przy przekierowaniu nie zapisze znaku pik
-    lines = [f"{result.source}: kart {len(result.cards)}"]
+    lines = [f"{result.source}: kart {len(result.cards)}"
+             + (f" ({'; '.join(result.warnings)})" if result.warnings else "")]
     for card in result.cards:
         notes = [] if card.rectified else ["bez prostowania"]
         notes += card.warnings
         if card.status is CardStatus.UNCERTAIN:
-            text = "?   niepewna: " + " / ".join(f"{name} {p:.1%}" for name, p in card.hypotheses)
+            text = "?   " + " / ".join(f"{name} {p:.1%}" for name, p in card.hypotheses)
         else:
             text = f"{card.card:3s} {card.confidence:6.1%}"
         lines.append(f"  {text}"
