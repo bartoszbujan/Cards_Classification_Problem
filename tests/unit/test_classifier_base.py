@@ -53,6 +53,17 @@ def test_preprocessing_same_as_in_training(tmp_path, input_cfg):
     assert torch.equal(clf.to_tensor([image])[0], expected)
 
 
+@pytest.mark.parametrize("model", [{}, {"multihead": True}])
+def test_temperature(tmp_path, model):
+    path, images = _checkpoint(tmp_path / "m.pt", **model), _images()
+    raw = TorchCardClassifier(path, device="cpu").predict(images)
+    sharp = TorchCardClassifier(path, device="cpu", temperature=0.5).predict(images)
+    np.testing.assert_allclose(sharp, raw**2 / (raw**2).sum(1, keepdims=True), rtol=1e-3)
+    assert (sharp.argmax(1) == raw.argmax(1)).all()
+    with pytest.raises(ValueError, match="Temperatura"):
+        TorchCardClassifier(path, device="cpu", temperature=0)
+
+
 def test_empty_list(tmp_path):
     clf = TorchCardClassifier(_checkpoint(tmp_path / "m.pt"), device="cpu")
     assert clf.predict([]).shape == (0, 52)

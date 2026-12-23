@@ -1,4 +1,8 @@
-"""Kalibracja pewności klasyfikatora: koszyki, ECE i wykres niezawodności (plan, sekcja 9.2)."""
+"""Kalibracja pewności klasyfikatora (plan, sekcje 9.2 i 9.3).
+
+Pomiar: koszyki pewności, ECE i wykres niezawodności. Korekta: temperature scaling, czyli
+dzielenie logitów przez jedną liczbę ``T`` dobraną na zbiorze walidacyjnym.
+"""
 
 from __future__ import annotations
 
@@ -7,6 +11,8 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.optimize import minimize_scalar
+from scipy.special import logsumexp
 
 
 @dataclass(frozen=True)
@@ -71,28 +77,60 @@ def calibration_report(log_probs: np.ndarray, y_true, n_bins: int = 10) -> dict[
     }
 
 
-def plot_reliability(report: dict[str, Any], path: str | Path, title: str = "") -> Path:
-    """Wykres niezawodności, a pod nim liczność koszyków."""
+def apply_temperature(log_probs: np.ndarray, temperature: float) -> np.ndarray:
+    """Log-prawdopodobieństwa po podzieleniu logitów przez ``temperature``.
+
+    Log-softmax różni się od logitów o stałą w wierszu, więc surowe logity nie są potrzebne.
+    """
+    if not 0 < temperature < np.inf:
+        raise ValueError(f"Temperatura musi być dodatnia, jest {temperature}")
+    scaled = np.asarray(log_probs, dtype=np.float64) / temperature
+    return scaled - logsumexp(scaled, axis=1, keepdims=True)
+
+
+def fit_temperature(log_probs: np.ndarray, y_true, bounds: tuple[float, float] = (0.05, 20.0)
+                    ) -> float:
+    """Temperatura o najmniejszym NLL; szukana w skali logarytmicznej."""
+    rows, y_true = np.arange(len(log_probs)), np.asarray(y_true)
+
+    def nll(log_t: float) -> float:
+        return -apply_temperature(log_probs, np.exp(log_t))[rows, y_true].mean()
+
+    result = minimize_scalar(nll, bounds=np.log(bounds), method="bounded",
+                             options={"xatol": 1e-6})
+    temperature = float(np.exp(result.x))
+    # minimum na granicy: np. przy samych trafieniach NLL maleje bez końca wraz z T
+    if min(temperature / bounds[0], bounds[1] / temperature) < 1.01:
+        raise ValueError(f"Brak minimum NLL w przedziale {bounds}, T = {temperature:.3f}")
+    return temperature
+
+
+def plot_reliability(panels: dict[str, dict[str, Any]], path: str | Path) -> Path:
+    """Wykresy niezawodności z licznością koszyków; ``panels`` to tytuł -> raport."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    bins = [b for b in report["bins"] if b["count"]]
-    left = [b["lower"] for b in bins]
-    width = [b["upper"] - b["lower"] for b in bins]
-    fig, (ax, ax_n) = plt.subplots(2, 1, figsize=(5, 6), sharex=True, layout="constrained",
-                                   gridspec_kw={"height_ratios": [3, 1]})
-    ax.bar(left, [b["accuracy"] for b in bins], width, align="edge", color="#9ecae1",
-           edgecolor="white", label="dokładność w koszyku")
-    ax.plot([0, 1], [0, 1], "--", color="0.4", linewidth=1, label="idealna kalibracja")
-    ax.plot([b["confidence"] for b in bins], [b["accuracy"] for b in bins], "o-",
-            color="#08519c", markersize=4, label="dokładność przy średniej pewności")
-    ax.set(xlim=(0, 1), ylim=(0, 1.02), ylabel="dokładność")
-    ax.legend(loc="lower right", fontsize=8)
-    ax.set_title(f"{title}\nECE = {report['ece']:.3f}".strip().replace(".", ","), fontsize=11)
-    ax_n.bar(left, [b["count"] for b in bins], width, align="edge", color="0.6",
-             edgecolor="white")
-    ax_n.set(xlabel="pewność", ylabel="liczba obrazów")
+    fig, axes = plt.subplots(2, len(panels), figsize=(4.5 * len(panels), 6), sharex=True,
+                             sharey="row", squeeze=False, layout="constrained",
+                             gridspec_kw={"height_ratios": [3, 1]})
+    for (title, report), (ax, ax_n) in zip(panels.items(), axes.T):
+        bins = [b for b in report["bins"] if b["count"]]
+        left = [b["lower"] for b in bins]
+        width = [b["upper"] - b["lower"] for b in bins]
+        ax.bar(left, [b["accuracy"] for b in bins], width, align="edge", color="#9ecae1",
+               edgecolor="white", label="dokładność w koszyku")
+        ax.plot([0, 1], [0, 1], "--", color="0.4", linewidth=1, label="idealna kalibracja")
+        ax.plot([b["confidence"] for b in bins], [b["accuracy"] for b in bins], "o-",
+                color="#08519c", markersize=4, label="dokładność przy średniej pewności")
+        ax.set(xlim=(0, 1), ylim=(0, 1.02))
+        ax.set_title(f"{title}\nECE = {report['ece']:.3f}".replace(".", ","), fontsize=11)
+        ax_n.bar(left, [b["count"] for b in bins], width, align="edge", color="0.6",
+                 edgecolor="white")
+        ax_n.set_xlabel("pewność")
+    axes[0, 0].set_ylabel("dokładność")
+    axes[1, 0].set_ylabel("liczba obrazów")
+    axes[0, 0].legend(loc="lower right", fontsize=8)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=200)

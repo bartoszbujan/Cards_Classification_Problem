@@ -73,6 +73,8 @@ def test_optional_sections_have_defaults(data):
     (("detector", "nmae"), "yolo", "nmae"),
     (("classifier", "name"), "vgg", "vgg"),
     (("classifier", "weights"), None, "weights"),
+    (("classifier", "temperature"), 0, "temperature"),
+    (("classifier", "temperature"), "0.5", "temperature"),
     (("geometry", "enabled"), "nie", "geometry.enabled"),
     (("geometry", "rectfy"), {}, "rectfy"),
     (("geometry", "segment", "marign"), 0.1, "geometry.segment.*marign"),

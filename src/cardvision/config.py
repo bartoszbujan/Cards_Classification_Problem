@@ -38,6 +38,7 @@ class SystemConfig:
     detector_config: ContourConfig | YoloConfig
     classifier: str
     classifier_weights: str
+    temperature: float
     device: str | None
     pipeline: PipelineConfig
 
@@ -103,8 +104,13 @@ def parse_config(data: Any) -> SystemConfig:
     if device is not None and isinstance(det_config, YoloConfig):
         det_config = replace(det_config, device=device)
 
-    clf = _section(data["classifier"], "classifier", required=("name", "weights"))
+    clf = _section(data["classifier"], "classifier", required=("name", "weights"),
+                   optional=("temperature",))
     clf_name = _choose(clf["name"], MODELS, "classifier.name")
+    temperature = clf.get("temperature", 1.0)
+    if (isinstance(temperature, bool) or not isinstance(temperature, (int, float))
+            or not 0 < temperature < float("inf")):
+        raise ConfigError(f"classifier.temperature: oczekiwano liczby > 0, jest {temperature!r}")
 
     geo = _section(data.get("geometry"), "geometry",
                    optional=("enabled", "segment", "corners", "rectify"))
@@ -121,7 +127,8 @@ def parse_config(data: Any) -> SystemConfig:
         corners=_build(lambda d: CornerConfig(**d), geo.get("corners"), "geometry.corners"),
         rectify=_build(RectifyConfig.from_dict, geo.get("rectify"), "geometry.rectify"),
         quality=_build(lambda d: QualityConfig(**d), data.get("quality"), "quality"))
-    return SystemConfig(det_name, det_config, clf_name, str(clf["weights"]), device, pipeline)
+    return SystemConfig(det_name, det_config, clf_name, str(clf["weights"]),
+                        float(temperature), device, pipeline)
 
 
 def load_config(path: str | Path) -> SystemConfig:
@@ -130,7 +137,8 @@ def load_config(path: str | Path) -> SystemConfig:
 
 def build_pipeline(config: SystemConfig) -> CardPipeline:
     """Wczytuje wagi i składa gotowy pipeline."""
-    classifier = TorchCardClassifier(config.classifier_weights, config.device)
+    classifier = TorchCardClassifier(config.classifier_weights, config.device,
+                                     config.temperature)
     if classifier.architecture != config.classifier:
         raise ConfigError(f"classifier.name: podano {config.classifier!r}, a wagi "
                           f"{config.classifier_weights} są dla {classifier.architecture!r}")

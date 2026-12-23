@@ -14,6 +14,9 @@ classifier:
   # Preprocessing wejścia jest zapisany razem z wagami, żeby był taki jak w treningu
   name: resnet18
   weights: models/classifier/2026-12-17_f4-t9_resnet18_s42.pt
+  # temperature scaling, dopasowane na val dla tych wag (F8-T2, metrics/calibration_val.json
+  # w przebiegu 2026-12-17_f4-t9_resnet18_s42); po zmianie wag wyznaczyć ponownie. 1 = bez kalibracji
+  temperature: 0.6232
 
 geometry:
   enabled: true               # false = same cropy z ramek, bez prostowania (E5)

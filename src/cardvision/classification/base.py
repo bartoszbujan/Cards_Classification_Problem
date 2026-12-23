@@ -44,11 +44,17 @@ class CardClassifier(ABC):
 
 
 class TorchCardClassifier(CardClassifier):
-    """Model z punktu kontrolnego treningu; architektura i preprocessing z zapisanej w nim konfiguracji."""
+    """Model z punktu kontrolnego treningu; architektura i preprocessing z zapisanej w nim konfiguracji.
+
+    ``temperature`` pochodzi z kalibracji tych samych wag (F8-T2); 1 oznacza surowy softmax.
+    """
 
     name = "torch"
 
-    def __init__(self, weights: str | Path, device: str | None = None):
+    def __init__(self, weights: str | Path, device: str | None = None, temperature: float = 1.0):
+        if not 0 < temperature < float("inf"):
+            raise ValueError(f"Temperatura musi być dodatnia, jest {temperature}")
+        self.temperature = float(temperature)
         path = Path(weights)
         path = path if path.is_absolute() else REPO_ROOT / path
         if not path.is_file():
@@ -81,4 +87,4 @@ class TorchCardClassifier(CardClassifier):
         out = self.model(self.to_tensor(images).to(self.device))
         log_probs = (card_log_probs(*out) if isinstance(out, tuple)
                      else torch.log_softmax(out.float(), dim=1))
-        return log_probs.exp().cpu().numpy()
+        return torch.softmax(log_probs / self.temperature, dim=1).cpu().numpy()
