@@ -19,7 +19,7 @@ i nie służą do porównań.
 | F6-T5 | 2026-12-20 | — (przebieg kontrolny całego pipeline'u, zbiór detekcyjny val) | 317/317 kart znalezionych, 273 poprawnie rozpoznane (86,1%); bez prostowania 259 (81,7%) | pipeline działa; prostowana tylko 36% kart | `scripts/evaluate_pipeline.py` |
 | F7-T10 | 2026-12-22 | zbiór: publiczny kontra własny (jedno ziarno, przebieg kontrolny) | klasyfikator: publiczny test 94,4%, własne całe karty 534/534, zasłonięte 22/30; cały potok: całe 523/534 (97,9%), zasłonięte 7/30 | klasyczne talie rozpoznawane bezbłędnie z dobrych wycinków; słabe miejsca to prostowanie i karty zasłonięte | `experiments/2026-12-17_f4-t9_resnet18_s42/`, `experiments/2026-12-22_f7-t10_pipeline-own/` |
 | F7-T12 | 2026-12-22 | detektor z narożnikami karty (a), dodatkowe wachlarze w scenach (b) | własny `test`: zasłonięte 7/30 → 21/30, całe 523/534 → 530/534; czas 143 → 57 ms | główną przyczyną błędów na zasłoniętych kartach były narożniki; do systemu wybrany wariant b | `experiments/2026-12-22_f7-t12a_yolo-n-pose-v3_s42/`, `experiments/2026-12-22_f7-t12b_yolo-n-pose-v4_s42_2/`, `experiments/2026-12-22_f7-t12_pipeline-own/` |
-| F7-T13 | 2026-12-23 | sceny z losowym kierunkiem pochylenia i ogniskową; orientacja karty według proporcji 63x88 | zdjęcia pod kątem (S16): 42/52 → 50/52, mediana błędu narożników 4,9% → 1,4%; publiczny `val`: 306 → 312 z 317 | dwie przyczyny: stały kierunek perspektywy w scenach i zły wybór krótszego boku karty; obie poprawki w systemie | `experiments/2026-12-23_f7-t13_yolo-n-pose-tilt_s42/`, `experiments/2026-12-23_f7-t13_pipeline-own/` |
+| F7-T13 | 2026-12-23 | sceny z losowym kierunkiem pochylenia i ogniskową; orientacja karty według proporcji 63x88 | zdjęcia pod kątem (S16): 42/52 → 50/52, mediana błędu narożników 4,9% → 1,4%; publiczny `val`: 306 → 312 z 317; własny `test`: całe 530 → 534 z 534, zasłonięte 21 → 19 z 30 | dwie przyczyny: stały kierunek perspektywy w scenach i zły wybór krótszego boku karty; obie poprawki w systemie | `experiments/2026-12-23_f7-t13_yolo-n-pose-tilt_s42/`, `experiments/2026-12-23_f7-t13_pipeline-own/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -518,13 +518,31 @@ Sesja nie służyła do żadnej decyzji; trzy warianty ustalone przed pomiarem. 
 - Dwa pozostałe błędy mają niską pewność: 2♦ jako A♦ (0,28) i 3♦ jako 4♦ (0,25).
 - Po pomiarze na S16 nic nie zmieniano.
 
+### Kontrola na `test` (S01-S12)
+
+Sprawdzenie, czy nic się nie pogorszyło, a nie ślepy pomiar: wyniki S07-S09 z F7-T12 były powodem
+tego zadania. Konfiguracja była już ustalona i po pomiarze nic nie zmieniano.
+
+| Pomiar | F7-T12 | F7-T13 |
+|---|---|---|
+| całe, poprawne | 530/534 (99,3%; 98,1–99,7%) | **534/534 (100%; 99,3–100%)** |
+| całe, znalezione | 531/534 | 534/534 |
+| całe, błąd narożników < 5% | 415/534 | 523/534 |
+| zasłonięte, poprawne | 21/30 (70,0%; 52,1–83,3%) | 19/30 (63,3%; 45,5–78,1%) |
+| zasłonięte, znalezione | 26/30 | 28/30 |
+| zasłonięte, błąd narożników < 5% | 25/30 | 14/30 |
+| fałszywe detekcje | 8 | 2 (S06) |
+
+- S09 (43-46°): 48/52 → 52/52. Pozostałe sesje miały już komplet całych kart.
+- Karty zasłonięte: narożniki są wyraźnie mniej dokładne, tak samo jak na `tune`. Spadek liczby
+  poprawnych (2 karty) mieści się w przedziale ufności, ale kierunek jest zgodny z narożnikami.
+
 ### Ograniczenia
 
 - 6 zdjęć, jedna talia, tło i lampa jak w S15; pochylenie najwyżej 47°, choć planowane było ok. 55°.
 - Losowy kierunek i losowa ogniskowa weszły w jednym treningu, więc ich wpływ nie jest rozdzielony.
-- Na `tune` spadła dokładność narożników kart zasłoniętych (błąd < 5%: 15 → 11 z 20), bez wpływu na
-  liczbę rozpoznanych.
-- Nowej konfiguracji nie mierzono na `test` (S01-S12); wyniki z F7-T12 dotyczą poprzedniego detektora.
+- Spadła dokładność narożników kart zasłoniętych (błąd < 5%: `tune` 15 → 11 z 20, `test` 25 → 14
+  z 30). Przyczyna niezbadana.
 
 Odtworzenie: `scripts/evaluate_pipeline.py --split-file data/splits/own_scenes_v2.json --split test_angle`,
 `scripts/evaluate_corners.py --split test_angle`. Wyniki: `experiments/2026-12-23_f7-t13_pipeline-own/`.
