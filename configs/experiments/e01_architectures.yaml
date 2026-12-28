@@ -1,0 +1,29 @@
+# E1 (F9-T3): porównanie architektur klasyfikatora, 3 modele x 3 ziarna.
+#
+# Wspólne: zbiór, podział, augmentacja, rozdzielczość, limit epok, early stopping, optymalizator.
+# Różny protokół uczenia, bo zależy od punktu startu: SimpleCNN uczona od zera ma LR 1e-3,
+# modele pretrenowane LR 1e-4 i 3 epoki warm-upu samej głowy (sekcje 8.3 i 8.4 planu).
+# Wariant wybierany na val, wynik na test tylko raportowany.
+experiment: e01
+description: porównanie architektur klasyfikatora
+seeds: [42, 43, 44]
+evaluate: [val, test]
+variants:
+  - name: simple_cnn
+    label: SimpleCNN
+    base: configs/classifier/simple_cnn.yaml
+  # punkt odniesienia także dla E2, E3, E4 i E8 (pole reuse)
+  - name: resnet18
+    label: ResNet18
+    base: configs/classifier/resnet18.yaml
+  - name: mobilenetv3
+    label: MobileNetV3-Small
+    base: configs/classifier/mobilenetv3.yaml
+report:
+  metrics: [val.accuracy, val.macro_f1, test.accuracy, test.macro_f1, time.cuda, time.cpu,
+            train_time_s, epochs_run, parameters]
+  plots:
+    - {type: scatter, name: dokladnosc_czas_gpu, x: time.cuda, y: val.accuracy}
+    - {type: scatter, name: dokladnosc_czas_cpu, x: time.cpu, y: val.accuracy}
+    - {type: bars, name: dokladnosc, metrics: [val.accuracy, test.accuracy]}
+    - {type: curves, name: krzywe_uczenia}
