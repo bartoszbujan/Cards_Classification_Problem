@@ -61,6 +61,8 @@ def test_optional_key_missing_from_base_is_allowed():
     ({"seeds": []}, "seeds"),
     ({"seeds": [1, 1]}, "Powtórzone ziarna"),
     ({"base": None}, "bazowej"),
+    ({"evaluate": [{"split": "test", "file": "x.json"}]}, "Nieznane klucze"),
+    ({"evaluate": [{"split_file": "x.json"}]}, "split"),
     ({"variants": [{"name": "a", "sets": {}}]}, "Nieznane klucze"),
     ({"variants": [{"name": "a b"}, {"name": "A-b"}]}, "Powtórzone nazwy"),
 ])
@@ -108,7 +110,7 @@ def test_script_resumes_after_failure(tmp_path, script, monkeypatch, capsys):
             "--out", str(tmp_path / "runs")]
 
     assert script.main([*args, "--dry-run"]) == 0
-    assert calls == [] and "do wykonania 4" in capsys.readouterr().out
+    assert calls == [] and "do treningu 4" in capsys.readouterr().out
 
     assert script.main(args) == 1
     assert len(calls) == 4 and "Nieudane: b s1" in capsys.readouterr().out
@@ -117,6 +119,35 @@ def test_script_resumes_after_failure(tmp_path, script, monkeypatch, capsys):
     calls.clear()
     assert script.main(args) == 0
     assert calls == [("b", 1)]
+
+
+def test_script_adds_missing_evaluations_without_training(tmp_path, script, monkeypatch):
+    own = "data/splits/own_crops_v2.json"
+    definition = _definition(seeds=[1], variants=[{"name": "a"}],
+                             evaluate=["val", {"split": "test", "split_file": own}])
+    config = expand_config(plan_runs(definition)[0].config)
+    run_dir = _finish(start_run("e01", "a", 1, config, root=tmp_path / "runs"))
+    # ocena na starszej wersji własnego zbioru nie może uchodzić za aktualną
+    (run_dir / "metrics" / "eval_own_test.json").write_text(
+        json.dumps({"split_file": "own_crops_v1.json"}))
+    calls = []
+
+    def fake_evaluate(path, split, device=None, split_file=None, plots=True):
+        calls.append((path, split, split_file, plots))
+        name = "own_test" if split_file else split
+        result = {"split": name, "accuracy": 0.5}
+        if split_file:
+            result["split_file"] = Path(split_file).name
+        (path / "metrics" / f"eval_{name}.json").write_text(json.dumps(result))
+        return result
+
+    monkeypatch.setattr(script, "evaluate_run", fake_evaluate)
+    monkeypatch.setattr(script, "train_run", lambda *a, **k: pytest.fail("zbędny trening"))
+    args = ["--config", str(_write(tmp_path / "e.yaml", definition)), "--out", str(tmp_path / "runs")]
+    assert script.main(args) == 0
+    assert calls == [(run_dir, "val", None, False), (run_dir, "test", own, False)]
+    calls.clear()
+    assert script.main(args) == 0 and calls == []
 
 
 @pytest.mark.parametrize("path", sorted((REPO_ROOT / "configs" / "experiments").glob("e[0-9]*.yaml")),

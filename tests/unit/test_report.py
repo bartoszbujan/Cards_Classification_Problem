@@ -1,0 +1,175 @@
+import importlib.util
+import json
+import math
+from pathlib import Path
+
+import pandas as pd
+import pytest
+import yaml
+
+from cardvision.classification.train import expand_config
+from cardvision.evaluation import plots
+from cardvision.evaluation.report import (
+    aggregate,
+    collect,
+    format_cell,
+    metric_info,
+    report_section,
+)
+from cardvision.utils.experiment import start_run
+from cardvision.utils.grid import load_definition, plan_runs
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+KEYS = ["val.accuracy", "time.cuda", "parameters"]
+
+
+def _load_script(name):
+    spec = importlib.util.spec_from_file_location(name, REPO_ROOT / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _definition(**changes):
+    return {
+        "experiment": "e01", "base": "configs/classifier/resnet18.yaml", "seeds": [1, 2, 3],
+        "evaluate": ["val"],
+        "variants": [{"name": "b", "label": "Model B"},
+                     {"name": "a", "set": {"input.size": [91, 128]}}],
+        "report": {"metrics": KEYS, "plots": [
+            {"type": "scatter", "name": "punkty", "x": "time.cuda", "y": "val.accuracy"},
+            {"type": "curves", "name": "krzywe"},
+            {"type": "bars", "name": "slupki", "metrics": ["val.accuracy"]},
+            {"type": "dual_axis", "name": "osie", "x": "input_height", "left": "val.accuracy",
+             "right": "time.cuda"}]},
+        **changes}
+
+
+def _write_runs(root, definition):
+    """Przebiegi z ręcznie zapisanymi wynikami: wariant b ma 0,90 / 0,92 / 0,94."""
+    dirs = {}
+    for run in plan_runs(definition):
+        d = start_run("e01", run.variant, run.seed, expand_config(run.config), root)
+        accuracy = {"b": 0.88, "a": 0.70}[run.variant] + 0.02 * run.seed
+        metrics = d / "metrics"
+        (metrics / "summary.json").write_text(json.dumps(
+            {"parameters": 11_000_000, "train_time_s": 300, "best_epoch": 2, "epochs_run": 2}))
+        (metrics / "eval_val.json").write_text(json.dumps({"accuracy": accuracy, "n": 10}))
+        pd.DataFrame({"epoch": [1, 2], "val_loss": [2.0, 1.0],
+                      "val_acc": [0.5, accuracy]}).to_csv(metrics / "training_log.csv", index=False)
+        if run.seed == 1:
+            (metrics / "inference_time.json").write_text(json.dumps(
+                {"cuda": {"median_ms": 2.5, "peak_memory_mb": 60.0}}))
+        dirs[run.variant, run.seed] = d
+    return dirs
+
+
+def test_aggregate_known_values(tmp_path):
+    definition = _definition()
+    _write_runs(tmp_path, definition)
+    collected = collect(definition, KEYS, tmp_path)
+    assert collected.missing == [] and len(collected.runs) == 6
+    table = aggregate(collected.runs, KEYS)
+    assert list(table["variant"]) == ["b", "a"]   # kolejność z definicji, nie alfabetyczna
+    b = table.iloc[0]
+    assert b["val.accuracy.mean"] == pytest.approx(0.92)
+    assert b["val.accuracy.std"] == pytest.approx(0.02)   # dzielnik n - 1; dla n byłoby 0,0163
+    assert (b["time.cuda.mean"], b["time.cuda.n"]) == (2.5, 1) and math.isnan(b["time.cuda.std"])
+
+
+def test_format_cell():
+    assert format_cell(0.92, 0.0204, metric_info("val.accuracy")) == "92,0 ± 2,0"
+    assert format_cell(11.2e6, 0.0, metric_info("parameters")) == "11,20"
+    assert format_cell(float("nan"), float("nan"), metric_info("time.cpu")) == "—"
+
+
+def test_collect_reports_missing(tmp_path):
+    definition = _definition()
+    dirs = _write_runs(tmp_path, definition)
+    (dirs["a", 2] / "metrics" / "eval_val.json").unlink()
+    (dirs["b", 3] / "metrics" / "summary.json").unlink()
+    (dirs["a", 1] / "metrics" / "inference_time.json").unlink()
+    assert sorted(collect(definition, KEYS, tmp_path).missing) == [
+        "a s2: brak val.accuracy", "a: brak pomiaru time.cuda",
+        "b s3: brak ukończonego przebiegu"]
+
+
+def test_script_writes_report_with_sources(tmp_path):
+    script = _load_script("make_report")
+    definition = _definition()
+    dirs = _write_runs(tmp_path / "runs", definition)
+    config = tmp_path / "e.yaml"
+    config.write_text(yaml.safe_dump(definition), encoding="utf-8")
+    args = ["--config", str(config), "--root", str(tmp_path / "runs")]
+
+    assert script.main(args) == 0
+    out = tmp_path / "runs" / "e01"
+    assert "| Model B | 3 | 92,0 ± 2,0 | 2,50 | 11,00" in (
+        out / "tables" / "wyniki.md").read_text(encoding="utf-8")
+    saved = pd.read_csv(out / "tables" / "wyniki.csv")
+    assert saved["val.accuracy.mean"].tolist() == pytest.approx([0.92, 0.74])
+    for name in ("punkty", "krzywe", "slupki", "osie"):
+        for ext in ("pdf", "png", "sources.json"):
+            assert (out / "plots" / f"{name}.{ext}").stat().st_size > 0
+    sources = json.loads((out / "plots" / "punkty.sources.json").read_text(encoding="utf-8"))
+    assert {r["run"] for r in sources["runs"]} == {d.name for d in dirs.values()}
+    assert all(r["commit"] for r in sources["runs"]) and sources["partial"] is False
+
+
+def test_script_refuses_incomplete_report(tmp_path, capsys):
+    script = _load_script("make_report")
+    definition = _definition()
+    dirs = _write_runs(tmp_path / "runs", definition)
+    (dirs["a", 2] / "metrics" / "eval_val.json").unlink()
+    config = tmp_path / "e.yaml"
+    config.write_text(yaml.safe_dump(definition), encoding="utf-8")
+    args = ["--config", str(config), "--root", str(tmp_path / "runs")]
+    out = tmp_path / "runs" / "e01"
+
+    assert script.main(args) == 1
+    assert not out.exists() and "a s2: brak val.accuracy" in capsys.readouterr().out
+    assert script.main([*args, "--partial"]) == 0
+    assert "Raport częściowy" in (out / "tables" / "wyniki_czesciowy.md").read_text(encoding="utf-8")
+    assert not (out / "tables" / "wyniki.md").exists()
+
+
+@pytest.mark.parametrize("report, message", [
+    ({"metrics": []}, "report.metrics"),
+    ({"metrics": ["val.acuracy"]}, "Nieznana metryka"),
+    ({"metrics": ["test.accuracy"]}, "evaluate"),
+    ({"metrics": KEYS, "plots": [{"type": "pie", "name": "x"}]}, "Nieznany typ"),
+    ({"metrics": KEYS, "plots": [{"type": "scatter", "name": "x", "x": "time.cuda"}]}, "wymagane pola"),
+    ({"metrics": KEYS, "plots": [{"type": "bars", "name": "x", "metrics": ["val.accuracy", "val.macro_f1"]}]},
+     "wspólną skalę"),
+])
+def test_invalid_report_section(report, message):
+    with pytest.raises(ValueError, match=message):
+        report_section(_definition(report=report))
+
+
+def test_saved_pdf_is_reproducible(tmp_path):
+    points = [{"label": "a", "x": 1.0, "y": 2.0, "x_std": float("nan"), "y_std": 0.1}]
+    first, _ = plots.scatter(points, "x", "y", tmp_path / "a")
+    second, _ = plots.scatter(points, "x", "y", tmp_path / "b")
+    assert first.read_bytes() == second.read_bytes()
+
+
+def test_benchmark_measures_every_variant(tmp_path):
+    script = _load_script("benchmark_classifier")
+
+    class Fake:
+        calls = 0
+
+        def predict(self, images):
+            self.calls += 1
+
+    models = {"a": Fake(), "b": Fake()}
+    times = script.measure(models, [None, None], repeats=3, warmup=4)
+    assert {k: len(v) for k, v in times.items()} == {"a": 6, "b": 6}
+    assert models["a"].calls == 4 + 3 * 3
+
+
+@pytest.mark.parametrize("path", sorted((REPO_ROOT / "configs" / "experiments").glob("e[0-9]*.yaml")),
+                         ids=lambda p: p.stem)
+def test_repository_report_sections_are_valid(path):
+    report_section(load_definition(path))

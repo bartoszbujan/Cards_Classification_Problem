@@ -1,6 +1,7 @@
 """Uruchomienie siatki wariantów i ziaren z definicji eksperymentu (F9-T1).
 
-Przebiegi już ukończone są pomijane, więc po przerwie wystarczy powtórzyć polecenie.
+Po treningu przebieg jest oceniany na zbiorach z pola ``evaluate``. Gotowe treningi i oceny
+są pomijane, więc po przerwie wystarczy powtórzyć polecenie.
 
     python scripts/run_experiment.py --config configs/experiments/e00_smoke.yaml --dry-run
     python scripts/run_experiment.py --config configs/experiments/e00_smoke.yaml \\
@@ -16,8 +17,9 @@ from pathlib import Path
 
 import torch
 
+from cardvision.classification.evaluate import eval_name, evaluate_run
 from cardvision.classification.train import expand_config, train_run
-from cardvision.utils.grid import find_completed, load_definition, plan_runs
+from cardvision.utils.grid import eval_sets, find_completed, load_definition, load_eval, plan_runs
 
 log = logging.getLogger("run_experiment")
 
@@ -45,33 +47,43 @@ def main(argv: list[str] | None = None) -> int:
     runs = [(run, expand_config(run.config)) for run in plan_runs(definition, args.epochs)]
     device = torch.device(args.device) if args.device else None
 
-    counts = {"wykonane": 0, "pominięte": 0, "do wykonania": 0, "błędy": 0}
+    counts = {"wytrenowane": 0, "gotowe": 0, "do treningu": 0, "ocenione": 0, "do oceny": 0,
+              "błędy": 0}
     failed = []
     for i, (run, config) in enumerate(runs, 1):
         label = f"[{i}/{len(runs)}] {run.variant} s{run.seed}"
-        done = find_completed(config, sources, args.out)
-        if done is not None:
-            counts["pominięte"] += 1
-            print(f"{label}: gotowy, {done.name}", flush=True)
-            continue
+        run_dir = find_completed(config, sources, args.out)
+        missing = [(split, file) for split, file in eval_sets(definition)
+                   if run_dir is None or load_eval(run_dir, eval_name(split, file), file) is None]
+        if run_dir is not None:
+            counts["gotowe"] += 1
+            print(f"{label}: gotowy, {run_dir.name}", flush=True)
         if args.dry_run:
-            counts["do wykonania"] += 1
-            print(f"{label}: do wykonania", flush=True)
+            counts["do treningu"] += run_dir is None
+            counts["do oceny"] += len(missing)
+            todo = (["trening"] if run_dir is None else []) + [
+                f"ocena {eval_name(*m)}" for m in missing]
+            if todo:
+                print(f"{label}: do wykonania: {', '.join(todo)}", flush=True)
             continue
 
-        print(f"{label}: start", flush=True)
         try:
-            run_dir, summary = train_run(run.config, experiment, run.variant,
-                                         root=args.out, device=device)
+            if run_dir is None:
+                print(f"{label}: start", flush=True)
+                run_dir, summary = train_run(run.config, experiment, run.variant,
+                                             root=args.out, device=device)
+                counts["wytrenowane"] += 1
+                print(f"{label}: val_acc {summary['val_acc']:.4f}, "
+                      f"{summary['train_time_s']:.0f} s, {run_dir.name}", flush=True)
+            for split, file in missing:
+                result = evaluate_run(run_dir, split, device, split_file=file, plots=False)
+                counts["ocenione"] += 1
+                print(f"{label}: {result['split']} accuracy {result['accuracy']:.4f}", flush=True)
         except Exception:
             # jeden nieudany wariant nie zatrzymuje siatki zostawionej na noc
             log.exception("%s: przebieg nieudany", label)
             counts["błędy"] += 1
             failed.append(f"{run.variant} s{run.seed}")
-        else:
-            counts["wykonane"] += 1
-            print(f"{label}: val_acc {summary['val_acc']:.4f}, {summary['train_time_s']:.0f} s, "
-                  f"{run_dir.name}", flush=True)
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()

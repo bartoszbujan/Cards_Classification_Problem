@@ -1,12 +1,23 @@
-# Próba siatki (F9-T1): 2 warianty x 2 ziarna x 1 epoka. Sprawdza działanie skryptów,
-# wyniki nie są nigdzie cytowane. Uruchamiać z --out data/interim/runs.
+# Próba siatki i raportu (F9-T1, F9-T2): 2 warianty x 2 ziarna x 1 epoka. Sprawdza działanie
+# skryptów, wyniki nie są nigdzie cytowane. Uruchamiać z --out / --root poza experiments/.
 experiment: e00
 description: próba siatki przebiegów
 base: configs/classifier/resnet18.yaml
 seeds: [42, 43]
+evaluate: [val]   # bez zbioru testowego - to tylko próba
 variants:
   - name: resnet18
+    label: ResNet18
     set: {training.epochs: 1}
   - name: simple_cnn
+    label: SimpleCNN
     base: configs/classifier/simple_cnn.yaml
     set: {training.epochs: 1}
+report:
+  metrics: [val.accuracy, val.macro_f1, time.cuda, time.cpu, memory.cuda, train_time_s, parameters]
+  plots:
+    - {type: scatter, name: dokladnosc_czas, x: time.cuda, y: val.accuracy}
+    - {type: curves, name: krzywe_uczenia}
+    - {type: bars, name: dokladnosc, metrics: [val.accuracy]}
+    # oba warianty mają tę samą rozdzielczość; tu chodzi tylko o sprawdzenie rysowania
+    - {type: dual_axis, name: dwie_osie, x: parameters, left: val.accuracy, right: time.cuda}

@@ -98,14 +98,22 @@ def score_split(run_dir: str | Path, split: str, device: torch.device | None = N
     return collect_predictions(model, loader, device), ds
 
 
+def eval_name(split: str, split_file: str | Path | None = None) -> str:
+    """Nazwa wyników w katalogu przebiegu: ``val``, ``test``, a dla innego zbioru ``own_test``."""
+    return f"{Path(split_file).stem.split('_')[0]}_{split}" if split_file else split
+
+
 def evaluate_run(run_dir: str | Path, split: str = "val", device: torch.device | None = None,
                  batch_size: int = 128, max_errors: int = 48,
-                 split_file: str | Path | None = None) -> dict[str, Any]:
+                 split_file: str | Path | None = None, plots: bool = True) -> dict[str, Any]:
     """Pełna ewaluacja przebiegu na podziale ``split``; zwraca podsumowanie metryk.
 
     ``split_file`` zastępuje plik podziału z konfiguracji przebiegu. Nazwa wyników dostaje wtedy
     przedrostek zbioru (``own_crops_v1.json``, ``test`` -> ``own_test``), żeby nie nadpisać
     wyników na zbiorze, na którym model był uczony.
+
+    ``plots=False`` pomija wykresy (ok. 1,3 MB na podział) - w siatkach przebiegów wystarczą
+    predykcje w CSV, z których macierze pomyłek można policzyć później.
     """
     run_dir = Path(run_dir)
     scores, ds = score_split(run_dir, split, device, batch_size, split_file)
@@ -115,11 +123,12 @@ def evaluate_run(run_dir: str | Path, split: str = "val", device: torch.device |
     card_cm = cf.card_confusion(y_true, y_pred)
     summary["top_confusions"] = [
         {"true": t, "pred": p, "count": c} for t, p, c in cf.top_confusions(card_cm, CARDS, 15)]
-    if split_file:
-        split = f"{Path(split_file).stem.split('_')[0]}_{split}"
+    split = eval_name(split, split_file)
     summary["split"] = split
+    if split_file:
+        summary["split_file"] = Path(split_file).name
 
-    metrics, plots = run_dir / "metrics", run_dir / "plots"
+    metrics, plots_dir = run_dir / "metrics", run_dir / "plots"
     metrics.mkdir(exist_ok=True)
     (metrics / f"eval_{split}.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -133,14 +142,16 @@ def evaluate_run(run_dir: str | Path, split: str = "val", device: torch.device |
         "p_true": probs[np.arange(len(y_true)), y_true].round(4)})
     preds.to_csv(metrics / f"predictions_{split}.csv", index=False)
 
-    cf.plot_confusion(card_cm, cf.CARD_LABELS, plots / f"confusion_cards_{split}.png",
+    if not plots:
+        return summary
+    cf.plot_confusion(card_cm, cf.CARD_LABELS, plots_dir / f"confusion_cards_{split}.png",
                       title=f"Macierz pomyłek - karty ({split})", normalize=True)
     cf.plot_confusion(cf.rank_confusion(y_true, y_pred), cf.RANK_LABELS,
-                      plots / f"confusion_ranks_{split}.png", title=f"Figura ({split})")
+                      plots_dir / f"confusion_ranks_{split}.png", title=f"Figura ({split})")
     cf.plot_confusion(cf.suit_confusion(y_true, y_pred), cf.SUIT_LABELS,
-                      plots / f"confusion_suits_{split}.png", title=f"Kolor ({split})")
+                      plots_dir / f"confusion_suits_{split}.png", title=f"Kolor ({split})")
     errors = preds[preds.true != preds.pred].sort_values("confidence", ascending=False)
-    error_grid(ds, errors.head(max_errors), plots / f"errors_{split}.png")
+    error_grid(ds, errors.head(max_errors), plots_dir / f"errors_{split}.png")
     return summary
 
 

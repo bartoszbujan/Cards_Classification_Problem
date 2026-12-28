@@ -1272,7 +1272,7 @@ w E1, pozostałe eksperymenty biorą go przez pole `reuse`; ziarna 42, 43, 44.
 ### Postęp
 
 - [x] F9-T1 — Skrypt `run_experiment.py`
-- [ ] F9-T2 — Skrypt `make_report.py`
+- [x] F9-T2 — Skrypt `make_report.py`
 - [ ] F9-T3 — E1: architektury klasyfikatora
 - [ ] F9-T4 — E2: transfer learning
 - [ ] F9-T5 — E3: dekompozycja problemu

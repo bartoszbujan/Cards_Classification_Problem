@@ -1,0 +1,166 @@
+"""Wykresy do pracy: wspólny styl i zapis do PDF oraz PNG (F9-T2).
+
+Wykresy nie mają tytułu - w pracy tytuł stoi nad obiektem jako podpis dokumentu.
+Rozmiary są dobrane tak, żeby po wstawieniu bez skalowania czcionka pasowała do tekstu.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Sequence
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+from matplotlib.ticker import FuncFormatter, MaxNLocator  # noqa: E402
+
+WIDTH = 6.3          # cale; szerokość kolumny tekstu na A4 przy marginesach 2,5 cm
+INK, MUTED, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
+# kolejność dobrana pod rozróżnialność przy zaburzeniach widzenia barw - nie zmieniać
+COLORS = ("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647")
+LINE_STYLES = ("-", "--", "-.", ":")   # rozróżnienie także na wydruku czarno-białym
+
+STYLE = {
+    "font.family": "serif",
+    "font.serif": ["Times New Roman", "Liberation Serif", "DejaVu Serif"],
+    "mathtext.fontset": "stix",
+    "font.size": 11, "axes.labelsize": 11, "legend.fontsize": 10,
+    "xtick.labelsize": 10, "ytick.labelsize": 10,
+    "text.color": INK, "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED,
+    "axes.edgecolor": AXIS, "axes.spines.top": False, "axes.spines.right": False,
+    "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8, "axes.axisbelow": True,
+    "legend.frameon": False, "lines.linewidth": 1.5,
+    "pdf.fonttype": 42,   # czcionki osadzone jako TrueType, tekst w PDF da się zaznaczyć
+}
+
+
+def decimal_comma(value: float, digits: int) -> str:
+    return f"{value:.{digits}f}".replace(".", ",")
+
+
+def _comma_axis(axis) -> None:
+    axis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",")))
+
+
+def _color(i: int) -> str:
+    if i >= len(COLORS):
+        raise ValueError(f"Najwyżej {len(COLORS)} serii na wykresie")
+    return COLORS[i]
+
+
+def _errors(std: Sequence[float]) -> list[float]:
+    # odchylenie z jednego ziarna nie istnieje (NaN) - słupek błędu znika
+    return [0.0 if s is None or math.isnan(s) else s for s in std]
+
+
+def _save(fig, path: Path) -> list[Path]:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pdf, png = path.with_name(path.name + ".pdf"), path.with_name(path.name + ".png")
+    # bez daty w metadanych: ten sam raport daje ten sam plik i nie zaśmieca historii gita
+    fig.savefig(pdf, metadata={"CreationDate": None})
+    fig.savefig(png, dpi=300)
+    plt.close(fig)
+    return [pdf, png]
+
+
+def scatter(points: list[dict], xlabel: str, ylabel: str, path: Path) -> list[Path]:
+    """Punkty ``{label, x, y, x_std, y_std}`` podpisane nazwą wariantu, z odchyleniem."""
+    with plt.rc_context(STYLE):
+        fig, ax = plt.subplots(figsize=(WIDTH, 3.7), layout="constrained")
+        xs = [p["x"] for p in points]
+        ax.errorbar(xs, [p["y"] for p in points], xerr=_errors([p["x_std"] for p in points]),
+                    yerr=_errors([p["y_std"] for p in points]), fmt="o", markersize=7,
+                    color=COLORS[0], ecolor=MUTED, elinewidth=1, capsize=3)
+        middle = (min(xs) + max(xs)) / 2
+        for p in points:
+            left = p["x"] > middle   # podpis w stronę środka, żeby nie wyszedł poza osie
+            ax.annotate(p["label"], (p["x"], p["y"]), xytext=(-9 if left else 9, 6),
+                        textcoords="offset points", ha="right" if left else "left")
+        ax.margins(0.12, 0.18)
+        ax.set(xlabel=xlabel, ylabel=ylabel)
+        _comma_axis(ax.xaxis)
+        _comma_axis(ax.yaxis)
+        return _save(fig, path)
+
+
+def curves(series: list[dict], panels: list[tuple[str, str]], path: Path) -> list[Path]:
+    """Krzywe uczenia; ``series`` to ``{label, logs}``, a ``logs`` to tabele z kolejnych ziaren.
+
+    Każde ziarno ma osobną linię: early stopping kończy przebiegi w różnych epokach, więc
+    średnia liczyłaby pod koniec inną grupę przebiegów niż na początku.
+    """
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(1, len(panels), figsize=(WIDTH, 3.4), layout="constrained",
+                                 squeeze=False)
+        handles = []
+        for ax, (column, ylabel) in zip(axes[0], panels, strict=True):
+            handles = []
+            for i, s in enumerate(series):
+                for log in s["logs"]:
+                    line, = ax.plot(log["epoch"], log[column], color=_color(i),
+                                    linestyle=LINE_STYLES[i % len(LINE_STYLES)],
+                                    marker="o" if len(log) == 1 else None, markersize=5,
+                                    alpha=0.85)
+                handles.append(line)
+            ax.set(xlabel="epoka", ylabel=ylabel)
+            ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+            _comma_axis(ax.yaxis)
+        if len(series) > 1:
+            fig.legend(handles, [s["label"] for s in series], loc="outside upper center",
+                       ncols=min(3, len(series)))
+        return _save(fig, path)
+
+
+def bars(groups: list[str], series: list[dict], ylabel: str, path: Path,
+         digits: int = 1) -> list[Path]:
+    """Słupki pogrupowane według wariantu; ``series`` to ``{label, mean, std}``."""
+    with plt.rc_context(STYLE):
+        fig, ax = plt.subplots(figsize=(WIDTH, 3.7), layout="constrained")
+        width = min(0.38, 0.8 / len(series))
+        x = np.arange(len(groups))
+        for i, s in enumerate(series):
+            pos = x + (i - (len(series) - 1) / 2) * width
+            std = _errors(s["std"])
+            ax.bar(pos, s["mean"], width * 0.94, yerr=std, color=_color(i), label=s["label"],
+                   error_kw={"ecolor": INK, "elinewidth": 1, "capsize": 2})
+            for px, mean, err in zip(pos, s["mean"], std, strict=True):
+                ax.annotate(decimal_comma(mean, digits), (px, mean + err), xytext=(0, 2),
+                            textcoords="offset points", ha="center", fontsize=8.5)
+        ax.set_xticks(x, groups)
+        ax.tick_params(axis="x", length=0, labelcolor=INK)
+        ax.grid(axis="x", visible=False)
+        ax.set_ylabel(ylabel)
+        ax.set_ylim(bottom=0)
+        _comma_axis(ax.yaxis)
+        if len(series) > 1:
+            fig.legend(loc="outside upper center", ncols=len(series))
+        return _save(fig, path)
+
+
+def dual_axis(x: Sequence[float], xlabel: str, left: dict, right: dict, path: Path) -> list[Path]:
+    """Dwie miary w funkcji jednego parametru; ``left`` i ``right`` to ``{label, mean, std}``."""
+    order = np.argsort(x)
+    xs = np.asarray(x, float)[order]
+    with plt.rc_context(STYLE):
+        fig, ax = plt.subplots(figsize=(WIDTH, 3.7), layout="constrained")
+        other = ax.twinx()
+        other.grid(False)
+        other.spines["right"].set_visible(True)
+        handles = []
+        for axis, s, i, marker in ((ax, left, 0, "o"), (other, right, 1, "s")):
+            handles.append(axis.errorbar(
+                xs, np.asarray(s["mean"], float)[order],
+                yerr=np.asarray(_errors(s["std"]))[order], color=_color(i), marker=marker,
+                linestyle=LINE_STYLES[i], markersize=6, capsize=3, elinewidth=1))
+            axis.set_ylabel(s["label"])
+            _comma_axis(axis.yaxis)
+        ax.set_xlabel(xlabel)
+        ax.set_xticks(xs)
+        _comma_axis(ax.xaxis)
+        fig.legend(handles, [f"{left['label']} (lewa oś)", f"{right['label']} (prawa oś)"],
+                   loc="outside upper center", ncols=2)
+        return _save(fig, path)

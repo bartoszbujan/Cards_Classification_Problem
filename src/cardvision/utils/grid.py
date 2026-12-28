@@ -4,11 +4,14 @@ Definicja ``configs/experiments/eNN_*.yaml`` podaje konfigurację bazową, ziarn
 Wariant może mieć własną bazę (``base``) i nadpisane parametry (``set``), np.
 ``input.size: [91, 128]``. ``reuse`` wymienia eksperymenty, z których wolno wziąć gotowy
 przebieg o tej samej konfiguracji - wspólny punkt odniesienia jest wtedy trenowany raz.
+``evaluate`` to zbiory do oceny każdego przebiegu, a ``report`` opisuje tabelę i wykresy
+(``evaluation/report.py``).
 """
 
 from __future__ import annotations
 
 import copy
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -17,8 +20,9 @@ import yaml
 
 from cardvision.utils.experiment import REPO_ROOT, _slug
 
-DEFINITION_KEYS = {"experiment", "description", "base", "seeds", "variants", "reuse"}
-VARIANT_KEYS = {"name", "base", "set"}
+DEFINITION_KEYS = {"experiment", "description", "base", "seeds", "variants", "reuse",
+                   "evaluate", "report"}
+VARIANT_KEYS = {"name", "label", "base", "set"}
 
 # klucze poprawne, choć pliki bazowe ich nie wymieniają, bo używają wartości domyślnych
 OPTIONAL_KEYS = {"input.target", "input.resize_mode", "loss.rank_weight", "loss.suit_weight",
@@ -66,7 +70,32 @@ def load_definition(path: str | Path) -> dict[str, Any]:
         names.append(_slug(variant["name"]))
     if len(set(names)) != len(names):
         raise ValueError(f"Powtórzone nazwy wariantów: {names}")
+    eval_sets(definition)
     return definition
+
+
+def eval_sets(definition: dict[str, Any]) -> list[tuple[str, str | None]]:
+    """Zbiory do oceny jako pary (część, plik podziału); ``None`` to plik z konfiguracji przebiegu."""
+    sets = []
+    for entry in definition.get("evaluate") or []:
+        if isinstance(entry, str):
+            entry = {"split": entry}
+        _check_keys(entry, {"split", "split_file"}, "evaluate")
+        if not entry.get("split"):
+            raise ValueError(f"Zbiór do oceny bez pola 'split': {entry}")
+        sets.append((entry["split"], entry.get("split_file")))
+    return sets
+
+
+def load_eval(run_dir: Path, name: str, split_file: str | None = None) -> dict[str, Any] | None:
+    """Zapisana ocena przebiegu albo ``None``, gdy jej brak lub dotyczy innej wersji zbioru."""
+    path = Path(run_dir) / "metrics" / f"eval_{name}.json"
+    if not path.is_file():
+        return None
+    result = json.loads(path.read_text(encoding="utf-8"))
+    if split_file and result.get("split_file") != Path(split_file).name:
+        return None
+    return result
 
 
 def apply_overrides(config: dict[str, Any], overrides: dict[str, Any]) -> dict[str, Any]:

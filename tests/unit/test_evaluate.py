@@ -48,6 +48,14 @@ def test_other_split_file_does_not_overwrite_results(tmp_path):
     assert (run_dir / "metrics" / "eval_val.json").read_bytes() == before
 
 
+def test_evaluate_without_plots(tmp_path):
+    run_dir, _ = train_run(_run_cfg(_write_split(tmp_path)), "test", "np",
+                           root=tmp_path / "exp", device=CPU)
+    evaluate_run(run_dir, "val", CPU, plots=False)
+    assert (run_dir / "metrics" / "predictions_val.csv").is_file()
+    assert list((run_dir / "plots").iterdir()) == []
+
+
 def test_evaluate_multihead_run(tmp_path):
     cfg = _run_cfg(_write_split(tmp_path))
     cfg["model"]["multihead"] = True
