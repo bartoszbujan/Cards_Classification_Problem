@@ -1265,9 +1265,13 @@ procedurą opartą na danych (cele C5, C9, B6).
 **Zasady wspólne (sekcja 11.1):** jedna zmienna na eksperyment; wspólny zbiór testowy;
 3 ziarna dla E1, E3, E4; zapis konfiguracji i środowiska; wynik negatywny to też wynik.
 
+**Ustalenia dla fazy (2026-12-28):** wariant wybierany na `val`, `test` tylko raportowany;
+ResNet18 z pełną augmentacją (punkt odniesienia E1, E2, E3, E4 i E8) trenowany raz na ziarno
+w E1, pozostałe eksperymenty biorą go przez pole `reuse`; ziarna 42, 43, 44.
+
 ### Postęp
 
-- [ ] F9-T1 — Skrypt `run_experiment.py`
+- [x] F9-T1 — Skrypt `run_experiment.py`
 - [ ] F9-T2 — Skrypt `make_report.py`
 - [ ] F9-T3 — E1: architektury klasyfikatora
 - [ ] F9-T4 — E2: transfer learning

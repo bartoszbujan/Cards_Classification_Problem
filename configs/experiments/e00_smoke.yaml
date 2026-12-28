@@ -1,0 +1,12 @@
+# Próba siatki (F9-T1): 2 warianty x 2 ziarna x 1 epoka. Sprawdza działanie skryptów,
+# wyniki nie są nigdzie cytowane. Uruchamiać z --out data/interim/runs.
+experiment: e00
+description: próba siatki przebiegów
+base: configs/classifier/resnet18.yaml
+seeds: [42, 43]
+variants:
+  - name: resnet18
+    set: {training.epochs: 1}
+  - name: simple_cnn
+    base: configs/classifier/simple_cnn.yaml
+    set: {training.epochs: 1}
