@@ -1,0 +1,81 @@
+{
+  "experiment": "e01",
+  "partial": false,
+  "missing": [],
+  "report_commit": "10e662d1ae77f79173183d4d4972c0e3be61c1eb",
+  "report_dirty": false,
+  "only_seeds": {
+    "train_time_s": {
+      "seeds": [
+        43,
+        44
+      ],
+      "reason": "przebiegi z ziarnem 42 liczone przy otwartych programach trwały ok. 3 razy dłużej"
+    }
+  },
+  "runs": [
+    {
+      "variant": "simple_cnn",
+      "seed": 42,
+      "run": "2026-12-28_e01_simple-cnn_s42",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "resnet18",
+      "seed": 42,
+      "run": "2026-12-28_e01_resnet18_s42",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "mobilenetv3",
+      "seed": 42,
+      "run": "2026-12-28_e01_mobilenetv3_s42",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "simple_cnn",
+      "seed": 43,
+      "run": "2026-12-28_e01_simple-cnn_s43_2",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "resnet18",
+      "seed": 43,
+      "run": "2026-12-28_e01_resnet18_s43",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "mobilenetv3",
+      "seed": 43,
+      "run": "2026-12-28_e01_mobilenetv3_s43",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "simple_cnn",
+      "seed": 44,
+      "run": "2026-12-28_e01_simple-cnn_s44",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "resnet18",
+      "seed": 44,
+      "run": "2026-12-28_e01_resnet18_s44",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "mobilenetv3",
+      "seed": 44,
+      "run": "2026-12-28_e01_mobilenetv3_s44",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    }
+  ]
+}

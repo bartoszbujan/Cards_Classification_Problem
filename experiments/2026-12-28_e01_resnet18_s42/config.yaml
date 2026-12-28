@@ -1,0 +1,84 @@
+model:
+  name: resnet18
+  num_classes: 52
+  pretrained: true
+  freeze_backbone: false
+  dropout: 0.0
+input:
+  size:
+  - 160
+  - 224
+  normalization: imagenet
+data:
+  split_file: data/splits/classification_v1.json
+  augmentation:
+    name: full
+    transforms:
+    - type: Rotate180
+      p: 0.5
+    - type: Affine
+      rotate:
+      - -10
+      - 10
+      scale:
+      - 0.75
+      - 1.0
+      border_mode: replicate
+      p: 0.7
+    - type: Perspective
+      scale:
+      - 0.02
+      - 0.05
+      border_mode: replicate
+      fit_output: true
+      p: 0.3
+    - type: RandomBrightnessContrast
+      brightness_limit: 0.25
+      contrast_limit: 0.25
+      p: 0.7
+    - type: HueSaturationValue
+      hue_shift_limit: 0
+      sat_shift_limit: 20
+      val_shift_limit: 0
+      p: 0.3
+    - type: GaussianBlur
+      sigma_limit:
+      - 0.3
+      - 1.0
+      p: 0.2
+    - type: GaussNoise
+      std_range:
+      - 0.02
+      - 0.06
+      p: 0.2
+    - type: CornerSafeCutout
+      num_holes:
+      - 1
+      - 3
+      hole_size:
+      - 0.08
+      - 0.18
+      corner:
+      - 0.3
+      - 0.25
+      p: 0.5
+  augmentation_file: configs/augmentation/full.yaml
+training:
+  epochs: 50
+  batch_size: 64
+  num_workers: 4
+  amp: true
+  label_smoothing: 0.1
+  optimizer:
+    name: adamw
+    lr: 0.0001
+    weight_decay: 0.0001
+  scheduler:
+    name: cosine
+  early_stopping:
+    monitor: val_loss
+    patience: 7
+  freeze_epochs: 3
+  freeze_lr: 0.001
+  seed: 42
+  deterministic: false

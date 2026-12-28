@@ -23,6 +23,7 @@ i nie służą do porównań.
 | F8-T1…T5 | 2026-12-23 | kalibracja (T) i próg pewności; maksimum softmax kontra margines (jedno ziarno, wstępny wynik E9) | `val`: T = 0,6232, ECE 0,150 → 0,015; margines ≥ 0,91: pokrycie 84,2%, dokładność przyjętych 99,0%; `test`: 82,3% i 99,1% | model zaniża pewność; cel 99% osiągnięty, ale przy pokryciu poniżej 90% | `experiments/2026-12-17_f4-t9_resnet18_s42/` |
 | F8-T6 | 2026-12-23 | próg pewności w całym potoku (jedno ziarno, przebieg kontrolny) | własny `test`: całe 533/534 pewne, wszystkie poprawne; zasłonięte 1/30 pewna; obie fałszywe detekcje niepewne | żaden błąd nie przechodzi jako pewny; ceną są karty zasłonięte | `experiments/2026-12-23_f8-t6_pipeline/` |
 | F8-T8 | 2026-12-23 | trudne scenariusze P5–P8 na 16 nowych zdjęciach (jeden pomiar) | 30 kart pewnych, wszystkie poprawne; rewersy, jokery, pilot i pudełko: 17 detekcji, żadna pewna | kryterium P7 i P8 spełnione | `experiments/2026-12-23_f8-t8_scenarios/` |
+| E1 (F9-T3) | 2026-12-28 | architektura klasyfikatora, 3 modele × 3 ziarna | `val`: ResNet18 94,2 ± 0,3%, MobileNetV3-Small 80,7 ± 0,4%, SimpleCNN 68,8 ± 1,8%; `test`: 94,3 / 78,9 / 67,0% | hipoteza potwierdzona; ResNet18 pozostaje modelem produkcyjnym | `experiments/e01/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -671,3 +672,42 @@ systemu; po pomiarze nic nie zmieniano.
 - Mała próba (16 zdjęć, jedno tło), więc wynik potwierdza działanie, ale nie służy do szacowania odsetka błędów.
 
 Zdjęć nie ma w repozytorium.
+
+## E1 — porównanie architektur klasyfikatora
+
+**Hipoteza:** modele pretrenowane (ResNet18, MobileNetV3-Small) osiągną wyższą dokładność niż własna sieć uczona
+od zera, przy tym samym zbiorze i budżecie epok.
+
+**Konfiguracja:** `configs/experiments/e01_architectures.yaml`; ziarna 42, 43, 44; limit 50 epok, early stopping
+z cierpliwością 7, augmentacja `full`, wejście 160×224. Protokół uczenia zależy od punktu startu: SimpleCNN ma
+LR 1e-3, modele pretrenowane LR 1e-4 i 3 epoki warm-upu samej głowy. Wariant wybrany na `val`, `test` tylko raportowany.
+
+**Wynik** (średnia ± odchylenie standardowe z próby; źródło: `experiments/e01/tables/wyniki.csv`):
+
+| | SimpleCNN | ResNet18 | MobileNetV3-Small |
+|---|---|---|---|
+| Dokładność `val` [%] | 68,8 ± 1,8 | 94,2 ± 0,3 | 80,7 ± 0,4 |
+| Macro-F1 `val` | 0,681 ± 0,018 | 0,942 ± 0,003 | 0,807 ± 0,004 |
+| Dokładność `test` [%] | 67,0 ± 1,3 | 94,3 ± 0,3 | 78,9 ± 0,3 |
+| Macro-F1 `test` | 0,664 ± 0,015 | 0,942 ± 0,003 | 0,789 ± 0,003 |
+| Czas na kartę, GPU / CPU [ms] | 1,05 / 3,08 | 2,56 / 9,77 | 4,16 / 3,70 |
+| Czas treningu [s], ziarna 43 i 44 | 207 ± 3 | 221 ± 18 | 204 ± 16 |
+| Parametry [mln] | 0,40 | 11,20 | 1,57 |
+
+**Wnioski:**
+
+- Hipoteza potwierdzona: oba modele pretrenowane są lepsze od SimpleCNN o więcej niż rozrzut między ziarnami.
+- ResNet18 ma na `val` 13,5 pp przewagi nad MobileNetV3-Small i pozostaje modelem produkcyjnym.
+- MobileNetV3-Small jest szybszy od ResNet18 tylko na CPU (2,6 raza). Na GPU, przy jednej karcie naraz, jest
+  wolniejszy mimo 7 razy mniejszej liczby parametrów.
+- SimpleCNN nie zdążyła się douczyć: po 50 epokach ma ok. 60% na zbiorze treningowym, a najlepsze epoki to 48–50.
+  Wynik dotyczy tego budżetu epok, a nie możliwości sieci.
+- Dokładność MobileNetV3-Small na `val` prawie nie rośnie od ok. 30. epoki, więc limit epok nie jest głównym
+  ograniczeniem.
+
+**Ograniczenia:**
+
+- LR i warm-up różnią się między modelem uczonym od zera a pretrenowanymi, a LR nie był strojony osobno dla żadnego
+  z nich. Porównanie obejmuje więc architekturę razem z jej protokołem uczenia.
+- Czas treningu podany bez ziarna 42: te przebiegi trwały ok. 3 razy dłużej, bo liczyły się przy otwartych programach.
+- Czas inferencji mierzony raz (250 klasyfikacji na wariant i urządzenie); porównywalny tylko w obrębie tego pomiaru.

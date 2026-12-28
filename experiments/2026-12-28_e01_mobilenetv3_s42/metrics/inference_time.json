@@ -1,0 +1,22 @@
+{
+  "cuda": {
+    "median_ms": 4.1571499314159155,
+    "mean_ms": 4.341083997860551,
+    "p95_ms": 5.331805010791866,
+    "n": 250,
+    "peak_memory_mb": 7.91943359375,
+    "hardware": "NVIDIA GeForce RTX 3060 Ti",
+    "cpu_threads": 10,
+    "measured": "2026-12-28T22:23:03"
+  },
+  "cpu": {
+    "median_ms": 3.701800014823675,
+    "mean_ms": 3.896949199028313,
+    "p95_ms": 4.443545010872185,
+    "n": 250,
+    "peak_memory_mb": null,
+    "hardware": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+    "cpu_threads": 10,
+    "measured": "2026-12-28T22:23:08"
+  }
+}
