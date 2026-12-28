@@ -133,6 +133,22 @@ def test_script_refuses_incomplete_report(tmp_path, capsys):
     assert not (out / "tables" / "wyniki.md").exists()
 
 
+def test_metric_limited_to_selected_seeds(tmp_path):
+    script = _load_script("make_report")
+    definition = _definition()
+    definition["report"]["metrics"] = ["val.accuracy", "train_time_s"]
+    definition["report"]["only_seeds"] = {"train_time_s": {"seeds": [2, 3], "reason": "obciążenie"}}
+    dirs = _write_runs(tmp_path / "runs", definition)
+    path = dirs["b", 1] / "metrics" / "summary.json"
+    path.write_text(json.dumps(json.loads(path.read_text()) | {"train_time_s": 900}))
+    config = tmp_path / "e.yaml"
+    config.write_text(yaml.safe_dump(definition), encoding="utf-8")
+    assert script.main(["--config", str(config), "--root", str(tmp_path / "runs")]) == 0
+    text = (tmp_path / "runs" / "e01" / "tables" / "wyniki.md").read_text(encoding="utf-8")
+    assert "| Model B | 3 | 92,0 ± 2,0 | 300 ± 0 |" in text   # dokładność dalej z trzech ziaren
+    assert "tylko ziarna 2, 3 - obciążenie." in text
+
+
 @pytest.mark.parametrize("report, message", [
     ({"metrics": []}, "report.metrics"),
     ({"metrics": ["val.acuracy"]}, "Nieznana metryka"),
@@ -141,6 +157,7 @@ def test_script_refuses_incomplete_report(tmp_path, capsys):
     ({"metrics": KEYS, "plots": [{"type": "scatter", "name": "x", "x": "time.cuda"}]}, "wymagane pola"),
     ({"metrics": KEYS, "plots": [{"type": "bars", "name": "x", "metrics": ["val.accuracy", "val.macro_f1"]}]},
      "wspólną skalę"),
+    ({"metrics": KEYS, "only_seeds": {"parameters": {"seeds": [9], "reason": "x"}}}, "spoza"),
 ])
 def test_invalid_report_section(report, message):
     with pytest.raises(ValueError, match=message):

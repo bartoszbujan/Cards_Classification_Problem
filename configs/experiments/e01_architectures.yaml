@@ -22,6 +22,10 @@ variants:
 report:
   metrics: [val.accuracy, val.macro_f1, test.accuracy, test.macro_f1, time.cuda, time.cpu,
             train_time_s, epochs_run, parameters]
+  only_seeds:
+    train_time_s:
+      seeds: [43, 44]
+      reason: przebiegi z ziarnem 42 liczone przy otwartych programach trwały ok. 3 razy dłużej
   plots:
     - {type: scatter, name: dokladnosc_czas_gpu, x: time.cuda, y: val.accuracy}
     - {type: scatter, name: dokladnosc_czas_cpu, x: time.cpu, y: val.accuracy}

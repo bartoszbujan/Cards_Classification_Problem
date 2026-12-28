@@ -10,6 +10,8 @@ Liczby pochodzą wyłącznie z plików w katalogach przebiegów. Zawartość rap
         - {type: curves, name: krzywe}
         - {type: bars, name: zbiory, metrics: [test.accuracy, own_test.accuracy]}
         - {type: dual_axis, name: rozdzielczosc, x: input_height, left: val.accuracy, right: time.cuda}
+      only_seeds:   # miara zmierzona wiarygodnie tylko w części przebiegów
+        train_time_s: {seeds: [43, 44], reason: powód podany pod tabelą}
 """
 
 from __future__ import annotations
@@ -80,7 +82,7 @@ def metric_info(key: str) -> Metric:
 def report_section(definition: dict[str, Any]) -> tuple[list[str], list[dict[str, Any]]]:
     """Sprawdzona lista metryk tabeli i lista wykresów."""
     section = definition.get("report") or {}
-    unknown = set(section) - {"metrics", "plots"}
+    unknown = set(section) - {"metrics", "plots", "only_seeds"}
     if unknown:
         raise ValueError(f"Nieznane klucze sekcji report: {sorted(unknown)}")
     metrics, specs = section.get("metrics") or [], section.get("plots") or []
@@ -99,6 +101,11 @@ def report_section(definition: dict[str, Any]) -> tuple[list[str], list[dict[str
             raise ValueError("Wykres słupkowy: metryki muszą mieć wspólną skalę")
     if len(set(names)) != len(names):
         raise ValueError(f"Powtórzone nazwy wykresów: {names}")
+    for key, rule in (section.get("only_seeds") or {}).items():
+        if key not in required_metrics(metrics, specs) or set(rule) != {"seeds", "reason"}:
+            raise ValueError(f"only_seeds: {key!r} musi być w raporcie i mieć pola seeds i reason")
+        if not rule["seeds"] or not set(rule["seeds"]) <= set(definition["seeds"]):
+            raise ValueError(f"only_seeds: ziarna {rule['seeds']} spoza {definition['seeds']}")
     known = {eval_name(split, file) for split, file in eval_sets(definition)}
     for key in required_metrics(metrics, specs):
         metric_info(key)
@@ -250,11 +257,17 @@ def write_report(definition: dict[str, Any], collected: Collected, out_dir: Path
     metrics, specs = report_section(definition)
     partial = bool(collected.missing)
     suffix = "_czesciowy" if partial else ""
-    table = aggregate(collected.runs, required_metrics(metrics, specs))
+    only_seeds = definition["report"].get("only_seeds") or {}
+    runs = collected.runs.copy()
+    for key, rule in only_seeds.items():
+        if key in runs:
+            runs[key] = runs[key].where(runs["seed"].isin(rule["seeds"]))
+    table = aggregate(runs, required_metrics(metrics, specs))
     git = _git_info(REPO_ROOT, REPO_ROOT / "experiments")
     sources = {"experiment": definition["experiment"], "partial": partial,
                "missing": collected.missing, "report_commit": git["commit"],
-               "report_dirty": git["dirty"], "runs": collected.sources}
+               "report_dirty": git["dirty"], "only_seeds": only_seeds,
+               "runs": collected.sources}
     written = []
 
     def save_sources(folder: Path, name: str) -> None:
@@ -268,6 +281,9 @@ def write_report(definition: dict[str, Any], collected: Collected, out_dir: Path
     text = markdown_table(table, metrics)
     if (table["seeds"] > 1).any():
         text += "\nŚrednia ± odchylenie standardowe z próby (n − 1) po ziarnach.\n"
+    for key, rule in only_seeds.items():
+        text += (f"\n{metric_info(key).label}: tylko ziarna {', '.join(map(str, rule['seeds']))} - "
+                 f"{rule['reason']}.\n")
     if partial:
         text = "**Raport częściowy** - brakuje:\n\n" + "".join(
             f"- {m}\n" for m in collected.missing) + "\n" + text
