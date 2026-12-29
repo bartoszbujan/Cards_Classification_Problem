@@ -1,0 +1,71 @@
+{
+  "cards52": {
+    "run": "2026-12-28_e01_resnet18_s42",
+    "cuda": {
+      "median_ms": 2.70874984562397,
+      "mean_ms": 2.929333195090294,
+      "p95_ms": 4.461799853015691,
+      "n": 250,
+      "peak_memory_mb": 63.484375,
+      "hardware": "NVIDIA GeForce RTX 3060 Ti",
+      "cpu_threads": 10,
+      "measured": "2026-12-30T00:07:12"
+    },
+    "cpu": {
+      "median_ms": 10.76925010420382,
+      "mean_ms": 10.834688399918377,
+      "p95_ms": 12.284634995739907,
+      "n": 250,
+      "peak_memory_mb": null,
+      "hardware": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+      "cpu_threads": 10,
+      "measured": "2026-12-30T00:07:24"
+    }
+  },
+  "pair": {
+    "run": "2026-12-29_e03_pair_s42",
+    "cuda": {
+      "median_ms": 4.624749883078039,
+      "mean_ms": 4.931931207887828,
+      "p95_ms": 6.863209954462944,
+      "n": 250,
+      "peak_memory_mb": 106.103515625,
+      "hardware": "NVIDIA GeForce RTX 3060 Ti",
+      "cpu_threads": 10,
+      "measured": "2026-12-30T00:07:12"
+    },
+    "cpu": {
+      "median_ms": 21.08460001181811,
+      "mean_ms": 21.197495605796576,
+      "p95_ms": 23.929120029788464,
+      "n": 250,
+      "peak_memory_mb": null,
+      "hardware": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+      "cpu_threads": 10,
+      "measured": "2026-12-30T00:07:24"
+    }
+  },
+  "multihead": {
+    "run": "2026-12-29_e03_multihead_s42",
+    "cuda": {
+      "median_ms": 2.7410000329837203,
+      "mean_ms": 3.1052711978554726,
+      "p95_ms": 5.005955102387816,
+      "n": 250,
+      "peak_memory_mb": 63.41650390625,
+      "hardware": "NVIDIA GeForce RTX 3060 Ti",
+      "cpu_threads": 10,
+      "measured": "2026-12-30T00:07:12"
+    },
+    "cpu": {
+      "median_ms": 10.779600008390844,
+      "mean_ms": 10.919571992009878,
+      "p95_ms": 12.728965014684945,
+      "n": 250,
+      "peak_memory_mb": null,
+      "hardware": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+      "cpu_threads": 10,
+      "measured": "2026-12-30T00:07:24"
+    }
+  }
+}

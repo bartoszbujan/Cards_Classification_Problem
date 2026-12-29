@@ -1,0 +1,81 @@
+{
+  "experiment": "e03",
+  "partial": false,
+  "missing": [],
+  "report_commit": "01fc6816dc7c7d8fd5df974143fecacf9de84406",
+  "report_dirty": false,
+  "only_seeds": {
+    "train_time_s": {
+      "seeds": [
+        43,
+        44
+      ],
+      "reason": "przebieg wariantu A z ziarnem 42 liczony przy otwartych programach"
+    }
+  },
+  "runs": [
+    {
+      "variant": "cards52",
+      "seed": 42,
+      "run": "2026-12-28_e01_resnet18_s42",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "pair",
+      "seed": 42,
+      "run": "2026-12-29_e03_pair_s42",
+      "commit": "01fc6816dc7c7d8fd5df974143fecacf9de84406",
+      "dirty": false
+    },
+    {
+      "variant": "multihead",
+      "seed": 42,
+      "run": "2026-12-29_e03_multihead_s42",
+      "commit": "01fc6816dc7c7d8fd5df974143fecacf9de84406",
+      "dirty": false
+    },
+    {
+      "variant": "cards52",
+      "seed": 43,
+      "run": "2026-12-28_e01_resnet18_s43",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "pair",
+      "seed": 43,
+      "run": "2026-12-29_e03_pair_s43",
+      "commit": "01fc6816dc7c7d8fd5df974143fecacf9de84406",
+      "dirty": false
+    },
+    {
+      "variant": "multihead",
+      "seed": 43,
+      "run": "2026-12-29_e03_multihead_s43",
+      "commit": "01fc6816dc7c7d8fd5df974143fecacf9de84406",
+      "dirty": false
+    },
+    {
+      "variant": "cards52",
+      "seed": 44,
+      "run": "2026-12-28_e01_resnet18_s44",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "pair",
+      "seed": 44,
+      "run": "2026-12-29_e03_pair_s44",
+      "commit": "01fc6816dc7c7d8fd5df974143fecacf9de84406",
+      "dirty": false
+    },
+    {
+      "variant": "multihead",
+      "seed": 44,
+      "run": "2026-12-29_e03_multihead_s44",
+      "commit": "01fc6816dc7c7d8fd5df974143fecacf9de84406",
+      "dirty": false
+    }
+  ]
+}

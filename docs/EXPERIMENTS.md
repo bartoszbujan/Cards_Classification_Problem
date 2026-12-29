@@ -25,6 +25,7 @@ i nie służą do porównań.
 | F8-T8 | 2026-12-23 | trudne scenariusze P5–P8 na 16 nowych zdjęciach (jeden pomiar) | 30 kart pewnych, wszystkie poprawne; rewersy, jokery, pilot i pudełko: 17 detekcji, żadna pewna | kryterium P7 i P8 spełnione | `experiments/2026-12-23_f8-t8_scenarios/` |
 | E1 (F9-T3) | 2026-12-28 | architektura klasyfikatora, 3 modele × 3 ziarna | `val`: ResNet18 94,2 ± 0,3%, MobileNetV3-Small 80,7 ± 0,4%, SimpleCNN 68,8 ± 1,8%; `test`: 94,3 / 78,9 / 67,0% | hipoteza potwierdzona; ResNet18 pozostaje modelem produkcyjnym | `experiments/e01/` |
 | E2 (F9-T4) | 2026-12-29 | punkt startu ResNet18 (od zera, zamrożony, fine-tuning) × 100% i 25% danych × 3 ziarna | `val`, 100%: 94,4 ± 0,1 / 52,3 ± 0,3 / 94,2 ± 0,3%; 25%: 75,9 ± 0,8 / 38,9 ± 1,0 / 78,1 ± 0,4% | hipoteza potwierdzona częściowo: fine-tuning uczy się szybciej i wygrywa przy 25% danych, przy pełnym zbiorze nie poprawia dokładności na `val` | `experiments/e02/` |
+| E3 (F9-T5) | 2026-12-30 | struktura wyjścia: 52 klasy (A), dwa modele 13 + 4 (B), dwie głowy (C) × 3 ziarna | `val`: 94,2 ± 0,3 / 96,7 ± 0,2 / 96,0 ± 0,1%; `test`: 94,3 / 97,0 / 96,2% | dekompozycja pomaga; hipoteza potwierdzona częściowo: C lepszy od A przy tym samym koszcie, ale B lepszy od C przy ok. dwukrotnym koszcie | `experiments/e03/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -763,3 +764,58 @@ Epoka zbieżności to pierwsza epoka z dokładnością na `val` najwyżej 1 pp p
 - Przy zamrożonym kręgosłupie i 25% danych early stopping po `val_loss` zatrzymał trening, choć dokładność na `val`
   jeszcze rosła (do ok. 42%).
 - Jeden podzbiór 25%, więc odchylenie nie obejmuje wpływu doboru obrazów.
+
+## E3 — dekompozycja karty na figurę i kolor
+
+**Hipoteza:** model z dwiema głowami (C) przewyższy zarówno klasyfikator 52 klas (A), jak i dwa niezależne modele (B),
+bo wykorzystuje strukturę problemu bez podwajania kosztu inferencji.
+
+**Konfiguracja:** `configs/experiments/e03_decomposition.yaml`; wszędzie ResNet18 po fine-tuningu, ziarna 42, 43, 44,
+ten sam zbiór, augmentacja i protokół uczenia. A to przebiegi z E1. B to model figury i model koloru uczone osobno,
+złożone w parę dla każdego ziarna. W C straty obu głów mają wagi 1:1, bez strojenia. W B i C kartę wyznacza
+najlepsza figura i najlepszy kolor.
+
+**Reguła wyboru ustalona przed wynikami:** B albo C może zastąpić A tylko wtedy, gdy na `val` jego najsłabsze ziarno
+jest lepsze od najlepszego ziarna A.
+
+**Wynik** (średnia ± odchylenie standardowe z próby; źródła: `experiments/e03/tables/wyniki.csv`,
+`experiments/e03/inference_time.json`):
+
+| | A (52 klasy) | B (dwa modele) | C (dwie głowy) |
+|---|---|---|---|
+| `val`: karta [%] | 94,2 ± 0,3 | 96,7 ± 0,2 | 96,0 ± 0,1 |
+| `val`: figura / kolor [%] | 96,1 / 97,6 | 98,1 / 98,4 | 97,5 / 98,3 |
+| `val`: iloczyn figury i koloru [%] | 93,8 ± 0,5 | 96,6 ± 0,1 | 95,8 ± 0,1 |
+| `test`: karta [%] | 94,3 ± 0,3 | 97,0 ± 0,3 | 96,2 ± 0,3 |
+| `test`: figura / kolor [%] | 96,3 / 97,4 | 98,2 / 98,5 | 97,9 / 98,1 |
+| `test`: iloczyn figury i koloru [%] | 93,8 ± 0,3 | 96,8 ± 0,3 | 96,0 ± 0,3 |
+| Czas na kartę, GPU / CPU [ms] | 2,71 / 10,77 | 4,62 / 21,08 | 2,74 / 10,78 |
+| Czas treningu [s], ziarna 43 i 44 | 221 ± 18 | 427 ± 6 | 252 ± 1 |
+| Parametry [mln] | 11,20 | 22,36 | 11,19 |
+
+**Wnioski:**
+
+- Dekompozycja pomaga. B i C spełniają regułę wyboru: najsłabsze ziarna mają na `val` 96,5% i 95,9%,
+  a najlepsze ziarno A 94,6%.
+- Hipoteza potwierdzona częściowo. C jest lepszy od A o 1,8 pp przy takim samym czasie i liczbie parametrów,
+  ale to B jest najdokładniejszy: ma 0,7 pp przewagi nad C na `val` i 0,8 pp na `test`, w każdym ziarnie.
+- Ceną B jest dwa razy więcej parametrów, dwa razy dłuższy czas na CPU i 1,7 raza dłuższy na GPU.
+- Zysk pochodzi głównie z figury: na `val`, łącznie z trzech ziaren, liczba błędów figury spada ze 143 (A) do 68 (B)
+  i 90 (C), a koloru z 88 do 58 i 63. Pomyłka J → K, w A 11 razy, w B nie występuje.
+- W B dokładność karty jest zgodna z iloczynem dokładności składowych: w żadnym ziarnie różnica nie przekracza
+  0,3 pp. Rzeczywista jest zawsze trochę wyższa, bo błędy figury i koloru częściej, niż wynikałoby z przypadku,
+  dotyczą tych samych zdjęć (1–4 takie zdjęcia na zbiór, przy niezależności oczekiwane mniej niż jedno).
+
+**Decyzja:** w systemie i jako punkt odniesienia w E4 i E8 zostaje na razie A. Wybór modelu produkcyjnego nastąpi
+w F10-T10, po sprawdzeniu B i C na własnych zdjęciach.
+
+**Możliwe wyjaśnienie** (niesprawdzone osobno): przy podziale na 13 i 4 klasy na jedną klasę przypada średnio 4 i 13
+razy więcej obrazów niż przy 52 klasach.
+
+**Ograniczenia:**
+
+- W A figura i kolor są odczytane z najlepszej karty, a nie z sumy prawdopodobieństw po kartach.
+- B dostaje dwa razy więcej obliczeń treningowych, a LR i wagi strat nie były strojone dla żadnego wariantu.
+- Modele figury i C mają najlepsze epoki 48–49 z 50, więc dłuższy trening mógłby jeszcze nieco poprawić ich wynik.
+- Temperatura i próg pewności z F8 dotyczą modelu A. Zmiana modelu wymaga powtórzenia kalibracji i doboru progu.
+- Wyniki dotyczą zbioru publicznego; na własnych zdjęciach B i C nie były sprawdzane.
