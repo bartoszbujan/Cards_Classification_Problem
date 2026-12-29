@@ -4,7 +4,7 @@
 # pełny fine-tuning 1e-4 po warm-upie głowy z 1e-3. Przy zamrożonym kręgosłupie warm-up jest
 # pomijany, więc LR głowy trzeba podać wprost.
 #
-# Przy 25% danych epoka ma 21 kroków zamiast 87. Limit epok, cierpliwość i warm-up są 4 razy
+# Przy 25% danych epoka ma 22 kroki zamiast 87. Limit epok, cierpliwość i warm-up są 4 razy
 # dłuższe, żeby warianty różniły się ilością danych, a nie liczbą kroków uczenia.
 experiment: e02
 description: transfer learning a uczenie od zera, 100% i 25% danych treningowych

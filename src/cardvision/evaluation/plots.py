@@ -130,7 +130,8 @@ def bars(groups: list[str], series: list[dict], ylabel: str, path: Path,
             for px, mean, err in zip(pos, s["mean"], std, strict=True):
                 ax.annotate(decimal_comma(mean, digits), (px, mean + err), xytext=(0, 2),
                             textcoords="offset points", ha="center", fontsize=8.5)
-        ax.set_xticks(x, groups)
+        # nazwa z wielkością zbioru w dwóch wierszach - w jednym sąsiednie podpisy nachodzą na siebie
+        ax.set_xticks(x, [g.replace(", ", "\n") for g in groups])
         ax.tick_params(axis="x", length=0, labelcolor=INK)
         ax.grid(axis="x", visible=False)
         ax.set_ylabel(ylabel)
