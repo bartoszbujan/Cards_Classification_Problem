@@ -24,6 +24,7 @@ i nie służą do porównań.
 | F8-T6 | 2026-12-23 | próg pewności w całym potoku (jedno ziarno, przebieg kontrolny) | własny `test`: całe 533/534 pewne, wszystkie poprawne; zasłonięte 1/30 pewna; obie fałszywe detekcje niepewne | żaden błąd nie przechodzi jako pewny; ceną są karty zasłonięte | `experiments/2026-12-23_f8-t6_pipeline/` |
 | F8-T8 | 2026-12-23 | trudne scenariusze P5–P8 na 16 nowych zdjęciach (jeden pomiar) | 30 kart pewnych, wszystkie poprawne; rewersy, jokery, pilot i pudełko: 17 detekcji, żadna pewna | kryterium P7 i P8 spełnione | `experiments/2026-12-23_f8-t8_scenarios/` |
 | E1 (F9-T3) | 2026-12-28 | architektura klasyfikatora, 3 modele × 3 ziarna | `val`: ResNet18 94,2 ± 0,3%, MobileNetV3-Small 80,7 ± 0,4%, SimpleCNN 68,8 ± 1,8%; `test`: 94,3 / 78,9 / 67,0% | hipoteza potwierdzona; ResNet18 pozostaje modelem produkcyjnym | `experiments/e01/` |
+| E2 (F9-T4) | 2026-12-29 | punkt startu ResNet18 (od zera, zamrożony, fine-tuning) × 100% i 25% danych × 3 ziarna | `val`, 100%: 94,4 ± 0,1 / 52,3 ± 0,3 / 94,2 ± 0,3%; 25%: 75,9 ± 0,8 / 38,9 ± 1,0 / 78,1 ± 0,4% | hipoteza potwierdzona częściowo: fine-tuning uczy się szybciej i wygrywa przy 25% danych, przy pełnym zbiorze nie poprawia dokładności na `val` | `experiments/e02/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -697,6 +698,8 @@ LR 1e-3, modele pretrenowane LR 1e-4 i 3 epoki warm-upu samej głowy. Wariant wy
 **Wnioski:**
 
 - Hipoteza potwierdzona: oba modele pretrenowane są lepsze od SimpleCNN o więcej niż rozrzut między ziarnami.
+- Przewagi ResNet18 nad SimpleCNN nie można przypisać wagom z ImageNetu: w E2 ResNet18 uczony od zera
+  osiągnął na `val` 94,4 ± 0,1%. Dla MobileNetV3-Small tego nie sprawdzano.
 - ResNet18 ma na `val` 13,5 pp przewagi nad MobileNetV3-Small i pozostaje modelem produkcyjnym.
 - MobileNetV3-Small jest szybszy od ResNet18 tylko na CPU (2,6 raza). Na GPU, przy jednej karcie naraz, jest
   wolniejszy mimo 7 razy mniejszej liczby parametrów.
@@ -711,3 +714,52 @@ LR 1e-3, modele pretrenowane LR 1e-4 i 3 epoki warm-upu samej głowy. Wariant wy
   z nich. Porównanie obejmuje więc architekturę razem z jej protokołem uczenia.
 - Czas treningu podany bez ziarna 42: te przebiegi trwały ok. 3 razy dłużej, bo liczyły się przy otwartych programach.
 - Czas inferencji mierzony raz (250 klasyfikacji na wariant i urządzenie); porównywalny tylko w obrębie tego pomiaru.
+
+## E2 — transfer learning a uczenie od zera
+
+**Hipoteza:** start z wag ImageNetu znacząco przyspieszy zbieżność i podniesie końcową dokładność, szczególnie przy
+mniejszym zbiorze treningowym.
+
+**Konfiguracja:** `configs/experiments/e02_transfer_learning.yaml`; ResNet18, ziarna 42, 43, 44, augmentacja `full`,
+wejście 160×224. LR 1e-3 przy uczeniu od zera i samej głowy; fine-tuning z LR 1e-4 po warm-upie głowy z LR 1e-3.
+Fine-tuning na 100% danych to przebiegi ResNet18 z E1. Podzbiór 25% ma 1422 obrazy (21–42 na klasę), ten sam dla
+wszystkich ziaren. Epoka ma wtedy 22 kroki zamiast 87, dlatego limit epok, cierpliwość i warm-up są 4 razy dłuższe
+(200, 28 i 12), a liczba kroków uczenia podobna.
+
+**Wynik** (średnia ± odchylenie standardowe z próby; źródło: `experiments/e02/tables/wyniki.csv`):
+
+| | Od zera | Zamrożony kręgosłup | Fine-tuning |
+|---|---|---|---|
+| 100%: dokładność `val` [%] | 94,4 ± 0,1 | 52,3 ± 0,3 | 94,2 ± 0,3 |
+| 100%: dokładność `test` [%] | 93,3 ± 0,7 | 47,9 ± 0,4 | 94,3 ± 0,3 |
+| 100%: epoka zbieżności | 33,7 ± 3,1 | 34,7 ± 2,9 | 25,7 ± 1,5 |
+| 25%: dokładność `val` [%] | 75,9 ± 0,8 | 38,9 ± 1,0 | 78,1 ± 0,4 |
+| 25%: dokładność `test` [%] | 73,0 ± 1,1 | 35,4 ± 0,6 | 75,9 ± 0,2 |
+| 25%: epoka zbieżności | 129,0 ± 11,3 | 49,3 ± 6,4 | 111,0 ± 12,3 |
+
+Epoka zbieżności to pierwsza epoka z dokładnością na `val` najwyżej 1 pp poniżej maksimum danego przebiegu. Epok przy
+100% i 25% danych nie należy porównywać wprost, bo mają różną liczbę kroków.
+
+**Wnioski:**
+
+- Hipoteza potwierdzona częściowo. Przy pełnym zbiorze fine-tuning nie daje wyższej dokładności na `val`
+  (94,2 wobec 94,4%). Na `test` jest lepszy o 1,0 pp, ale przy trzech ziarnach i takim rozrzucie to za mało,
+  żeby uznać różnicę za pewną.
+- Przy 25% danych fine-tuning wygrywa o 2,2 pp na `val` i 2,9 pp na `test`; na obu zbiorach najsłabsze ziarno
+  fine-tuningu jest lepsze od najlepszego ziarna uczenia od zera. Przewaga rośnie więc, gdy danych jest mniej.
+- Fine-tuning uczy się szybciej: przy 100% danych przekracza 80% na `val` w 5.–6. epoce, a uczenie od zera
+  w 12.–13. (próg 80% wybrany po obejrzeniu krzywych, tylko do opisu).
+- Zamrożony kręgosłup nie wystarcza. Przy 100% danych także na zbiorze treningowym ma tylko ok. 60%, więc
+  ogranicza go nie przeuczenie, lecz same cechy z ImageNetu połączone z liniową głową.
+- Ilość danych znaczy więcej niż punkt startu: ograniczenie zbioru do 25% kosztuje na `val` 16,1 pp przy
+  fine-tuningu i 18,5 pp przy uczeniu od zera.
+- Modelem produkcyjnym pozostaje ResNet18 po fine-tuningu: uczy się szybciej i nie jest gorszy przy pełnym zbiorze.
+
+**Ograniczenia:**
+
+- LR nie był strojony dla żadnego wariantu, a punkt startu zmienia się razem z protokołem uczenia (LR, warm-up).
+- Uczenie od zera ani razu nie zakończyło się przez early stopping, a najlepsze epoki leżą blisko limitu
+  (48–49 z 50, 177–187 z 200), więc dłuższy trening mógłby jeszcze nieco poprawić jego wynik.
+- Przy zamrożonym kręgosłupie i 25% danych early stopping po `val_loss` zatrzymał trening, choć dokładność na `val`
+  jeszcze rosła (do ok. 42%).
+- Jeden podzbiór 25%, więc odchylenie nie obejmuje wpływu doboru obrazów.

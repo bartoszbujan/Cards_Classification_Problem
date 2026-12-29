@@ -1,0 +1,136 @@
+{
+  "experiment": "e02",
+  "partial": false,
+  "missing": [],
+  "report_commit": "ff9ce4f833c795f7452eb18572d8055dea843289",
+  "report_dirty": false,
+  "only_seeds": {},
+  "runs": [
+    {
+      "variant": "scratch_100",
+      "seed": 42,
+      "run": "2026-12-29_e02_scratch-100_s42",
+      "commit": "609ed397ca25472e6c4d6781fbeab29e236c4998",
+      "dirty": false
+    },
+    {
+      "variant": "frozen_100",
+      "seed": 42,
+      "run": "2026-12-29_e02_frozen-100_s42",
+      "commit": "609ed397ca25472e6c4d6781fbeab29e236c4998",
+      "dirty": false
+    },
+    {
+      "variant": "finetune_100",
+      "seed": 42,
+      "run": "2026-12-28_e01_resnet18_s42",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "scratch_25",
+      "seed": 42,
+      "run": "2026-12-29_e02_scratch-25_s42",
+      "commit": "609ed397ca25472e6c4d6781fbeab29e236c4998",
+      "dirty": false
+    },
+    {
+      "variant": "frozen_25",
+      "seed": 42,
+      "run": "2026-12-29_e02_frozen-25_s42",
+      "commit": "609ed397ca25472e6c4d6781fbeab29e236c4998",
+      "dirty": false
+    },
+    {
+      "variant": "finetune_25",
+      "seed": 42,
+      "run": "2026-12-29_e02_finetune-25_s42",
+      "commit": "609ed397ca25472e6c4d6781fbeab29e236c4998",
+      "dirty": false
+    },
+    {
+      "variant": "scratch_100",
+      "seed": 43,
+      "run": "2026-12-29_e02_scratch-100_s43",
+      "commit": "609ed397ca25472e6c4d6781fbeab29e236c4998",
+      "dirty": false
+    },
+    {
+      "variant": "frozen_100",
+      "seed": 43,
+      "run": "2026-12-29_e02_frozen-100_s43",
+      "commit": "609ed397ca25472e6c4d6781fbeab29e236c4998",
+      "dirty": false
+    },
+    {
+      "variant": "finetune_100",
+      "seed": 43,
+      "run": "2026-12-28_e01_resnet18_s43",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "scratch_25",
+      "seed": 43,
+      "run": "2026-12-29_e02_scratch-25_s43",
+      "commit": "609ed397ca25472e6c4d6781fbeab29e236c4998",
+      "dirty": false
+    },
+    {
+      "variant": "frozen_25",
+      "seed": 43,
+      "run": "2026-12-29_e02_frozen-25_s43",
+      "commit": "609ed397ca25472e6c4d6781fbeab29e236c4998",
+      "dirty": false
+    },
+    {
+      "variant": "finetune_25",
+      "seed": 43,
+      "run": "2026-12-29_e02_finetune-25_s43",
+      "commit": "609ed397ca25472e6c4d6781fbeab29e236c4998",
+      "dirty": false
+    },
+    {
+      "variant": "scratch_100",
+      "seed": 44,
+      "run": "2026-12-29_e02_scratch-100_s44",
+      "commit": "609ed397ca25472e6c4d6781fbeab29e236c4998",
+      "dirty": false
+    },
+    {
+      "variant": "frozen_100",
+      "seed": 44,
+      "run": "2026-12-29_e02_frozen-100_s44",
+      "commit": "609ed397ca25472e6c4d6781fbeab29e236c4998",
+      "dirty": false
+    },
+    {
+      "variant": "finetune_100",
+      "seed": 44,
+      "run": "2026-12-28_e01_resnet18_s44",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "scratch_25",
+      "seed": 44,
+      "run": "2026-12-29_e02_scratch-25_s44",
+      "commit": "609ed397ca25472e6c4d6781fbeab29e236c4998",
+      "dirty": false
+    },
+    {
+      "variant": "frozen_25",
+      "seed": 44,
+      "run": "2026-12-29_e02_frozen-25_s44",
+      "commit": "609ed397ca25472e6c4d6781fbeab29e236c4998",
+      "dirty": false
+    },
+    {
+      "variant": "finetune_25",
+      "seed": 44,
+      "run": "2026-12-29_e02_finetune-25_s44",
+      "commit": "609ed397ca25472e6c4d6781fbeab29e236c4998",
+      "dirty": false
+    }
+  ]
+}

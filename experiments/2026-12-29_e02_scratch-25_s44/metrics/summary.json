@@ -1,0 +1,13 @@
+{
+  "best_epoch": 177,
+  "epochs_run": 200,
+  "stopped_early": false,
+  "monitor": "val_loss",
+  "val_loss": 1.5530619746967045,
+  "val_acc": 0.760296538398529,
+  "train_time_s": 354.2,
+  "mean_epoch_time_s": 1.76,
+  "parameters": 11203188,
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "amp": true
+}

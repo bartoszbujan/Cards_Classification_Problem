@@ -1,0 +1,90 @@
+{
+  "n": 1214,
+  "accuracy": 0.7602965403624382,
+  "macro_f1": 0.7580789206922909,
+  "rank_accuracy": 0.7940691927512356,
+  "suit_accuracy": 0.9217462932454695,
+  "color_accuracy": 0.9678747940691927,
+  "suit_errors": 95,
+  "same_color": 56,
+  "cross_color": 39,
+  "top3_accuracy": 0.841845140032949,
+  "top_confusions": [
+    {
+      "true": "AC",
+      "pred": "AS",
+      "count": 5
+    },
+    {
+      "true": "9D",
+      "pred": "10D",
+      "count": 4
+    },
+    {
+      "true": "5C",
+      "pred": "5S",
+      "count": 3
+    },
+    {
+      "true": "KC",
+      "pred": "JC",
+      "count": 3
+    },
+    {
+      "true": "AC",
+      "pred": "6C",
+      "count": 3
+    },
+    {
+      "true": "QD",
+      "pred": "KD",
+      "count": 3
+    },
+    {
+      "true": "QD",
+      "pred": "AD",
+      "count": 3
+    },
+    {
+      "true": "6H",
+      "pred": "9H",
+      "count": 3
+    },
+    {
+      "true": "KH",
+      "pred": "KD",
+      "count": 3
+    },
+    {
+      "true": "KH",
+      "pred": "QH",
+      "count": 3
+    },
+    {
+      "true": "JS",
+      "pred": "QS",
+      "count": 3
+    },
+    {
+      "true": "KS",
+      "pred": "JS",
+      "count": 3
+    },
+    {
+      "true": "2C",
+      "pred": "7C",
+      "count": 2
+    },
+    {
+      "true": "4C",
+      "pred": "6C",
+      "count": 2
+    },
+    {
+      "true": "4C",
+      "pred": "10C",
+      "count": 2
+    }
+  ],
+  "split": "val"
+}
