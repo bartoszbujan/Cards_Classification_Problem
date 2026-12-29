@@ -8,6 +8,7 @@ Liczby pochodzą wyłącznie z plików w katalogach przebiegów. Zawartość rap
       plots:
         - {type: scatter, name: dokladnosc_czas, x: time.cuda, y: val.accuracy}
         - {type: curves, name: krzywe, variants: [a, b]}   # bez variants: wszystkie
+        - {type: confusion, name: figury, split: val, of: rank}   # suma po ziarnach
         - {type: bars, name: zbiory, metrics: [test.accuracy, own_test.accuracy]}
         - {type: dual_axis, name: rozdzielczosc, x: input_height, left: val.accuracy, right: time.cuda}
       only_seeds:   # miara zmierzona wiarygodnie tylko w części przebiegów
@@ -27,7 +28,14 @@ import pandas as pd
 from cardvision.classification.evaluate import eval_name
 from cardvision.classification.train import expand_config
 from cardvision.evaluation import plots
-from cardvision.utils.experiment import REPO_ROOT, _git_info
+from cardvision.evaluation.confusion import (
+    RANK_LABELS,
+    SUIT_LABELS,
+    rank_confusion,
+    suit_confusion,
+)
+from cardvision.labels import card_to_index
+from cardvision.utils.experiment import REPO_ROOT, _git_info, _slug
 from cardvision.utils.grid import eval_sets, find_completed, load_eval, plan_runs
 
 
@@ -44,6 +52,8 @@ EVAL_METRICS = {
     "macro_f1": Metric("Macro-F1", digits=3),
     "rank_accuracy": Metric("Dokładność figury [%]", 100),
     "suit_accuracy": Metric("Dokładność koloru [%]", 100),
+    # dokładność karty, jaką dałyby niezależne błędy figury i koloru (E3)
+    "rank_suit_product": Metric("Iloczyn dokładności figury i koloru [%]", 100),
     "color_accuracy": Metric("Dokładność barwy [%]", 100),
     "top3_accuracy": Metric("Top-3 [%]", 100),
 }
@@ -63,8 +73,9 @@ TIME_METRICS = {
 SPLIT_LABELS = {"val": "walidacyjny", "test": "testowy", "own_test": "własny",
                 "own_test_covered": "własny, zasłonięte", "own_test_angle": "własny, pod kątem"}
 PLOT_KEYS = {"scatter": {"x", "y"}, "curves": set(), "bars": {"metrics"},
-             "dual_axis": {"x", "left", "right"}}
-PLOT_OPTIONAL = {"curves": {"variants"}}
+             "dual_axis": {"x", "left", "right"}, "confusion": {"split", "of"}}
+PLOT_OPTIONAL = {"curves": {"variants"}, "confusion": {"variants"}}
+CONFUSION = {"rank": (rank_confusion, RANK_LABELS), "suit": (suit_confusion, SUIT_LABELS)}
 CONVERGENCE_MARGIN = 0.01   # 1 pp poniżej najlepszej dokładności walidacyjnej przebiegu
 
 
@@ -113,6 +124,10 @@ def report_section(definition: dict[str, Any]) -> tuple[list[str], list[dict[str
         if not rule["seeds"] or not set(rule["seeds"]) <= set(definition["seeds"]):
             raise ValueError(f"only_seeds: ziarna {rule['seeds']} spoza {definition['seeds']}")
     known = {eval_name(split, file) for split, file in eval_sets(definition)}
+    for spec in specs:
+        if spec["type"] == "confusion" and (spec["of"] not in CONFUSION or spec["split"] not in known):
+            raise ValueError(f"Wykres {spec['name']!r}: of to rank albo suit, a split musi być "
+                             "w polu evaluate")
     for key in required_metrics(metrics, specs):
         metric_info(key)
         split = key.partition(".")[0]
@@ -124,6 +139,8 @@ def report_section(definition: dict[str, Any]) -> tuple[list[str], list[dict[str
 def required_metrics(metrics: list[str], specs: list[dict[str, Any]]) -> list[str]:
     keys = list(metrics)
     for spec in specs:
+        if spec["type"] == "confusion":
+            continue   # liczona z zapisanych predykcji, nie z metryk
         for name in PLOT_KEYS[spec["type"]]:
             keys += spec[name] if isinstance(spec[name], list) else [spec[name]]
     return list(dict.fromkeys(keys))
@@ -135,6 +152,7 @@ class Collected:
     logs: dict[str, list[pd.DataFrame]]
     sources: list[dict[str, Any]]
     missing: list[str] = field(default_factory=list)
+    predictions: dict[tuple[str, str], list[pd.DataFrame]] = field(default_factory=dict)
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -147,13 +165,31 @@ def convergence_epoch(log: pd.DataFrame) -> int:
     return int(log.loc[reached, "epoch"].iloc[0])
 
 
+def _times(run_dir: Path, variant: str, experiment: str, measured: dict[str, Any]
+           ) -> dict[str, Any]:
+    """Czasy z pomiaru eksperymentu, a w starszych eksperymentach z katalogu przebiegu."""
+    if measured:
+        entry = dict(measured.get(variant) or {})
+        return entry if entry.pop("run", None) == run_dir.name else {}
+    if not run_dir.name[11:].startswith(f"{_slug(experiment)}_"):
+        return {}   # czas z cudzego pomiaru nie nadaje się do porównania
+    return _read_json(run_dir / "metrics" / "inference_time.json")
+
+
 def collect(definition: dict[str, Any], keys: list[str], root: Path | None = None) -> Collected:
     """Metryki wszystkich zaplanowanych przebiegów i lista braków."""
     sources_from = [definition["experiment"], *(definition.get("reuse") or [])]
     labels = {v["name"]: v.get("label", v["name"]) for v in definition["variants"]}
     rows, logs, sources, missing = [], {}, [], []
     timed: set[tuple[str, str]] = set()
-    for run in plan_runs(definition):
+    experiment = definition["experiment"]
+    base = Path(root) if root is not None else REPO_ROOT / "experiments"
+    measured = _read_json(base / experiment / "inference_time.json")
+    splits = {s["split"] for s in (definition.get("report") or {}).get("plots") or []
+              if s.get("type") == "confusion"}
+    predictions: dict[tuple[str, str], list[pd.DataFrame]] = {}
+    runs = [run for run in plan_runs(definition) if not run.part]
+    for run in runs:
         config = expand_config(run.config)
         run_dir = find_completed(config, sources_from, root)
         if run_dir is None:
@@ -163,14 +199,26 @@ def collect(definition: dict[str, Any], keys: list[str], root: Path | None = Non
                                "seed": run.seed, "run": run_dir.name}
         summary = _read_json(run_dir / "metrics" / "summary.json")
         size = (config.get("input") or {}).get("size", (160, 224))
-        log = pd.read_csv(run_dir / "metrics" / "training_log.csv")
-        values = {**summary, "input_height": size[1], "convergence_epoch": convergence_epoch(log)}
+        values = {**summary, "input_height": size[1]}
+        log_file = run_dir / "metrics" / "training_log.csv"
+        if run.pair is None:   # para nie ma własnego treningu
+            log = pd.read_csv(log_file)
+            logs.setdefault(run.variant, []).append(log)
+            values["convergence_epoch"] = convergence_epoch(log)
         row.update({k: values[k] for k in RUN_METRICS if k in values})
         for split, file in eval_sets(definition):
             name = eval_name(split, file)
             result = load_eval(run_dir, name, file) or {}
+            if {"rank_accuracy", "suit_accuracy"} <= set(result):
+                result["rank_suit_product"] = result["rank_accuracy"] * result["suit_accuracy"]
             row.update({f"{name}.{k}": result[k] for k in EVAL_METRICS if k in result})
-        for device, t in _read_json(run_dir / "metrics" / "inference_time.json").items():
+        for split in sorted(splits):
+            file = run_dir / "metrics" / f"predictions_{split}.csv"
+            if file.is_file():
+                predictions.setdefault((run.variant, split), []).append(pd.read_csv(file))
+            else:
+                missing.append(f"{run.variant} s{run.seed}: brak predykcji {split}")
+        for device, t in _times(run_dir, run.variant, experiment, measured).items():
             row[f"time.{device}"] = t["median_ms"]
             if t.get("peak_memory_mb") is not None:
                 row[f"memory.{device}"] = t["peak_memory_mb"]
@@ -179,14 +227,13 @@ def collect(definition: dict[str, Any], keys: list[str], root: Path | None = Non
         missing += [f"{run.variant} s{run.seed}: brak {k}" for k in keys
                     if k not in row and k not in TIME_METRICS]
         rows.append(row)
-        logs.setdefault(run.variant, []).append(log)
         git = _read_json(run_dir / "environment.json").get("git") or {}
         sources.append({"variant": run.variant, "seed": run.seed, "run": run_dir.name,
                         "commit": git.get("commit"), "dirty": git.get("dirty")})
     # czas nie zależy od wartości wag, więc wystarcza pomiar jednego przebiegu wariantu
-    missing += [f"{v}: brak pomiaru {k}" for v in labels for k in keys
+    missing += [f"{v}: brak pomiaru {k}" for v in dict.fromkeys(r.variant for r in runs) for k in keys
                 if k in TIME_METRICS and (v, k) not in timed]
-    return Collected(pd.DataFrame(rows), logs, sources, missing)
+    return Collected(pd.DataFrame(rows), logs, sources, missing, predictions)
 
 
 def aggregate(runs: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
@@ -232,8 +279,20 @@ def _axis_label(key: str) -> str:
 
 
 def draw(spec: dict[str, Any], table: pd.DataFrame, logs: dict[str, list[pd.DataFrame]],
-         path: Path) -> list[Path]:
+         path: Path, predictions: dict[tuple[str, str], list[pd.DataFrame]] | None = None
+         ) -> list[Path]:
     kind = spec["type"]
+    if kind == "confusion":
+        count, labels = CONFUSION[spec["of"]]
+        panels = []
+        for _, r in table.iterrows():
+            found = (predictions or {}).get((r["variant"], spec["split"]))
+            if found and r["variant"] in (spec.get("variants") or [r["variant"]]):
+                cards = pd.concat(found)
+                panels.append({"label": r["label"], "cm": count(
+                    [card_to_index(c) for c in cards["true"]],
+                    [card_to_index(c) for c in cards["pred"]])})
+        return plots.confusion(panels, labels, path) if panels else []
     if kind == "curves":
         series = [{"label": r["label"], "logs": [log.assign(val_acc=log["val_acc"] * 100)
                                                  for log in logs[r["variant"]]]}
@@ -310,7 +369,8 @@ def write_report(definition: dict[str, Any], collected: Collected, out_dir: Path
 
     for spec in specs:
         name = f"{spec['name']}{suffix}"
-        files = draw(spec, table, collected.logs, Path(out_dir) / "plots" / name)
+        files = draw(spec, table, collected.logs, Path(out_dir) / "plots" / name,
+                     collected.predictions)
         if files:
             written += files
             save_sources(Path(out_dir) / "plots", name)

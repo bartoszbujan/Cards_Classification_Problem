@@ -142,6 +142,31 @@ def bars(groups: list[str], series: list[dict], ylabel: str, path: Path,
         return _save(fig, path)
 
 
+def confusion(panels: list[dict], labels: list[str], path: Path) -> list[Path]:
+    """Macierze pomyłek obok siebie; ``panels`` to ``{label, cm}``, w polach liczby obrazów."""
+    single = len(panels) == 1
+    size = (WIDTH * 0.8, WIDTH * 0.74) if single else (WIDTH, WIDTH / len(panels) + 0.5)
+    with plt.rc_context({**STYLE, "axes.grid": False}):
+        fig, axes = plt.subplots(1, len(panels), figsize=size, layout="constrained", squeeze=False)
+        for i, (ax, panel) in enumerate(zip(axes[0], panels, strict=True)):
+            cm = np.asarray(panel["cm"])
+            share = cm / np.maximum(cm.sum(axis=1, keepdims=True), 1)
+            # pierwiastek: przy ponad 90% na przekątnej rzadkie pomyłki byłyby niewidoczne
+            ax.imshow(np.sqrt(share), cmap="Blues", vmin=0, vmax=1)
+            for r, c in zip(*np.nonzero(cm)):
+                ax.text(c, r, str(cm[r, c]), ha="center", va="center", fontsize=8.5,
+                        color="white" if share[r, c] > 0.3 else INK)
+            ax.set_xticks(range(len(labels)), labels)
+            ax.set_yticks(range(len(labels)), labels)
+            ax.tick_params(length=0, labelcolor=INK)
+            ax.set_xlabel("predykcja")
+            if i == 0:
+                ax.set_ylabel("prawda")
+            if not single:
+                ax.set_title(panel["label"], fontsize=11)
+        return _save(fig, path)
+
+
 def dual_axis(x: Sequence[float], xlabel: str, left: dict, right: dict, path: Path) -> list[Path]:
     """Dwie miary w funkcji jednego parametru; ``left`` i ``right`` to ``{label, mean, std}``."""
     order = np.argsort(x)

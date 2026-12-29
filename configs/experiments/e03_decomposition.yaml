@@ -1,0 +1,39 @@
+# E3 (F9-T5): dekompozycja karty na figurę i kolor, 3 warianty x 3 ziarna, wszędzie ResNet18.
+#
+# A - jeden model 52 klas (przebiegi z E1), B - dwa niezależne modele złożone w parę,
+# C - wspólny kręgosłup z dwiema głowami, wagi strat 1:1 bez strojenia.
+# Reguła wyboru ustalona przed wynikami: B albo C zastępuje A tylko wtedy, gdy na val jego
+# najsłabsze ziarno jest lepsze od najlepszego ziarna A.
+experiment: e03
+description: jeden model 52 klas, dwa modele (figura, kolor) albo model z dwiema głowami
+base: configs/classifier/resnet18.yaml
+seeds: [42, 43, 44]
+evaluate: [val, test]
+reuse: [e01]
+variants:
+  - name: cards52
+    label: A (52 klasy)
+  - name: rank_only
+    set: {model.num_classes: 13, input.target: rank}
+  - name: suit_only
+    set: {model.num_classes: 4, input.target: suit}
+  - name: pair
+    label: B (dwa modele)
+    pair: {rank: rank_only, suit: suit_only}
+  - name: multihead
+    label: C (dwie głowy)
+    base: configs/classifier/multihead.yaml
+report:
+  metrics: [val.accuracy, val.rank_accuracy, val.suit_accuracy, val.rank_suit_product,
+            val.macro_f1, test.accuracy, test.rank_accuracy, test.suit_accuracy,
+            test.rank_suit_product, time.cuda, time.cpu, train_time_s, parameters]
+  only_seeds:
+    train_time_s:
+      seeds: [43, 44]
+      reason: przebieg wariantu A z ziarnem 42 liczony przy otwartych programach
+  plots:
+    - {type: bars, name: dokladnosc, metrics: [val.accuracy, test.accuracy]}
+    - {type: confusion, name: pomylki_kolor, split: val, of: suit}
+    - {type: confusion, name: pomylki_figura_a, split: val, of: rank, variants: [cards52]}
+    - {type: confusion, name: pomylki_figura_b, split: val, of: rank, variants: [pair]}
+    - {type: confusion, name: pomylki_figura_c, split: val, of: rank, variants: [multihead]}

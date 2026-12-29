@@ -102,6 +102,45 @@ def test_curves_limited_to_selected_variants(tmp_path, monkeypatch):
     assert drawn == [["Model B"], ["Model B", "a"]]
 
 
+def test_product_and_confusion_from_saved_results(tmp_path):
+    definition = _definition()
+    definition["report"] = {"metrics": ["val.accuracy", "val.rank_suit_product"], "plots": [
+        {"type": "confusion", "name": "kolor", "split": "val", "of": "suit", "variants": ["b"]}]}
+    for d in _write_runs(tmp_path, definition).values():
+        (d / "metrics" / "eval_val.json").write_text(json.dumps(
+            {"accuracy": 0.75, "rank_accuracy": 0.8, "suit_accuracy": 0.9}))
+        pd.DataFrame({"true": ["AS", "AH"], "pred": ["AS", "AD"]}).to_csv(
+            d / "metrics" / "predictions_val.csv", index=False)
+    collected = collect(definition, ["val.accuracy", "val.rank_suit_product"], tmp_path)
+    assert collected.missing == []
+    assert collected.runs["val.rank_suit_product"].tolist() == pytest.approx([0.72] * 6)
+    drawn = []
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(plots, "confusion", lambda panels, labels, path: drawn.append((panels, labels)))
+        draw(definition["report"]["plots"][0], aggregate(collected.runs, []), collected.logs,
+             tmp_path / "k", collected.predictions)
+    [([panel], labels)] = drawn
+    assert panel["label"] == "Model B" and panel["cm"].sum() == 6   # 2 obrazy x 3 ziarna
+    hearts, diamonds = labels.index("♥"), labels.index("♦")
+    assert panel["cm"][hearts, diamonds] == 3
+
+
+def test_times_come_from_experiment_measurement(tmp_path):
+    definition = _definition()
+    dirs = _write_runs(tmp_path, definition)
+    (tmp_path / "e01").mkdir()
+    (tmp_path / "e01" / "inference_time.json").write_text(json.dumps(
+        {v: {"run": dirs[v, 1].name, "cuda": {"median_ms": 9.0}} for v in "ab"}))
+    runs = collect(definition, KEYS, tmp_path).runs
+    assert runs["time.cuda"].dropna().tolist() == [9.0, 9.0]   # nie 2,5 z katalogów przebiegów
+
+
+def test_time_of_reused_run_is_not_taken_from_other_experiment(tmp_path):
+    _write_runs(tmp_path, _definition())
+    missing = collect(_definition(experiment="e02", reuse=["e01"]), KEYS, tmp_path).missing
+    assert missing == ["b: brak pomiaru time.cuda", "a: brak pomiaru time.cuda"]
+
+
 def test_collect_reports_missing(tmp_path):
     definition = _definition()
     dirs = _write_runs(tmp_path, definition)
@@ -178,6 +217,8 @@ def test_metric_limited_to_selected_seeds(tmp_path):
      "wspólną skalę"),
     ({"metrics": KEYS, "plots": [{"type": "curves", "name": "x", "variants": ["c"]}]},
      "nieznane warianty"),
+    ({"metrics": KEYS, "plots": [{"type": "confusion", "name": "x", "split": "val", "of": "card"}]},
+     "rank albo suit"),
     ({"metrics": KEYS, "only_seeds": {"parameters": {"seeds": [9], "reason": "x"}}}, "spoza"),
 ])
 def test_invalid_report_section(report, message):

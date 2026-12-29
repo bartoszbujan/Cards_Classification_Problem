@@ -2,7 +2,9 @@
 
 Mierzone jest całe ``TorchCardClassifier.predict`` - preprocessing, sieć i softmax - dla jednego
 wycinka naraz, bez wczytania pliku. Czas nie zależy od wartości wag, więc z każdego wariantu
-brany jest jeden przebieg. Wynik trafia do ``metrics/inference_time.json`` tego przebiegu.
+brany jest jeden przebieg. Wynik trafia do ``experiments/<eksperyment>/inference_time.json``:
+czasy są porównywalne tylko w obrębie jednego pomiaru, więc przebieg wzięty z innego
+eksperymentu jest mierzony na nowo i zachowuje tam swój wcześniejszy wynik.
 
 Uruchamiać na nieobciążonym komputerze, nie w trakcie treningu.
 
@@ -35,11 +37,12 @@ def pick_runs(definition: dict, root: Path) -> tuple[dict[str, Path], list[str]]
     sources = [definition["experiment"], *(definition.get("reuse") or [])]
     picked: dict[str, Path] = {}
     for run in plan_runs(definition):
-        if run.variant not in picked:
+        if not run.part and run.variant not in picked:
             run_dir = find_completed(expand_config(run.config), sources, root)
             if run_dir is not None:
                 picked[run.variant] = run_dir
-    return picked, [v["name"] for v in definition["variants"] if v["name"] not in picked]
+    wanted = dict.fromkeys(run.variant for run in plan_runs(definition) if not run.part)
+    return picked, [name for name in wanted if name not in picked]
 
 
 def peak_memory_mb(run_dir: Path, image: np.ndarray) -> float:
@@ -113,12 +116,13 @@ def main(argv: list[str] | None = None) -> int:
                   + (f"  pamięć {memory[name]:.0f} MB" if memory[name] is not None else ""))
         del models
 
+    path = args.root / definition["experiment"] / "inference_time.json"
+    saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     for name, run_dir in picked.items():
-        path = run_dir / "metrics" / "inference_time.json"
         # pomiar tylko na jednym urządzeniu nie kasuje wcześniejszego z drugiego
-        saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-        path.write_text(json.dumps({**saved, **results[name]}, indent=2, ensure_ascii=False),
-                        encoding="utf-8")
+        saved[name] = {**saved.get(name, {}), "run": run_dir.name, **results[name]}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(saved, indent=2, ensure_ascii=False), encoding="utf-8")
     return 1 if missing else 0
 
 

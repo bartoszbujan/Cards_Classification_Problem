@@ -6,6 +6,9 @@ Wariant może mieć własną bazę (``base``) i nadpisane parametry (``set``), n
 przebieg o tej samej konfiguracji - wspólny punkt odniesienia jest wtedy trenowany raz.
 ``evaluate`` to zbiory do oceny każdego przebiegu, a ``report`` opisuje tabelę i wykresy
 (``evaluation/report.py``).
+
+Wariant z polem ``pair: {rank: nazwa, suit: nazwa}`` nie jest trenowany: powstaje z dwóch
+wcześniejszych wariantów. Same części nie rozpoznają kart, więc nie są oceniane.
 """
 
 from __future__ import annotations
@@ -22,7 +25,7 @@ from cardvision.utils.experiment import REPO_ROOT, _slug
 
 DEFINITION_KEYS = {"experiment", "description", "base", "seeds", "variants", "reuse",
                    "evaluate", "report"}
-VARIANT_KEYS = {"name", "label", "base", "set"}
+VARIANT_KEYS = {"name", "label", "base", "set", "pair"}
 
 # klucze poprawne, choć pliki bazowe ich nie wymieniają, bo używają wartości domyślnych
 OPTIONAL_KEYS = {"input.target", "input.resize_mode", "loss.rank_weight", "loss.suit_weight",
@@ -34,6 +37,8 @@ class PlannedRun:
     variant: str
     seed: int
     config: dict[str, Any]
+    part: bool = False                              # część pary, bez własnej oceny
+    pair: dict[str, dict[str, Any]] | None = None   # konfiguracje modeli figury i koloru
 
 
 def _check_keys(given: dict[str, Any], allowed: set[str], where: str) -> None:
@@ -60,13 +65,22 @@ def load_definition(path: str | Path) -> dict[str, Any]:
     if len(set(definition["seeds"])) != len(definition["seeds"]):
         raise ValueError(f"Powtórzone ziarna: {definition['seeds']}")
 
-    names = []
+    names, trained = [], set()
     for variant in definition["variants"]:
         _check_keys(variant, VARIANT_KEYS, "wariant")
         if not variant.get("name"):
             raise ValueError("Wariant bez nazwy")
-        if not (variant.get("base") or definition.get("base")):
+        pair = variant.get("pair")
+        if pair is not None:
+            if set(pair) != {"rank", "suit"} or not set(pair.values()) <= trained:
+                raise ValueError(f"Para {variant['name']!r}: rank i suit muszą wskazywać "
+                                 "wcześniejsze trenowane warianty")
+            if variant.get("base") or variant.get("set"):
+                raise ValueError(f"Para {variant['name']!r} nie ma własnych parametrów")
+        elif not (variant.get("base") or definition.get("base")):
             raise ValueError(f"Wariant {variant['name']!r} nie ma konfiguracji bazowej")
+        else:
+            trained.add(variant["name"])
         names.append(_slug(variant["name"]))
     if len(set(names)) != len(names):
         raise ValueError(f"Powtórzone nazwy wariantów: {names}")
@@ -119,6 +133,21 @@ def apply_overrides(config: dict[str, Any], overrides: dict[str, Any]) -> dict[s
     return out
 
 
+def _pair_config(rank: dict[str, Any], suit: dict[str, Any]) -> dict[str, Any]:
+    """Konfiguracja pary; części mogą się różnić tylko celem i modelem."""
+    def common(config):
+        rest = {k: v for k, v in config.items() if k != "model"}
+        return {**rest, "input": {k: v for k, v in config["input"].items() if k != "target"}}
+
+    if common(rank) != common(suit):
+        raise ValueError("Modele figury i koloru mają różne dane, wejście albo protokół uczenia")
+    config = copy.deepcopy(rank)
+    config["model"] = {"name": "rank_suit_pair", "rank": copy.deepcopy(rank["model"]),
+                       "suit": copy.deepcopy(suit["model"])}
+    config["input"]["target"] = "rank_suit"
+    return config
+
+
 def plan_runs(definition: dict[str, Any], epochs: int | None = None) -> list[PlannedRun]:
     """Wszystkie pary ziarno-wariant.
 
@@ -126,15 +155,23 @@ def plan_runs(definition: dict[str, Any], epochs: int | None = None) -> list[Pla
     porównanie na mniejszej liczbie ziaren, a nie komplet ziaren dla części wariantów.
     """
     runs = []
+    parts = {name for v in definition["variants"] for name in (v.get("pair") or {}).values()}
     for seed in definition["seeds"]:
+        planned: dict[str, dict[str, Any]] = {}
         for variant in definition["variants"]:
+            if variant.get("pair"):
+                pair = {k: planned[name] for k, name in variant["pair"].items()}
+                runs.append(PlannedRun(variant["name"], seed,
+                                       _pair_config(pair["rank"], pair["suit"]), pair=pair))
+                continue
             base = _read_yaml(variant.get("base") or definition["base"])
             config = apply_overrides(base, variant.get("set") or {})
             training = config.setdefault("training", {})
             training["seed"] = seed
             if epochs is not None:
                 training["epochs"] = epochs
-            runs.append(PlannedRun(variant["name"], seed, config))
+            planned[variant["name"]] = config
+            runs.append(PlannedRun(variant["name"], seed, config, part=variant["name"] in parts))
     return runs
 
 

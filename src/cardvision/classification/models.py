@@ -132,6 +132,18 @@ class MultiHeadClassifier(CardNet):
         return cls(model.features, model.feature_dim, dropout)
 
 
+class RankSuitPair(nn.Module):
+    """Wariant B w E3: osobne modele figury i koloru, wyjście jak w ``MultiHeadClassifier``."""
+
+    def __init__(self, rank: CardNet, suit: CardNet):
+        super().__init__()
+        self.rank = rank
+        self.suit = suit
+
+    def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        return self.rank(x), self.suit(x)
+
+
 def card_log_probs(rank_logits: torch.Tensor, suit_logits: torch.Tensor) -> torch.Tensor:
     """Log-prawdopodobieństwa 52 kart ``[B, 52]`` z obu głów, przy niezależności figury i koloru.
 
@@ -171,6 +183,7 @@ class RankSuitLoss(nn.Module):
         return self.components(outputs, targets)["loss"]
 
 
+PAIR_NAME = "rank_suit_pair"
 MODELS = {"simple_cnn": SimpleCNN, "resnet18": resnet18, "mobilenet_v3_small": mobilenet_v3_small}
 
 
@@ -181,6 +194,11 @@ def build_model(cfg: dict[str, Any]) -> CardNet:
     """
     cfg = dict(cfg)
     name = cfg.pop("name", None)
+    if name == PAIR_NAME:
+        # wagi pary pochodzą z gotowych modeli, więc wagi z ImageNetu nie są potrzebne
+        return RankSuitPair(*(
+            build_model({k: False if k == "pretrained" else v for k, v in cfg[part].items()})
+            for part in ("rank", "suit")))
     if name not in MODELS:
         raise ValueError(f"Nieznany model {name!r}; dostępne: {sorted(MODELS)}")
     freeze = cfg.pop("freeze_backbone", False)

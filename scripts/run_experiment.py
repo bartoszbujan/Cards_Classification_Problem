@@ -18,6 +18,7 @@ from pathlib import Path
 import torch
 
 from cardvision.classification.evaluate import eval_name, evaluate_run
+from cardvision.classification.pair import build_pair_run
 from cardvision.classification.train import expand_config, train_run
 from cardvision.utils.grid import eval_sets, find_completed, load_definition, load_eval, plan_runs
 
@@ -47,28 +48,38 @@ def main(argv: list[str] | None = None) -> int:
     runs = [(run, expand_config(run.config)) for run in plan_runs(definition, args.epochs)]
     device = torch.device(args.device) if args.device else None
 
-    counts = {"wytrenowane": 0, "gotowe": 0, "do treningu": 0, "ocenione": 0, "do oceny": 0,
+    counts = {"wytrenowane": 0, "złożone": 0, "gotowe": 0, "do treningu": 0, "do złożenia": 0,
+              "ocenione": 0, "do oceny": 0,
               "błędy": 0}
     failed = []
     for i, (run, config) in enumerate(runs, 1):
         label = f"[{i}/{len(runs)}] {run.variant} s{run.seed}"
         run_dir = find_completed(config, sources, args.out)
-        missing = [(split, file) for split, file in eval_sets(definition)
+        missing = [(split, file) for split, file in ([] if run.part else eval_sets(definition))
                    if run_dir is None or load_eval(run_dir, eval_name(split, file), file) is None]
         if run_dir is not None:
             counts["gotowe"] += 1
             print(f"{label}: gotowy, {run_dir.name}", flush=True)
         if args.dry_run:
-            counts["do treningu"] += run_dir is None
+            work = "złożenie" if run.pair else "trening"
+            counts["do złożenia" if run.pair else "do treningu"] += run_dir is None
             counts["do oceny"] += len(missing)
-            todo = (["trening"] if run_dir is None else []) + [
+            todo = ([work] if run_dir is None else []) + [
                 f"ocena {eval_name(*m)}" for m in missing]
             if todo:
                 print(f"{label}: do wykonania: {', '.join(todo)}", flush=True)
             continue
 
         try:
-            if run_dir is None:
+            if run_dir is None and run.pair:
+                parts = {k: find_completed(expand_config(c), sources, args.out)
+                         for k, c in run.pair.items()}
+                if None in parts.values():
+                    raise RuntimeError("brak ukończonych modeli figury i koloru")
+                run_dir, _ = build_pair_run(run.config, parts, experiment, run.variant, args.out)
+                counts["złożone"] += 1
+                print(f"{label}: złożony, {run_dir.name}", flush=True)
+            elif run_dir is None:
                 print(f"{label}: start", flush=True)
                 run_dir, summary = train_run(run.config, experiment, run.variant,
                                              root=args.out, device=device)
