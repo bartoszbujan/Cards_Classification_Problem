@@ -57,6 +57,15 @@ def stratified_group_split(groups: list[int], labels: list[str], ratios: dict[st
     return [split_of_group[g] for g in groups]
 
 
+def train_subset(entries: list[dict], fraction: float, seed: int) -> list[dict]:
+    """Część wpisów zbioru treningowego z zachowanym rozkładem klas i całymi grupami kopii (E2)."""
+    if not 0 < fraction < 1:
+        raise ValueError(f"Udział podzbioru musi leżeć między 0 a 1, podano {fraction}")
+    part = stratified_group_split([e["group"] for e in entries], [e["label"] for e in entries],
+                                  {"subset": fraction, "rest": 1 - fraction}, seed)
+    return [e for e, p in zip(entries, part) if p == "subset"]
+
+
 def covers_all(split_of: list[str], classes_of: list[set[str]], required: set[str]) -> dict:
     """Klasy z ``required`` brakujące w każdym podziale (pusty słownik = pełne pokrycie)."""
     present: dict[str, set[str]] = defaultdict(set)

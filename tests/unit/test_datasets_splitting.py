@@ -1,5 +1,7 @@
+import json
 import random
 from collections import Counter
+from pathlib import Path
 
 import pytest
 
@@ -8,6 +10,7 @@ from cardvision.datasets.splitting import (
     covers_all,
     search_group_split,
     stratified_group_split,
+    train_subset,
 )
 
 RATIOS = {"train": 0.7, "val": 0.15, "test": 0.15}
@@ -71,3 +74,26 @@ def test_search_group_split_fails_when_impossible():
     classes = [{"A"}, {"B"}, {"C"}]
     with pytest.raises(RuntimeError):
         search_group_split(groups, classes, {"A", "B", "C"}, RATIOS, 0, 50, 0.05)
+
+
+def test_train_subset_keeps_groups_and_classes():
+    entries = [{"file": f"{lab}{i}", "label": lab, "group": g * 100 + i // 2}
+               for g, lab in enumerate("AB") for i in range(80)]
+    subset = train_subset(entries, 0.25, seed=1)
+    assert Counter(e["label"] for e in subset) == {"A": 20, "B": 20}
+    assert all(n == 2 for n in Counter(e["group"] for e in subset).values())
+    assert subset == train_subset(entries, 0.25, seed=1) != train_subset(entries, 0.25, seed=2)
+    with pytest.raises(ValueError, match="Udział"):
+        train_subset(entries, 1.0, seed=1)
+
+
+def test_repository_subset_matches_full_split():
+    folder = Path(__file__).resolve().parents[2] / "data" / "splits"
+    full, part = (json.loads((folder / f"classification_{v}.json").read_text(encoding="utf-8"))
+                  for v in ("v1", "v1_train25"))
+    assert all(part["splits"][s] == full["splits"][s] for s in ("val", "test"))
+    chosen = {e["file"] for e in part["splits"]["train"]}
+    assert chosen < {e["file"] for e in full["splits"]["train"]}
+    rest = {e["group"] for e in full["splits"]["train"] if e["file"] not in chosen}
+    assert not rest & {e["group"] for e in part["splits"]["train"]}
+    assert len({e["label"] for e in part["splits"]["train"]}) == 52

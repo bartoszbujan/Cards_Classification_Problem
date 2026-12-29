@@ -396,6 +396,7 @@ komendy pozwalają odtworzyć podziały i sprawdzić ich rozłączność:
 python scripts/audit_dataset.py classification --clean   # raport w data/interim/audit/
 python scripts/build_splits.py classification            # data/splits/classification_v1.json
 python scripts/build_splits.py detection                 # data/splits/detection_v1.json
+python scripts/build_train_subset.py --fraction 0.25     # data/splits/classification_v1_train25.json
 python scripts/verify_splits.py classification           # kod wyjścia 1 = przeciek
 python scripts/verify_splits.py detection
 ```

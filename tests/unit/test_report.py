@@ -12,6 +12,8 @@ from cardvision.evaluation import plots
 from cardvision.evaluation.report import (
     aggregate,
     collect,
+    convergence_epoch,
+    draw,
     format_cell,
     metric_info,
     report_section,
@@ -81,6 +83,23 @@ def test_format_cell():
     assert format_cell(0.92, 0.0204, metric_info("val.accuracy")) == "92,0 ± 2,0"
     assert format_cell(11.2e6, 0.0, metric_info("parameters")) == "11,20"
     assert format_cell(float("nan"), float("nan"), metric_info("time.cpu")) == "—"
+
+
+def test_convergence_epoch_is_first_within_one_point():
+    log = pd.DataFrame({"epoch": [1, 2, 3, 4, 5], "val_acc": [0.5, 0.889, 0.895, 0.88, 0.9]})
+    assert convergence_epoch(log) == 3   # 0,889 to 1,1 pp poniżej maksimum
+
+
+def test_curves_limited_to_selected_variants(tmp_path, monkeypatch):
+    definition = _definition()
+    _write_runs(tmp_path, definition)
+    collected = collect(definition, KEYS, tmp_path)
+    drawn = []
+    monkeypatch.setattr(plots, "curves", lambda series, *_: drawn.append([s["label"] for s in series]))
+    table = aggregate(collected.runs, KEYS)
+    for variants in ({"variants": ["b"]}, {}):
+        draw({"type": "curves", "name": "k", **variants}, table, collected.logs, tmp_path / "k")
+    assert drawn == [["Model B"], ["Model B", "a"]]
 
 
 def test_collect_reports_missing(tmp_path):
@@ -157,6 +176,8 @@ def test_metric_limited_to_selected_seeds(tmp_path):
     ({"metrics": KEYS, "plots": [{"type": "scatter", "name": "x", "x": "time.cuda"}]}, "wymagane pola"),
     ({"metrics": KEYS, "plots": [{"type": "bars", "name": "x", "metrics": ["val.accuracy", "val.macro_f1"]}]},
      "wspólną skalę"),
+    ({"metrics": KEYS, "plots": [{"type": "curves", "name": "x", "variants": ["c"]}]},
+     "nieznane warianty"),
     ({"metrics": KEYS, "only_seeds": {"parameters": {"seeds": [9], "reason": "x"}}}, "spoza"),
 ])
 def test_invalid_report_section(report, message):

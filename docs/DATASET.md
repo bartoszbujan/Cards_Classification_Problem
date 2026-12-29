@@ -283,6 +283,11 @@ ufności metryk dla pojedynczych klas.
 
 ![Liczność klas w podziałach zbioru klasyfikacyjnego](img/dataset/classification_v1_classes.png)
 
+**Podzbiór 25% do E2** (`data/splits/classification_v1_train25.json`,
+`scripts/build_train_subset.py --fraction 0.25`, ziarno 42): 1422 z 5623 obrazów treningowych
+(1305 grup, 21–42 obrazy na klasę), losowane osobno w każdej klasie całymi grupami kopii.
+`val` i `test` są takie same jak w pełnym podziale.
+
 ### Zbiór detekcyjny — `data/splits/detection_v1.json`
 
 Grupą jest seria zdjęć. Pełne pokrycie 52 klas w każdym podziale jest tu niemożliwe: karty

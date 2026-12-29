@@ -1,0 +1,54 @@
+# E2 (F9-T4): transfer learning, ResNet18 z 3 punktów startu x 2 wielkości zbioru x 3 ziarna.
+#
+# LR zależy od punktu startu (sekcje 8.3 i 8.4 planu): sieć od zera i sama głowa mają 1e-3,
+# pełny fine-tuning 1e-4 po warm-upie głowy z 1e-3. Przy zamrożonym kręgosłupie warm-up jest
+# pomijany, więc LR głowy trzeba podać wprost.
+#
+# Przy 25% danych epoka ma 21 kroków zamiast 87. Limit epok, cierpliwość i warm-up są 4 razy
+# dłuższe, żeby warianty różniły się ilością danych, a nie liczbą kroków uczenia.
+experiment: e02
+description: transfer learning a uczenie od zera, 100% i 25% danych treningowych
+base: configs/classifier/resnet18.yaml
+seeds: [42, 43, 44]
+evaluate: [val, test]
+reuse: [e01]      # finetune_100 to ResNet18 z E1
+variants:
+  - name: scratch_100
+    label: od zera, 100%
+    set: {model.pretrained: false, training.optimizer.lr: 1.0e-3, training.freeze_epochs: 0}
+  - name: frozen_100
+    label: zamrożony, 100%
+    set: {model.freeze_backbone: true, training.optimizer.lr: 1.0e-3}
+  - name: finetune_100
+    label: fine-tuning, 100%
+  - name: scratch_25
+    label: od zera, 25%
+    set:
+      data.split_file: data/splits/classification_v1_train25.json
+      model.pretrained: false
+      training.optimizer.lr: 1.0e-3
+      training.freeze_epochs: 0
+      training.epochs: 200
+      training.early_stopping.patience: 28
+  - name: frozen_25
+    label: zamrożony, 25%
+    set:
+      data.split_file: data/splits/classification_v1_train25.json
+      model.freeze_backbone: true
+      training.optimizer.lr: 1.0e-3
+      training.epochs: 200
+      training.early_stopping.patience: 28
+  - name: finetune_25
+    label: fine-tuning, 25%
+    set:
+      data.split_file: data/splits/classification_v1_train25.json
+      training.freeze_epochs: 12
+      training.epochs: 200
+      training.early_stopping.patience: 28
+report:
+  metrics: [val.accuracy, val.macro_f1, test.accuracy, test.macro_f1, convergence_epoch,
+            best_epoch, epochs_run]
+  plots:
+    - {type: curves, name: krzywe_100, variants: [scratch_100, frozen_100, finetune_100]}
+    - {type: curves, name: krzywe_25, variants: [scratch_25, frozen_25, finetune_25]}
+    - {type: bars, name: dokladnosc, metrics: [val.accuracy, test.accuracy]}

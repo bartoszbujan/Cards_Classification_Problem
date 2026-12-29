@@ -7,7 +7,7 @@ Liczby pochodzą wyłącznie z plików w katalogach przebiegów. Zawartość rap
       metrics: [val.accuracy, val.macro_f1, time.cuda, parameters]
       plots:
         - {type: scatter, name: dokladnosc_czas, x: time.cuda, y: val.accuracy}
-        - {type: curves, name: krzywe}
+        - {type: curves, name: krzywe, variants: [a, b]}   # bez variants: wszystkie
         - {type: bars, name: zbiory, metrics: [test.accuracy, own_test.accuracy]}
         - {type: dual_axis, name: rozdzielczosc, x: input_height, left: val.accuracy, right: time.cuda}
       only_seeds:   # miara zmierzona wiarygodnie tylko w części przebiegów
@@ -50,6 +50,7 @@ EVAL_METRICS = {
 RUN_METRICS = {
     "best_epoch": Metric("Najlepsza epoka"),
     "epochs_run": Metric("Liczba epok"),
+    "convergence_epoch": Metric("Epoka zbieżności"),
     "train_time_s": Metric("Czas treningu [s]", digits=0),
     "parameters": Metric("Parametry [mln]", 1e-6, 2, constant=True),
     "input_height": Metric("Wysokość wejścia [px]", digits=0, constant=True),
@@ -63,6 +64,8 @@ SPLIT_LABELS = {"val": "walidacyjny", "test": "testowy", "own_test": "własny",
                 "own_test_covered": "własny, zasłonięte", "own_test_angle": "własny, pod kątem"}
 PLOT_KEYS = {"scatter": {"x", "y"}, "curves": set(), "bars": {"metrics"},
              "dual_axis": {"x", "left", "right"}}
+PLOT_OPTIONAL = {"curves": {"variants"}}
+CONVERGENCE_MARGIN = 0.01   # 1 pp poniżej najlepszej dokładności walidacyjnej przebiegu
 
 
 def metric_info(key: str) -> Metric:
@@ -93,9 +96,12 @@ def report_section(definition: dict[str, Any]) -> tuple[list[str], list[dict[str
         kind = spec.get("type")
         if kind not in PLOT_KEYS:
             raise ValueError(f"Nieznany typ wykresu {kind!r}; dostępne: {sorted(PLOT_KEYS)}")
-        if set(spec) != {"type", "name"} | PLOT_KEYS[kind]:
+        if set(spec) - PLOT_OPTIONAL.get(kind, set()) != {"type", "name"} | PLOT_KEYS[kind]:
             raise ValueError(f"Wykres {kind}: wymagane pola {sorted({'name'} | PLOT_KEYS[kind])}, "
                              f"podano {sorted(set(spec) - {'type'})}")
+        unknown = set(spec.get("variants") or []) - {v["name"] for v in definition["variants"]}
+        if unknown:
+            raise ValueError(f"Wykres {spec['name']!r}: nieznane warianty {sorted(unknown)}")
         names.append(spec["name"])
         if kind == "bars" and len({_axis_label(m) for m in spec["metrics"]}) != 1:
             raise ValueError("Wykres słupkowy: metryki muszą mieć wspólną skalę")
@@ -135,6 +141,12 @@ def _read_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
+def convergence_epoch(log: pd.DataFrame) -> int:
+    """Pierwsza epoka z dokładnością walidacyjną najwyżej o 1 pp niższą od maksimum przebiegu."""
+    reached = log["val_acc"] >= log["val_acc"].max() - CONVERGENCE_MARGIN
+    return int(log.loc[reached, "epoch"].iloc[0])
+
+
 def collect(definition: dict[str, Any], keys: list[str], root: Path | None = None) -> Collected:
     """Metryki wszystkich zaplanowanych przebiegów i lista braków."""
     sources_from = [definition["experiment"], *(definition.get("reuse") or [])]
@@ -151,7 +163,8 @@ def collect(definition: dict[str, Any], keys: list[str], root: Path | None = Non
                                "seed": run.seed, "run": run_dir.name}
         summary = _read_json(run_dir / "metrics" / "summary.json")
         size = (config.get("input") or {}).get("size", (160, 224))
-        values = {**summary, "input_height": size[1]}
+        log = pd.read_csv(run_dir / "metrics" / "training_log.csv")
+        values = {**summary, "input_height": size[1], "convergence_epoch": convergence_epoch(log)}
         row.update({k: values[k] for k in RUN_METRICS if k in values})
         for split, file in eval_sets(definition):
             name = eval_name(split, file)
@@ -166,8 +179,7 @@ def collect(definition: dict[str, Any], keys: list[str], root: Path | None = Non
         missing += [f"{run.variant} s{run.seed}: brak {k}" for k in keys
                     if k not in row and k not in TIME_METRICS]
         rows.append(row)
-        logs.setdefault(run.variant, []).append(
-            pd.read_csv(run_dir / "metrics" / "training_log.csv"))
+        logs.setdefault(run.variant, []).append(log)
         git = _read_json(run_dir / "environment.json").get("git") or {}
         sources.append({"variant": run.variant, "seed": run.seed, "run": run_dir.name,
                         "commit": git.get("commit"), "dirty": git.get("dirty")})
@@ -225,7 +237,10 @@ def draw(spec: dict[str, Any], table: pd.DataFrame, logs: dict[str, list[pd.Data
     if kind == "curves":
         series = [{"label": r["label"], "logs": [log.assign(val_acc=log["val_acc"] * 100)
                                                  for log in logs[r["variant"]]]}
-                  for _, r in table.iterrows()]
+                  for _, r in table.iterrows()
+                  if r["variant"] in (spec.get("variants") or logs)]
+        if not series:
+            return []
         return plots.curves(series, [("val_loss", "Strata walidacyjna"),
                                      ("val_acc", "Dokładność walidacyjna [%]")], path)
 
