@@ -38,6 +38,7 @@ zmian odtwarzają dawne wagi i ustawienia w obecnym kodzie.
 | E3 (F9-T5) | 2026-12-30 | struktura wyjścia: 52 klasy (A), dwa modele 13 + 4 (B), dwie głowy (C) × 3 ziarna | `val`: 94,2 ± 0,3 / 96,7 ± 0,2 / 96,0 ± 0,1%; `test`: 94,3 / 97,0 / 96,2% | dekompozycja pomaga; hipoteza potwierdzona częściowo: C lepszy od A przy tym samym koszcie, ale B lepszy od C przy ok. dwukrotnym koszcie | `experiments/e03/` |
 | E4 (F9-T6) | 2026-12-30 | augmentacja: brak, geometryczna, fotometryczna, pełna, pełna z odbiciem × 3 ziarna | `val`: 85,2 ± 1,2 / 92,0 ± 0,7 / 89,3 ± 0,2 / 94,2 ± 0,3 / 92,5 ± 0,2%; `test`: 83,8 / 91,9 / 88,7 / 94,3 / 92,3% | pełny zestaw najlepszy, odbicie szkodzi (−1,7 pp na `val`); hipoteza potwierdzona częściowo: geometryczna daje więcej, ale fotometryczna nie pomaga na własnych całych kartach | `experiments/e04/` |
 | E8 (F9-T7) | 2026-12-30 | rozdzielczość wejścia 64×46, 96×69, 128×91, 160×114, 224×160, 320×229 × 3 ziarna | `val`: 72,9 / 78,6 / 83,3 / 88,9 / 94,2 / 96,1%; `test`: 69,1 / 76,1 / 80,9 / 87,1 / 94,3 / 96,1%; CPU: 4,9 → 19,6 ms na kartę | 320×229 wyraźnie najlepsze (+1,9 pp na `val` wobec 224×160, czas na CPU 1,7 raza dłuższy); hipoteza potwierdzona częściowo: przyrost maleje powyżej 224×160, ale nagłego progu nie ma | `experiments/e08/` |
+| F10-T1 | 2026-12-30 | — (metryka end-to-end na obecnej konfiguracji, przebieg kontrolny) | publiczny `val`: 307/317 kart poprawnych i przyjętych (96,8%), 9 odrzuconych, 1 błędna, 0 pominiętych | metryka zgodna z wynikami F8-T6 | `experiments/f10-t1_e2e-val/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -1137,3 +1138,27 @@ Zbiór publiczny nie ma opisu oświetlenia ani kąta, więc zależność sprawdz
   z jednej sesji.
 - Zbiór jest oznaczony jako CC0, ale część obrazów ma znaki wodne banków zdjęć, więc ich pochodzenie jest niepewne.
   Plansza z przykładami nie jest dołączona do repozytorium; skrypt odtwarza ją w `results/thesis_figures/`.
+
+## F10-T1 — metryka end-to-end
+
+**Źródło:** `experiments/f10-t1_e2e-val/`, pola `e2e` i `latency_ms` w `summary.json`.
+
+**Cel:** sprawdzenie metryki z sekcji 10.3 planu na znanym wyniku. Pomiar kontrolny na publicznym `val`,
+bez zmian w konfiguracji systemu.
+
+Karta z anotacji trafia do jednej z czterech grup, więc udziały sumują się do 100%:
+
+| Wynik karty | Warunek | Liczba (z 317) | Udział |
+|---|---|---|---|
+| **poprawna** (dokładność end-to-end) | wykryta, dobra klasa, powyżej progu | 307 | **96,8%** (94,3–98,3%) |
+| błędna przyjęta | wykryta, zła klasa, powyżej progu | 1 | 0,3% |
+| odrzucona | wykryta, poniżej progu | 9 | 2,8% |
+| pominięta | niewykryta przy IoU 0,5 | 0 | 0,0% |
+
+- Fałszywe detekcje (tu 0) nie odpowiadają żadnej karcie, dlatego są liczone osobno.
+- Bez progu poprawnych jest 312 z 317, więc próg odrzuca 5 dobrych rozpoznań. Jedyna błędna przyjęta karta
+  to błąd anotacji opisany w F8-T6.
+- Czas na obraz (GPU, 64 obrazy): mediana 39 ms, 95. percentyl 54 ms. Skalowanie wejścia i NMS wchodzą w czas
+  detekcji, a normalizacja wycinków w czas klasyfikacji; osobno nie są mierzone.
+
+Odtworzenie: `python scripts/evaluate_pipeline.py --split val --output experiments/f10-t1_e2e-val`.

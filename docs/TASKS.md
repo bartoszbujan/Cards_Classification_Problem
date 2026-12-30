@@ -58,7 +58,7 @@ pomiary** — do planowania sesji, nie do raportowania.
 | F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) + 5 h (F7-T13) | **ukończona** | kryterium: każda z 52 klas w `test`, metadane kompletne — spełnione; 104 zdjęcia, 748 kart; `test`: całe 534/534, zasłonięte 19/30; zdjęcia pod kątem (S16): 50/52 |
 | F8 | Confidence, kalibracja, obsługa błędów | 10–12 h | **ukończona** | kryterium: próg z udokumentowanej procedury, P7 i P8 przechodzą — spełnione; margines 0,91, na `test` pokrycie 82,3% i dokładność przyjętych 99,1% |
 | F9 | Eksperymenty klasyfikacji (E1–E4, E8) | 20–26 h | **ukończona** | kryterium: każdy eksperyment ma konfigurację, metryki i wykres — spełnione; kandydaci do F10-T10: warianty B i C z E3, wejście 320×229 |
-| F10 | Eksperymenty systemowe (E5–E7, E9–E12) | 20–26 h | nierozpoczęta | |
+| F10 | Eksperymenty systemowe (E5–E7, E9–E12) | 20–26 h | w toku | |
 | F11 | Aplikacja GUI | 16–20 h | nierozpoczęta | |
 | ~~F12~~ | ~~Tryb kamery i czas rzeczywisty~~ | — | **wyłączona z zakresu** | decyzja 2026-11-30, harmonogram — `PROJECT_PLAN.md`, ustalenie 5 |
 | F13 | Testy i jakość kodu | 9–13 h | nierozpoczęta | testy krytyczne powstają wcześniej |
@@ -1376,7 +1376,7 @@ i wybór konfiguracji produkcyjnej na podstawie pomiarów.
 
 ### Postęp
 
-- [ ] F10-T1 — Metryka end-to-end
+- [x] F10-T1 — Metryka end-to-end
 - [ ] F10-T2 — E5: korekcja perspektywy
 - [ ] F10-T3 — E7: detektor konturowy vs YOLO
 - [ ] F10-T4 — Trening YOLO z 52 klasami

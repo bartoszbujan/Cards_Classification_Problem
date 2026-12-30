@@ -1,6 +1,6 @@
 """Ewaluacja całego pipeline'u na zbiorze z anotacjami ramek i kart.
 
-Zapisuje ``summary.json`` (metryki i mediany czasów) oraz ``cards.csv`` (karta z anotacji,
+Zapisuje ``summary.json`` (metryki, w tym end-to-end, i czasy etapów) oraz ``cards.csv`` (karta z anotacji,
 rozpoznanie i pewność; fałszywa detekcja ma pustą kolumnę ``true``). Sam klasyfikator
 ocenia ``evaluate.py``.
 
@@ -20,6 +20,7 @@ from pathlib import Path
 import pandas as pd
 
 from cardvision.config import ConfigError, build_pipeline, load_config
+from cardvision.evaluation.metrics_e2e import e2e_summary, latency_summary
 from cardvision.evaluation.pipeline_eval import (load_annotated, match_cards, median_times,
                                                  pipeline_summary)
 from cardvision.io.image_source import read_image
@@ -57,7 +58,8 @@ def main(argv: list[str] | None = None) -> int:
                "detector": config.detector, "classifier": config.classifier,
                "classifier_weights": config.classifier_weights,
                "device": str(pipeline.classifier.device),
-               **pipeline_summary(rows), "median_times_ms": median_times(results)}
+               **pipeline_summary(rows), "median_times_ms": median_times(results),
+               "e2e": e2e_summary(rows), "latency_ms": latency_summary(results)}
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / "summary.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
