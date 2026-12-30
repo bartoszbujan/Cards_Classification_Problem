@@ -1,0 +1,42 @@
+# E8 (F9-T7): rozdzielczość wejścia klasyfikatora, 6 rozmiarów x 3 ziarna, wszędzie ResNet18.
+#
+# h224 to przebiegi z E1. Obrazy publiczne mają 224x224, a własne wycinki 160x224, więc h320 tylko
+# je powiększa i nie wnosi nowych szczegółów. Augmentacja działa po zmianie rozmiaru, więc rozmycie
+# podane w pikselach jest na małych obrazach względnie mocniejsze.
+# Reguła ustalona przed wynikami: wskazać najmniejszy rozmiar, który na val nie jest wyraźnie gorszy
+# od najlepszego. Wyraźnie = najlepsze ziarno gorszego wariantu przegrywa z najsłabszym lepszego.
+experiment: e08
+description: wpływ rozdzielczości wejścia na dokładność, czas i pamięć
+base: configs/classifier/resnet18.yaml
+seeds: [42, 43, 44]
+evaluate:
+  - val
+  - test
+  - {split: test, split_file: data/splits/own_crops_v2.json}
+reuse: [e01]
+variants:     # input.size: [szerokość, wysokość]
+  - name: h064
+    label: 64×46
+    set: {input.size: [46, 64]}
+  - name: h096
+    label: 96×69
+    set: {input.size: [69, 96]}
+  - name: h128
+    label: 128×91
+    set: {input.size: [91, 128]}
+  - name: h160
+    label: 160×114
+    set: {input.size: [114, 160]}
+  - name: h224
+    label: 224×160
+  - name: h320
+    label: 320×229
+    set: {input.size: [229, 320]}
+report:
+  metrics: [val.accuracy, val.macro_f1, val.rank_accuracy, val.suit_accuracy, test.accuracy,
+            test.macro_f1, own_test.accuracy, time.cuda, time.cpu, memory.cuda, best_epoch,
+            epochs_run]
+  plots:
+    - {type: dual_axis, name: dokladnosc_czas_gpu, x: input_height, left: val.accuracy, right: time.cuda}
+    - {type: dual_axis, name: dokladnosc_czas_cpu, x: input_height, left: val.accuracy, right: time.cpu}
+    - {type: curves, name: krzywe_uczenia}
