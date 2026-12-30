@@ -1,0 +1,40 @@
+# E4 (F9-T6): wpływ augmentacji, 5 polityk x 3 ziarna, wszędzie ResNet18 z 52 klasami.
+#
+# Wariant full to przebiegi z E1. Zawiera też cutout, którego nie ma w wariantach częściowych,
+# więc nie jest ich prostą sumą. full_flip ma celowo włączone odbicie poziome (sekcja 6.2 planu).
+# Reguła ustalona przed wynikami: różnica jest wyraźna, gdy na val najsłabsze ziarno jednego
+# wariantu jest lepsze od najlepszego ziarna drugiego. Test i zbiory własne tylko raportowane.
+experiment: e04
+description: wpływ augmentacji, w tym błędnie włączonego odbicia lustrzanego
+base: configs/classifier/resnet18.yaml
+seeds: [42, 43, 44]
+evaluate:
+  - val
+  - test
+  - {split: test, split_file: data/splits/own_crops_v2.json}
+  - {split: test_angle, split_file: data/splits/own_crops_v2.json}
+  - {split: test_covered, split_file: data/splits/own_crops_v2.json}
+reuse: [e01]
+variants:
+  - name: none
+    label: brak
+    set: {data.augmentation: configs/augmentation/none.yaml}
+  - name: geometric
+    label: geometryczna
+    set: {data.augmentation: configs/augmentation/geometric.yaml}
+  - name: photometric
+    label: fotometryczna
+    set: {data.augmentation: configs/augmentation/photometric.yaml}
+  - name: full
+    label: pełna
+  - name: full_flip
+    label: pełna, z odbiciem
+    set: {data.augmentation: configs/augmentation/full_with_flip.yaml}
+report:
+  metrics: [val.accuracy, val.macro_f1, val.rank_accuracy, val.suit_accuracy, test.accuracy,
+            test.macro_f1, own_test.accuracy, own_test_angle.accuracy, own_test_covered.accuracy,
+            best_epoch, epochs_run]
+  plots:
+    - {type: bars, name: dokladnosc, metrics: [test.accuracy, own_test.accuracy]}
+    - {type: bars, name: dokladnosc_val, metrics: [val.accuracy]}
+    - {type: curves, name: krzywe_uczenia}
