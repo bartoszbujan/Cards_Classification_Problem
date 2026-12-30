@@ -1278,7 +1278,7 @@ w E1, pozostałe eksperymenty biorą go przez pole `reuse`; ziarna 42, 43, 44.
 - [x] F9-T5 — E3: dekompozycja problemu
 - [x] F9-T6 — E4: augmentacja
 - [x] F9-T7 — E8: rozdzielczość wejścia
-- [ ] F9-T8 — Rejestr `EXPERIMENTS.md`
+- [x] F9-T8 — Rejestr `EXPERIMENTS.md`
 - [ ] F9-T9 — Analiza błędów klasyfikacji
 
 ### Zadania
