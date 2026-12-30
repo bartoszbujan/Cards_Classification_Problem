@@ -39,6 +39,7 @@ zmian odtwarzają dawne wagi i ustawienia w obecnym kodzie.
 | E4 (F9-T6) | 2026-12-30 | augmentacja: brak, geometryczna, fotometryczna, pełna, pełna z odbiciem × 3 ziarna | `val`: 85,2 ± 1,2 / 92,0 ± 0,7 / 89,3 ± 0,2 / 94,2 ± 0,3 / 92,5 ± 0,2%; `test`: 83,8 / 91,9 / 88,7 / 94,3 / 92,3% | pełny zestaw najlepszy, odbicie szkodzi (−1,7 pp na `val`); hipoteza potwierdzona częściowo: geometryczna daje więcej, ale fotometryczna nie pomaga na własnych całych kartach | `experiments/e04/` |
 | E8 (F9-T7) | 2026-12-30 | rozdzielczość wejścia 64×46, 96×69, 128×91, 160×114, 224×160, 320×229 × 3 ziarna | `val`: 72,9 / 78,6 / 83,3 / 88,9 / 94,2 / 96,1%; `test`: 69,1 / 76,1 / 80,9 / 87,1 / 94,3 / 96,1%; CPU: 4,9 → 19,6 ms na kartę | 320×229 wyraźnie najlepsze (+1,9 pp na `val` wobec 224×160, czas na CPU 1,7 raza dłuższy); hipoteza potwierdzona częściowo: przyrost maleje powyżej 224×160, ale nagłego progu nie ma | `experiments/e08/` |
 | F10-T1 | 2026-12-30 | — (metryka end-to-end na obecnej konfiguracji, przebieg kontrolny) | publiczny `val`: 307/317 kart poprawnych i przyjętych (96,8%), 9 odrzuconych, 1 błędna, 0 pominiętych | metryka zgodna z wynikami F8-T6 | `experiments/f10-t1_e2e-val/` |
+| E5 (F10-T2) | 2026-12-30 | korekcja perspektywy: P z korekcją, B bez korekcji (uczony na symulowanych wycinkach z ramki) × 3 ziarna | własne całe karty: `tune` 100 / 100%, `test` 100 / 99,9%; zasłonięte w całym potoku (`test`): 62,2 / 22,2%; prostowanie droższe o 0,4 ms na kartę | hipoteza niepotwierdzona dla całych kart; reguła wskazuje wariant bez korekcji, ale nie obejmuje kart zasłoniętych, na których korekcja wyraźnie pomaga; wybór w F10-T10 | `experiments/e05/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -1162,3 +1163,77 @@ Karta z anotacji trafia do jednej z czterech grup, więc udziały sumują się d
   detekcji, a normalizacja wycinków w czas klasyfikacji; osobno nie są mierzone.
 
 Odtworzenie: `python scripts/evaluate_pipeline.py --split val --output experiments/f10-t1_e2e-val`.
+
+## E5 — wpływ korekcji perspektywy
+
+**Źródło:** `experiments/e05/` (`tables/`, `cards.csv`, `pipeline_cards.csv`, `time.json`, `decision.json`).
+
+**Hipoteza:** korekcja perspektywy poprawi dokładność, a przyrost będzie rósł wraz z kątem obserwacji karty.
+
+**Warianty** (`configs/experiments/e05_rectification.yaml`, ResNet18, ziarna 42, 43, 44):
+
+- **P** — z korekcją: przebiegi z E1, wycinki wyprostowane.
+- **B** — bez korekcji: te same obrazy publiczne, ale jako symulowane wycinki z ramki (`classification/box_crop.py`): obrót
+  0–360°, kąt 0–75°, tła jak w scenach dla detektora. Tak samo przekształcony jest `val`, stały w każdej epoce.
+- **P→crop** — modele P na wycinkach z ramki: skutek wyłączenia korekcji bez ponownego treningu.
+
+**Reguła ustalona przed wynikami:** decyzja na całych kartach `tune` i `tune_angle` (112). Korekcja zostaje, jeśli jej
+najsłabsze ziarno jest lepsze od najlepszego B; bez wyraźnej różnicy decyduje koszt czasu. `test` tylko raportowany.
+
+**Klasyfikator na ręcznych narożnikach i ramkach** (dokładność [%], średnia ± odchylenie z 3 ziaren):
+
+| Własne karty | n | P | B | P→crop |
+|---|---|---|---|---|
+| **strojenie, razem** | 112 | 100,0 ± 0,0 | 100,0 ± 0,0 | 82,4 ± 2,2 |
+| `test` + `test_angle`, 0–15° | 98 | 100,0 ± 0,0 | 100,0 ± 0,0 | 97,3 ± 1,6 |
+| — 15–30° | 274 | 100,0 ± 0,0 | 100,0 ± 0,0 | 92,8 ± 0,2 |
+| — 30–45° | 104 | 100,0 ± 0,0 | 100,0 ± 0,0 | 92,0 ± 2,0 |
+| — >45° | 110 | 100,0 ± 0,0 | 99,7 ± 0,5 | 77,3 ± 0,9 |
+| zasłonięte, `tune` | 20 | 90,0 ± 5,0 | 40,0 ± 0,0 | 16,7 ± 2,9 |
+| zasłonięte, `test` | 30 | 71,1 ± 3,8 | 25,6 ± 13,5 | 15,6 ± 1,9 |
+
+Przedziały ufności i wyniki według sesji: `tables/kat.csv`, `tables/sesje.csv`.
+
+**Cały potok** (karty wykryte i poprawne ze wszystkich, bez progu pewności, bo 0,91 dotyczy tylko obecnych wag):
+
+| Własne karty | n | P | B | P→crop |
+|---|---|---|---|---|
+| `tune` | 60 | 100,0 ± 0,0 | 100,0 ± 0,0 | 92,2 ± 2,5 |
+| `tune_angle` (S15) | 52 | 97,4 ± 1,1 | 100,0 ± 0,0 | 75,6 ± 1,1 |
+| `test` | 534 | 99,9 ± 0,1 | 100,0 ± 0,0 | 93,7 ± 0,6 |
+| `test_angle` (S16) | 52 | 96,2 ± 0,0 | 99,4 ± 1,1 | 61,5 ± 1,9 |
+| zasłonięte, `tune` | 20 | 66,7 ± 2,9 | 26,7 ± 2,9 | 10,0 ± 0,0 |
+| zasłonięte, `test` | 30 | 62,2 ± 1,9 | 22,2 ± 5,1 | 11,1 ± 6,9 |
+
+W wariancie P wyprostowana została każda znaleziona karta (100%).
+
+**Czas na kartę** (mediana z 71 kart × 5 powtórzeń, RTX 3060 Ti, 20 wywołań rozgrzewki przed każdą serią):
+
+| Etap | P | B |
+|---|---|---|
+| przygotowanie wycinka | 3,8 ms | 3,4 ms |
+| klasyfikacja, GPU / CPU | 2,6 / 10,6 ms | 2,6 / 10,9 ms |
+
+**Wnioski:**
+
+- Hipoteza niepotwierdzona dla całych kart: sieć uczona na kartach pochylonych radzi sobie z perspektywą sama. Różnicy nie ma
+  w żadnym przedziale kąta (jedyny błąd B to 1 z 330 klasyfikacji powyżej 45°).
+- W całym potoku na zdjęciach pod kątem P myli 1–2 karty z 52, a B najwyżej 1. Na ręcznych narożnikach P nie myli żadnej,
+  więc te błędy pochodzą z niedokładnych narożników detektora. Różnica to pojedyncze karty.
+- Korekcji nie można po prostu wyłączyć: model P na wycinkach z ramki traci tym więcej, im większy kąt (do 22,7 pp).
+- Karty zasłonięte: korekcja pomaga wyraźnie, w potoku 62,2 wobec 22,2% na `test`. Możliwa przyczyna:
+  w ramce widać także karty sąsiednie. Nie sprawdzono tego osobnym pomiarem.
+
+**Decyzja według reguły:** brak wyraźnej różnicy, więc rozstrzyga czas, a wariant bez korekcji jest szybszy o 0,4 ms
+na kartę. Reguła nie obejmowała kart zasłoniętych; ich przewaga w P została zauważona po obejrzeniu wyników. Konfiguracja
+pozostaje bez zmian do F10-T10.
+
+**Ograniczenia:**
+
+- Oba warianty osiągają na całych kartach ok. 100%, więc zbiór nie pokaże małej różnicy między nimi.
+- Symulacja nie zawiera sąsiednich kart, cieni ani silnej nieostrości. Słaby wynik B na kartach zasłoniętych może częściowo
+  wynikać z braku sąsiednich kart w treningu; nie sprawdzono tego.
+- B uczył się przez pełne 50 epok, a najlepsza epoka to średnio 48, więc dłuższy trening mógłby go poprawić. Trwał też dłużej (ok. 13,5 min).
+- Kart zasłoniętych jest 30 i 20, każda grupa z jednej sesji. Czas dotyczy dużych zdjęć z telefonu.
+
+Odtworzenie: `scripts/run_experiment.py`, potem `scripts/evaluate_rectification.py` (`cards`, `pipeline`, `time`, `report`).

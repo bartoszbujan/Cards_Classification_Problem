@@ -1,0 +1,33 @@
+{
+  "cards": 71,
+  "repeats": 5,
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "gpu": "NVIDIA GeForce RTX 3060 Ti",
+  "measured": "2026-12-30T21:05:42",
+  "ms_per_card": {
+    "prostowanie": {
+      "median": 3.798099933192134,
+      "p95": 6.230020034126938
+    },
+    "wycinek z ramki": {
+      "median": 3.4129000268876553,
+      "p95": 11.533810012042526
+    },
+    "klasyfikacja P cuda": {
+      "median": 2.636200049892068,
+      "p95": 6.7672699224203825
+    },
+    "klasyfikacja B cuda": {
+      "median": 2.5945999659597874,
+      "p95": 4.297630186192692
+    },
+    "klasyfikacja P cpu": {
+      "median": 10.619900189340115,
+      "p95": 12.768960068933666
+    },
+    "klasyfikacja B cpu": {
+      "median": 10.88270009495318,
+      "p95": 13.182900077663362
+    }
+  }
+}

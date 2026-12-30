@@ -1,0 +1,33 @@
+# E5 wariant bez korekcji perspektywy: karta na tle, wycięta ramką (F10-T2).
+#
+# BoxCrop zastępuje geometrię z full.yaml. Cutout działa przed nim, na samej karcie, bo chroni jej
+# narożniki; fotometria po nim, bo obejmuje cały wycinek z tłem. Parametry obu jak w full.yaml.
+name: box_crop
+transforms:
+  - type: CornerSafeCutout
+    num_holes: [1, 3]
+    hole_size: [0.08, 0.18]
+    corner: [0.30, 0.25]
+    p: 0.5
+  # zakresy z narożników na zdjęciach S13-S15: kąt do 72 st., odległość 2,4-7,8 wysokości karty
+  - type: BoxCrop
+    tilt: [0, 75]
+    distance: [2.5, 8]
+    box_jitter: 0.02        # niedokładność ramki detektora, ułamek boku
+    procedural_prob: 0.3    # tła jak w scenach dla detektora
+    pattern_prob: 0.15
+  - type: RandomBrightnessContrast
+    brightness_limit: 0.25
+    contrast_limit: 0.25
+    p: 0.7
+  - type: HueSaturationValue
+    hue_shift_limit: 0
+    sat_shift_limit: 20
+    val_shift_limit: 0
+    p: 0.3
+  - type: GaussianBlur
+    sigma_limit: [0.3, 1.0]
+    p: 0.2
+  - type: GaussNoise
+    std_range: [0.02, 0.06]
+    p: 0.2

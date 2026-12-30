@@ -207,6 +207,19 @@ def test_workers_get_different_augmentation_seeds(tmp_path):
     assert not torch.equal(xs[0], xs[1])   # pierwsze obrazy z dwóch różnych workerów
 
 
+def test_val_augmentation_is_the_same_in_every_epoch(tmp_path):
+    cfg = _data_cfg(_write_split(tmp_path), "full", 0)
+    assert "val_augmentation" not in expand_config(cfg)["data"]
+    cfg["data"]["val_augmentation"] = "configs/augmentation/full.yaml"
+    assert expand_config(cfg)["data"]["val_augmentation"]["name"] == "full"
+    first, second = make_loaders(cfg)[1], make_loaders({**cfg, "training": {
+        **cfg["training"], "seed": 7}})[1]
+    xs = [x for x, _ in first]
+    assert not torch.equal(xs[0], xs[1])   # te same obrazy, różne ziarna
+    for again in (first, second):
+        assert all(torch.equal(x, y) for x, (y, _) in zip(xs, again, strict=True))
+
+
 def test_expand_config_inlines_augmentation(tmp_path):
     cfg = {"data": {"split_file": "x.json", "augmentation": "configs/augmentation/geometric.yaml"},
            "training": {"epochs": 2}}

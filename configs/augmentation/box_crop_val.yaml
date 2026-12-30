@@ -1,0 +1,10 @@
+# E5: sam wycinek z ramki dla val i test wariantu bez korekcji, parametry jak w box_crop.yaml.
+# Każdy obraz ma stałe ziarno, więc zbiór się nie zmienia (CardDataset.fixed_transform).
+name: box_crop_val
+transforms:
+  - type: BoxCrop
+    tilt: [0, 75]
+    distance: [2.5, 8]
+    box_jitter: 0.02
+    procedural_prob: 0.3
+    pattern_prob: 0.15

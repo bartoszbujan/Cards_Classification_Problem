@@ -1,0 +1,26 @@
+# E5 (F10-T2): korekcja perspektywy, ResNet18 z korekcją i bez x 3 ziarna.
+#
+# rectified to przebiegi z E1. box_crop uczy się na tych samych obrazach, ale jako wycinkach z ramki:
+# karta obrócona, pochylona i z tłem (classification/box_crop.py). Tak samo wygląda jego val, bo po
+# val_loss wybierana jest epoka; wyników val i test obu wariantów nie należy więc porównywać wprost.
+# Reguła ustalona przed wynikami: decyzja na własnych kartach tune (60) i tune_angle (52). Korekcja
+# zostaje, jeśli jej najsłabsze ziarno jest lepsze od najlepszego bez korekcji; bez wyraźnej różnicy
+# decyduje koszt czasu. test i test_angle są tylko raportowane.
+experiment: e05
+description: wpływ korekcji perspektywy na rozpoznawanie kart
+base: configs/classifier/resnet18.yaml
+seeds: [42, 43, 44]
+evaluate: [val, test]
+reuse: [e01]
+variants:
+  - name: rectified
+    label: z korekcją
+  - name: box_crop
+    label: bez korekcji
+    set:
+      data.augmentation: configs/augmentation/box_crop.yaml
+      data.val_augmentation: configs/augmentation/box_crop_val.yaml
+report:
+  metrics: [val.accuracy, test.accuracy, best_epoch, epochs_run, train_time_s]
+  plots:
+    - {type: curves, name: krzywe_uczenia}

@@ -1,0 +1,52 @@
+{
+  "experiment": "e05",
+  "partial": false,
+  "missing": [],
+  "report_commit": "4b75e95fd3787c736d734e2c6b70c4343489a34e",
+  "report_dirty": true,
+  "only_seeds": {},
+  "runs": [
+    {
+      "variant": "rectified",
+      "seed": 42,
+      "run": "2026-12-28_e01_resnet18_s42",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "box_crop",
+      "seed": 42,
+      "run": "2026-12-30_e05_box-crop_s42",
+      "commit": "4b75e95fd3787c736d734e2c6b70c4343489a34e",
+      "dirty": true
+    },
+    {
+      "variant": "rectified",
+      "seed": 43,
+      "run": "2026-12-28_e01_resnet18_s43",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "box_crop",
+      "seed": 43,
+      "run": "2026-12-30_e05_box-crop_s43",
+      "commit": "4b75e95fd3787c736d734e2c6b70c4343489a34e",
+      "dirty": true
+    },
+    {
+      "variant": "rectified",
+      "seed": 44,
+      "run": "2026-12-28_e01_resnet18_s44",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "box_crop",
+      "seed": 44,
+      "run": "2026-12-30_e05_box-crop_s44",
+      "commit": "4b75e95fd3787c736d734e2c6b70c4343489a34e",
+      "dirty": true
+    }
+  ]
+}

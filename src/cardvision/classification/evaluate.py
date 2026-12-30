@@ -18,6 +18,7 @@ from torch.utils.data import DataLoader
 
 from cardvision.classification.dataset import CardDataset
 from cardvision.classification.models import build_model, card_log_probs
+from cardvision.classification.train import eval_transform
 from cardvision.evaluation import confusion as cf
 from cardvision.evaluation.metrics_cls import classification_summary, per_class
 from cardvision.labels import CARDS, card_display
@@ -92,7 +93,9 @@ def score_split(run_dir: str | Path, split: str, device: torch.device | None = N
     ds = CardDataset(_repo_path(split_file or cfg["data"]["split_file"]), split, target="card",
                      size=tuple(inp.get("size", (160, 224))),
                      resize_mode=inp.get("resize_mode", "resize"),
-                     normalization=inp.get("normalization", "imagenet"))
+                     normalization=inp.get("normalization", "imagenet"),
+                     # symulacja dotyczy zbioru z konfiguracji, inne podziały mają gotowe wycinki
+                     **({} if split_file else eval_transform(cfg)))
     loader = DataLoader(ds, batch_size=batch_size, shuffle=False, num_workers=0)
 
     return collect_predictions(model, loader, device), ds

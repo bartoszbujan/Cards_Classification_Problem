@@ -29,7 +29,7 @@ VARIANT_KEYS = {"name", "label", "base", "set", "pair"}
 
 # klucze poprawne, choć pliki bazowe ich nie wymieniają, bo używają wartości domyślnych
 OPTIONAL_KEYS = {"input.target", "input.resize_mode", "loss.rank_weight", "loss.suit_weight",
-                 "model.multihead"}
+                 "model.multihead", "data.val_augmentation"}
 
 
 @dataclass(frozen=True)

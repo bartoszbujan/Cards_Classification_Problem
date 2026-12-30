@@ -1,7 +1,7 @@
 """Polityki augmentacji klasyfikatora budowane z plików YAML (sekcja 6 planu, E4).
 
 Polityka to lista transformacji albumentations podanych nazwą klasy i parametrami
-oraz dwóch własnych: ``Rotate180`` i ``CornerSafeCutout``. Odbicia lustrzane i zmiana
+oraz własnych: ``Rotate180``, ``CornerSafeCutout`` i ``BoxCrop``. Odbicia lustrzane i zmiana
 odcienia są odrzucane, o ile polityka jawnie na nie nie zezwala - jedno i drugie
 niszczy cechy odróżniające karty (lustrzane cyfry, czerwony kontra czarny).
 """
@@ -15,6 +15,8 @@ import albumentations as A
 import cv2
 import numpy as np
 import yaml
+
+from cardvision.classification.box_crop import BoxCrop
 
 BORDER_MODES = {
     "constant": cv2.BORDER_CONSTANT,
@@ -92,7 +94,7 @@ class CornerSafeCutout(A.ImageOnlyTransform):
         return out
 
 
-CUSTOM_TRANSFORMS = {"Rotate180": Rotate180, "CornerSafeCutout": CornerSafeCutout}
+CUSTOM_TRANSFORMS = {"Rotate180": Rotate180, "CornerSafeCutout": CornerSafeCutout, "BoxCrop": BoxCrop}
 
 
 def _convert(params: dict[str, Any]) -> dict[str, Any]:

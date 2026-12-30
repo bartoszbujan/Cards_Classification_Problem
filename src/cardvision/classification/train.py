@@ -90,10 +90,11 @@ def expand_config(cfg: dict[str, Any]) -> dict[str, Any]:
     """Konfiguracja bez odwołań do innych plików (sekcja 14.1): polityka augmentacji
     wstawiona w całości i sekcja ``training`` uzupełniona wartościami domyślnymi."""
     out = {k: (dict(v) if isinstance(v, dict) else v) for k, v in cfg.items()}
-    aug = (out.get("data") or {}).get("augmentation")
-    if aug and not isinstance(aug, dict):
-        out["data"]["augmentation_file"] = str(aug)
-        out["data"]["augmentation"] = load_augmentation_config(aug)
+    for key in ("augmentation", "val_augmentation"):
+        aug = (out.get("data") or {}).get(key)
+        if aug and not isinstance(aug, dict):
+            out["data"][f"{key}_file"] = str(aug)
+            out["data"][key] = load_augmentation_config(aug)
     out["training"] = training_config(cfg)
     return out
 
@@ -107,9 +108,20 @@ def _init_worker(worker_id: int) -> None:
         transform.set_seed(torch.initial_seed() % 2**32)
 
 
+def eval_transform(cfg: dict[str, Any]) -> dict[str, Any]:
+    """Argumenty ``CardDataset`` dla ``val`` i ``test``: zwykle puste, bo oceniane są obrazy bez zmian.
+
+    ``data.val_augmentation`` służy wariantom, których wejście wygląda inaczej niż obrazy zbioru (E5).
+    """
+    aug = cfg["data"].get("val_augmentation")
+    if not aug:
+        return {}
+    return {"transform": build_augmentation(load_augmentation_config(aug)), "fixed_transform": True}
+
+
 def make_loaders(cfg: dict[str, Any], device: torch.device | None = None
                  ) -> tuple[DataLoader, DataLoader]:
-    """DataLoadery ``train`` (z augmentacją) i ``val`` (bez) według konfiguracji."""
+    """DataLoadery ``train`` (z augmentacją) i ``val`` (bez losowości) według konfiguracji."""
     train_cfg = training_config(cfg)
     inp, data = cfg.get("input") or {}, cfg["data"]
     seed = train_cfg["seed"]
@@ -123,7 +135,7 @@ def make_loaders(cfg: dict[str, Any], device: torch.device | None = None
     transform = build_augmentation(load_augmentation_config(aug), seed=seed) if aug else None
     split_file = _repo_path(data["split_file"])
     train_ds = CardDataset(split_file, "train", transform=transform, **common)
-    val_ds = CardDataset(split_file, "val", **common)
+    val_ds = CardDataset(split_file, "val", **eval_transform(cfg), **common)
 
     workers = train_cfg["num_workers"]
     loader_args = {
