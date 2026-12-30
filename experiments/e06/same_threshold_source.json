@@ -1,0 +1,48 @@
+{
+  "two_stage": {
+    "threshold": 0.2,
+    "cards": 616,
+    "accuracy": 0.974025974025974,
+    "accuracy_ci95": [
+      0.9582261621641818,
+      0.9839500325281397
+    ],
+    "correct": 600,
+    "wrong": 5,
+    "rejected": 9,
+    "missed": 2,
+    "wrong_share": 0.008116883116883116,
+    "rejected_share": 0.01461038961038961,
+    "missed_share": 0.003246753246753247,
+    "false": 2,
+    "false_accepted": 1,
+    "false_share": 0.003246753246753247
+  },
+  "one_stage": {
+    "threshold": 0.69,
+    "cards": 616,
+    "accuracy": 0.987012987012987,
+    "accuracy_ci95": [
+      0.9745842546610922,
+      0.9934049864611558
+    ],
+    "correct": 608,
+    "wrong": 4,
+    "rejected": 4,
+    "missed": 0,
+    "wrong_share": 0.006493506493506494,
+    "rejected_share": 0.006493506493506494,
+    "missed_share": 0.0,
+    "false": 5,
+    "false_accepted": 0,
+    "false_share": 0.008051529790660225
+  },
+  "paired": {
+    "cards": 616,
+    "both": 594,
+    "only_first": 6,
+    "only_second": 14,
+    "neither": 2,
+    "p_value": 0.11531829833984375
+  }
+}

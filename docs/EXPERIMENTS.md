@@ -42,6 +42,7 @@ zmian odtwarzają dawne wagi i ustawienia w obecnym kodzie.
 | E5 (F10-T2) | 2026-12-30 | korekcja perspektywy: P z korekcją, B bez korekcji (uczony na symulowanych wycinkach z ramki) × 3 ziarna | własne całe karty: `tune` 100 / 100%, `test` 100 / 99,9%; zasłonięte w całym potoku (`test`): 62,2 / 22,2%; prostowanie droższe o 0,4 ms na kartę | hipoteza niepotwierdzona dla całych kart; reguła wskazuje wariant bez korekcji, ale nie obejmuje kart zasłoniętych, na których korekcja wyraźnie pomaga; wybór w F10-T10 | `experiments/e05/` |
 | E7 (F10-T3) | 2026-12-30 | detektor: YOLO kontra konturowy (obecny i dostrojony na `tune`), w podziale na warunki | własne zdjęcia, recall: YOLO 99,7%, konturowy 70,0%, dostrojony 81,7%; publiczny `test`: 99,7 / 7,9 / 18,7%; cały potok: 94,6 / 69,5 / 79,9% | klasyczne CV wystarcza na ciemnym tle przy kartach rozdzielonych, także w słabym świetle; zawodzi na jasnym i wzorzystym tle oraz przy kartach nachodzących | `experiments/e07/` |
 | F10-T4 | 2026-12-30 | — (trening modelu jednoetapowego do E6: YOLO26n z 52 klasami, jedno ziarno) | `val`, mAP50: zdjęcia 94,3%, sceny 95,4%; samo położenie 100,0 / 98,9%; `tune`: 127/132 kart poprawnie; 98 min | model gotowy do porównania; myli głównie kartę, nie położenie | `experiments/2026-12-30_e06_yolo-n-cards_s42/` |
+| E6 (F10-T5) | 2026-12-30 | architektura: dwuetapowa (obecny potok) kontra jednoetapowa (YOLO z 52 klasami), jedno ziarno | własne zdjęcia, end-to-end: 94,6 / 98,7% (p < 0,001); całe karty 99,3 / 99,0%, zasłonięte 3,3 / 93,3%; publiczny `test`: 98,1 / 98,7%; CPU: 121 / 28 ms na zdjęcie; trening: 117 / 98 min | hipoteza potwierdzona tylko co do szybkości; według reguły lepszy jest system jednoetapowy, przewaga pochodzi z kart zasłoniętych; system bez zmian do F10-T10 | `experiments/e06/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -1345,3 +1346,69 @@ brak narożników. W danych treningowych jest od 421 (AD) do 1172 (10D) wystąpi
   dłuższy trening mógłby dać niewielką poprawę. Detektor produkcyjny miał ten sam limit.
 - Sceny zawierają karty zasłonięte do 75%, których czasem nie da się rozpoznać.
 - Wejście 640: model widzi zmniejszone zdjęcie, a system dwuetapowy wycina kartę z pełnego.
+
+## E6 — architektura jedno- i dwuetapowa
+
+**Źródło:** `experiments/e06/` (`tables/wyniki.csv`, `pary.csv`, `threshold.json`, `time.json`, `decision.json`,
+`same_threshold_source.json`). Odtworzenie: `scripts/compare_architectures.py`.
+
+**Hipoteza:** system jednoetapowy będzie szybszy, ale mniej dokładny od dwuetapowego.
+
+**Systemy:**
+- dwuetapowy: obecny potok (YOLO z narożnikami, prostowanie, ResNet18, próg marginesu 0,91),
+- jednoetapowy: YOLO z 52 klasami (F10-T4), próg pewności 0,69; z dwóch nazw tej samej karty zostaje pewniejsza.
+
+**Próg jednoetapowego** miał pochodzić z publicznego `val`. Model ma tam tylko 2 niezgodności na 317 kart i obie są błędami
+anotacji, więc progu nie dało się wyznaczyć. Przed użyciem zbiorów testowych zmieniono zbiór na `tune` i `tune_angle`
+(132 karty), z tą samą regułą: najniższy próg, od którego co najmniej 99% przyjętych kart jest poprawnych.
+
+**Reguła ustalona przed wynikami:** lepszy jest system o istotnie wyższej dokładności end-to-end na własnych zdjęciach
+(test McNemara, p < 0,05); bez istotnej różnicy lepszy jest szybszy na CPU.
+
+**Wyniki z progiem** (D: dwuetapowy, J: jednoetapowy; w kolumnach liczby kart):
+
+| Zbiór | Karty | D end-to-end | J end-to-end | D błędne / odrzucone / pominięte | J błędne / odrzucone / pominięte | p |
+|---|---|---|---|---|---|---|
+| własne razem | 616 | 94,6% (92,6–96,2) | **98,7%** (97,5–99,3) | 0 / 31 / 2 | 4 / 4 / 0 | < 0,001 |
+| własne, całe | 586 | 99,3% | 99,0% | 0 / 4 / 0 | 3 / 3 / 0 | 0,75 |
+| własne, zasłonięte | 30 | 3,3% | 93,3% | 0 / 27 / 2 | 1 / 1 / 0 | < 0,001 |
+| publiczny `test` | 315 | 98,1% | 98,7% | 0 / 5 / 1 | 0 / 4 / 0 | 0,69 |
+
+Fałszywe detekcje na własnych zdjęciach: 2 i 5, żadna nie przeszła progu.
+
+**Bez progu** (każda znaleziona karta przyjęta): własne razem 97,9 / 99,2% (p = 0,08), całe 99,7 / 99,5%, zasłonięte
+63,3 / 93,3% (p = 0,01), publiczny `test` 99,4 / 99,7%.
+
+**Kontrola wykonana po wynikach:** progi obu systemów dobrane tą samą regułą na tym samym zbiorze `tune` (D: 0,20, J: 0,69).
+Własne razem: 97,4 / 98,7%, p = 0,12; błędnie przyjęte 5 i 4 karty. Istotność różnicy w tabeli głównej zależy więc od progu
+0,91 dobranego na innym zbiorze. Wskazanie reguły się nie zmienia, bo wtedy rozstrzyga czas.
+
+**Czas na zdjęcie** (mediana, 20 zdjęć × 5; drugi pomiar różnił się o mniej niż 10%):
+
+| Urządzenie | Karty na zdjęciu | Dwuetapowy | Jednoetapowy |
+|---|---|---|---|
+| CPU | wszystkie | 121 ms | 28 ms |
+| CPU | 2–5 | 77 ms | 28 ms |
+| CPU | 8–9 | 128 ms | 28 ms |
+| GPU | wszystkie | 46 ms | 11 ms |
+
+**Czas treningu:** dwuetapowy 117 min (detektor 111, klasyfikator 5), jednoetapowy 98 min.
+
+**Wnioski:**
+- Hipoteza potwierdzona tylko w części o szybkości. Według reguły lepszy jest system jednoetapowy.
+- Na kartach leżących osobno oba systemy są równie dokładne. Przewaga pochodzi z kart zasłoniętych (S11).
+  Prawdopodobna przyczyna: YOLO uczyło się na scenach z zasłoniętymi kartami, a klasyfikator na wycinkach całych kart.
+  Nie sprawdzono tego osobnym treningiem.
+- System dwuetapowy z obecnym progiem nie podał żadnej błędnej karty jako pewnej, jednoetapowy podał cztery
+  (trzy razy sąsiednia figura: walet jako król lub dama), z pewnością od 0,72 do 0,96.
+- Czas systemu dwuetapowego rośnie z liczbą kart, jednoetapowego nie.
+
+**Ograniczenia:**
+- Jedno ziarno na system; test parami nie obejmuje rozrzutu między treningami.
+- Karty z jednego zdjęcia nie są w pełni niezależne, a zasłoniętych jest tylko 30, na 12 zdjęciach z jednej sesji.
+- Próg jednoetapowego dobrano na własnych zdjęciach, dwuetapowego na publicznych (stąd kontrola wyżej).
+- Dane treningowe systemów się różnią: klasyfikator widział dodatkowo publiczne zdjęcia pojedynczych kart, ale nie karty
+  zasłonięte. Wynik dotyczy całych systemów, a nie samej architektury.
+- Część poprawek systemu dwuetapowego (F7-T12, F7-T13) powstała po analizie błędów na własnych zdjęciach.
+
+**Decyzja:** system bez zmian. Wybór architektury produkcyjnej należy do F10-T10.

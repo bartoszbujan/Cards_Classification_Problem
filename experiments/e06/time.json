@@ -1,0 +1,95 @@
+{
+  "images": 20,
+  "repeats": 5,
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "gpu": "NVIDIA GeForce RTX 3060 Ti",
+  "torch_threads": 8,
+  "cv2_threads": 1,
+  "measured": "2026-12-30T23:46:43",
+  "ms_per_image": [
+    {
+      "system": "one_stage",
+      "device": "cpu",
+      "cards": "all",
+      "median": 27.846500044688582,
+      "p95": 41.87955490779132
+    },
+    {
+      "system": "one_stage",
+      "device": "cuda",
+      "cards": "all",
+      "median": 10.961550055071712,
+      "p95": 20.47579998616129
+    },
+    {
+      "system": "two_stage",
+      "device": "cpu",
+      "cards": "all",
+      "median": 121.47910008206964,
+      "p95": 177.3126999149099
+    },
+    {
+      "system": "two_stage",
+      "device": "cuda",
+      "cards": "all",
+      "median": 46.39415012206882,
+      "p95": 74.20637494651601
+    },
+    {
+      "system": "one_stage",
+      "device": "cpu",
+      "cards": "2-5",
+      "median": 27.670699986629188,
+      "p95": 40.61816984321919
+    },
+    {
+      "system": "one_stage",
+      "device": "cpu",
+      "cards": "8-9",
+      "median": 28.182200039736927,
+      "p95": 41.87955490779132
+    },
+    {
+      "system": "one_stage",
+      "device": "cuda",
+      "cards": "2-5",
+      "median": 10.608350043185055,
+      "p95": 20.60589499305933
+    },
+    {
+      "system": "one_stage",
+      "device": "cuda",
+      "cards": "8-9",
+      "median": 11.199499946087599,
+      "p95": 20.44473486021161
+    },
+    {
+      "system": "two_stage",
+      "device": "cpu",
+      "cards": "2-5",
+      "median": 77.43625005241483,
+      "p95": 115.97980996593833
+    },
+    {
+      "system": "two_stage",
+      "device": "cpu",
+      "cards": "8-9",
+      "median": 128.2850499264896,
+      "p95": 180.208119971212
+    },
+    {
+      "system": "two_stage",
+      "device": "cuda",
+      "cards": "2-5",
+      "median": 35.80784995574504,
+      "p95": 60.23822012357414
+    },
+    {
+      "system": "two_stage",
+      "device": "cuda",
+      "cards": "8-9",
+      "median": 53.224400035105646,
+      "p95": 75.4257000167854
+    }
+  ]
+}

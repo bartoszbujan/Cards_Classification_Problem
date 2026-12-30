@@ -1,0 +1,16 @@
+{
+  "accuracy": {
+    "two_stage": 0.9464285714285714,
+    "one_stage": 0.987012987012987
+  },
+  "p_value": 4.12575900554657e-05,
+  "cpu_ms": {
+    "two_stage": 121.47910008206964,
+    "one_stage": 27.846500044688582
+  },
+  "train_min": {
+    "two_stage": 116.61,
+    "one_stage": 98.25500000000001
+  },
+  "chosen": "one_stage"
+}

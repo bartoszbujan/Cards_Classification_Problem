@@ -1,0 +1,38 @@
+{
+  "split": "tune + tune_angle",
+  "target_accuracy": 0.99,
+  "cards": 132,
+  "found": 132,
+  "correct": 127,
+  "false": 0,
+  "chosen": {
+    "threshold": 0.69,
+    "accepted": 124,
+    "coverage": 0.9393939393939394,
+    "accepted_errors": 1,
+    "rejected_correct": 4,
+    "selective_accuracy": 0.9919354838709677,
+    "selective_accuracy_ci95": [
+      0.9557309233977271,
+      0.9985750302198745
+    ]
+  },
+  "public_val": {
+    "cards": 317,
+    "found": 317,
+    "correct": 315,
+    "false": 0,
+    "chosen": {
+      "threshold": 0.98,
+      "accepted": 23,
+      "coverage": 0.07255520504731862,
+      "accepted_errors": 0,
+      "rejected_correct": 292,
+      "selective_accuracy": 1.0,
+      "selective_accuracy_ci95": [
+        0.8568788745827373,
+        1.0
+      ]
+    }
+  }
+}
