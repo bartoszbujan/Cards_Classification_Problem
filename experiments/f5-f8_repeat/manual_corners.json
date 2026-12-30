@@ -1,0 +1,33 @@
+{
+  "description": "F7-T12, F7-T13: klasyfikator na ręcznych narożnikach i na wycinku z idealnej ramki.",
+  "classifier": "models/classifier/2026-12-17_f4-t9_resnet18_s42.pt",
+  "detectors": {
+    "f5-t5": "models/detector/2026-12-18_f5-t5_yolo-n_s42.pt",
+    "f5-t8": "models/detector/2026-12-19_f5-t8_yolo-n-v3_s42_release.pt",
+    "f7-t12a": "models/detector/2026-12-22_f7-t12a_yolo-n-pose-v3_s42_release.pt",
+    "f7-t12b": "models/detector/2026-12-22_f7-t12b_yolo-n-pose-v4_s42_2_release.pt",
+    "f7-t13": "models/detector/2026-12-23_f7-t13_yolo-n-pose-tilt_s42_release.pt"
+  },
+  "limit": null,
+  "results": {
+    "tune": {
+      "whole": {
+        "cards": 60,
+        "manual_corners": 60,
+        "perfect_box": 55
+      },
+      "covered": {
+        "cards": 20,
+        "manual_corners": 19,
+        "perfect_box": 3
+      }
+    },
+    "tune_angle": {
+      "whole": {
+        "cards": 52,
+        "manual_corners": 52,
+        "perfect_box": 38
+      }
+    }
+  }
+}

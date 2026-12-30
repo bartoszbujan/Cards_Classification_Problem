@@ -1,0 +1,58 @@
+{
+  "description": "F5-T7: własne metryki i metryki Ultralytics z tych samych predykcji (próg 0,001).",
+  "classifier": "models/classifier/2026-12-17_f4-t9_resnet18_s42.pt",
+  "detectors": {
+    "f5-t5": "models/detector/2026-12-18_f5-t5_yolo-n_s42.pt",
+    "f5-t8": "models/detector/2026-12-19_f5-t8_yolo-n-v3_s42_release.pt",
+    "f7-t12a": "models/detector/2026-12-22_f7-t12a_yolo-n-pose-v3_s42_release.pt",
+    "f7-t12b": "models/detector/2026-12-22_f7-t12b_yolo-n-pose-v4_s42_2_release.pt",
+    "f7-t13": "models/detector/2026-12-23_f7-t13_yolo-n-pose-tilt_s42_release.pt"
+  },
+  "limit": null,
+  "results": {
+    "val, 672 px": {
+      "images": 65,
+      "mAP50": {
+        "own": 1.0,
+        "ultralytics": 1.0
+      },
+      "mAP50-95": {
+        "own": 0.877452833077782,
+        "ultralytics": 0.877452833077782
+      }
+    },
+    "val, 640 px": {
+      "images": 65,
+      "mAP50": {
+        "own": 1.0,
+        "ultralytics": 1.0
+      },
+      "mAP50-95": {
+        "own": 0.877105078076702,
+        "ultralytics": 0.877105078076702
+      }
+    },
+    "test, 672 px": {
+      "images": 75,
+      "mAP50": {
+        "own": 1.0,
+        "ultralytics": 1.0
+      },
+      "mAP50-95": {
+        "own": 0.8589572868800543,
+        "ultralytics": 0.8589572868800543
+      }
+    },
+    "test, 640 px": {
+      "images": 75,
+      "mAP50": {
+        "own": 1.0,
+        "ultralytics": 1.0
+      },
+      "mAP50-95": {
+        "own": 0.8631443724239884,
+        "ultralytics": 0.8631443724239884
+      }
+    }
+  }
+}

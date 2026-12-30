@@ -1,0 +1,162 @@
+{
+  "description": "F7-T13: te same zdjęcia obrócone; błąd narożników i nachylenie zbieżności.",
+  "classifier": "models/classifier/2026-12-17_f4-t9_resnet18_s42.pt",
+  "detectors": {
+    "f5-t5": "models/detector/2026-12-18_f5-t5_yolo-n_s42.pt",
+    "f5-t8": "models/detector/2026-12-19_f5-t8_yolo-n-v3_s42_release.pt",
+    "f7-t12a": "models/detector/2026-12-22_f7-t12a_yolo-n-pose-v3_s42_release.pt",
+    "f7-t12b": "models/detector/2026-12-22_f7-t12b_yolo-n-pose-v4_s42_2_release.pt",
+    "f7-t13": "models/detector/2026-12-23_f7-t13_yolo-n-pose-tilt_s42_release.pt"
+  },
+  "limit": null,
+  "results": {
+    "f7-t12b": {
+      "tune, 0": {
+        "cards": 60,
+        "found": 60,
+        "with_corners": 60,
+        "below_2%": 46,
+        "below_5%": 60,
+        "median_error": 0.015584894457439678,
+        "convergence_slope": -0.018607405601369875
+      },
+      "tune, 180": {
+        "cards": 60,
+        "found": 60,
+        "with_corners": 60,
+        "below_2%": 51,
+        "below_5%": 60,
+        "median_error": 0.01510228055638603,
+        "convergence_slope": 0.0940620380637703
+      },
+      "tune_angle, 0": {
+        "cards": 52,
+        "found": 52,
+        "with_corners": 52,
+        "below_2%": 0,
+        "below_5%": 27,
+        "median_error": 0.04809770220447547,
+        "convergence_slope": -0.4815861382753205
+      },
+      "tune_angle, 90": {
+        "cards": 52,
+        "found": 48,
+        "with_corners": 48,
+        "below_2%": 0,
+        "below_5%": 25,
+        "median_error": 0.04833785445473558,
+        "convergence_slope": -0.058325840615012725
+      },
+      "tune_angle, 180": {
+        "cards": 52,
+        "found": 52,
+        "with_corners": 52,
+        "below_2%": 35,
+        "below_5%": 51,
+        "median_error": 0.017082611389926866,
+        "convergence_slope": 0.7876229610749862
+      },
+      "tune_angle, 270": {
+        "cards": 52,
+        "found": 49,
+        "with_corners": 49,
+        "below_2%": 1,
+        "below_5%": 21,
+        "median_error": 0.054083591031194214,
+        "convergence_slope": 0.10205046266008526
+      },
+      "focal_f15_t37, 0": {
+        "cards": 192,
+        "found": 191,
+        "with_corners": 191,
+        "below_2%": 182,
+        "below_5%": 191,
+        "median_error": 0.008792680488793978,
+        "convergence_slope": 0.9898451004399044
+      },
+      "focal_f15_t37, 180": {
+        "cards": 192,
+        "found": 192,
+        "with_corners": 192,
+        "below_2%": 0,
+        "below_5%": 143,
+        "median_error": 0.04281356214257441,
+        "convergence_slope": -0.48305794140021086
+      }
+    },
+    "f7-t13": {
+      "tune, 0": {
+        "cards": 60,
+        "found": 60,
+        "with_corners": 60,
+        "below_2%": 59,
+        "below_5%": 60,
+        "median_error": 0.011278199776747384,
+        "convergence_slope": 0.8297104975509797
+      },
+      "tune, 180": {
+        "cards": 60,
+        "found": 60,
+        "with_corners": 60,
+        "below_2%": 54,
+        "below_5%": 60,
+        "median_error": 0.011277591508870519,
+        "convergence_slope": 0.7556423375808342
+      },
+      "tune_angle, 0": {
+        "cards": 52,
+        "found": 52,
+        "with_corners": 52,
+        "below_2%": 35,
+        "below_5%": 48,
+        "median_error": 0.014348245535987823,
+        "convergence_slope": 0.8054794470828912
+      },
+      "tune_angle, 90": {
+        "cards": 52,
+        "found": 52,
+        "with_corners": 52,
+        "below_2%": 35,
+        "below_5%": 52,
+        "median_error": 0.016180421152057582,
+        "convergence_slope": 0.8879266211273041
+      },
+      "tune_angle, 180": {
+        "cards": 52,
+        "found": 52,
+        "with_corners": 52,
+        "below_2%": 35,
+        "below_5%": 51,
+        "median_error": 0.01438757901321843,
+        "convergence_slope": 0.8513228234697862
+      },
+      "tune_angle, 270": {
+        "cards": 52,
+        "found": 51,
+        "with_corners": 51,
+        "below_2%": 42,
+        "below_5%": 51,
+        "median_error": 0.01265178055447703,
+        "convergence_slope": 0.9763660304021632
+      },
+      "focal_f15_t37, 0": {
+        "cards": 192,
+        "found": 192,
+        "with_corners": 192,
+        "below_2%": 179,
+        "below_5%": 190,
+        "median_error": 0.009491296391283549,
+        "convergence_slope": 1.050727971423066
+      },
+      "focal_f15_t37, 180": {
+        "cards": 192,
+        "found": 192,
+        "with_corners": 192,
+        "below_2%": 157,
+        "below_5%": 189,
+        "median_error": 0.01341797519322881,
+        "convergence_slope": 1.0805414659330461
+      }
+    }
+  }
+}

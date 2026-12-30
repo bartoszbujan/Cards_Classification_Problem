@@ -1,0 +1,571 @@
+{
+  "description": "F7-T12: detektor sprzed zmiany oraz warianty a i b.",
+  "classifier": "models/classifier/2026-12-17_f4-t9_resnet18_s42.pt",
+  "detectors": {
+    "f5-t5": "models/detector/2026-12-18_f5-t5_yolo-n_s42.pt",
+    "f5-t8": "models/detector/2026-12-19_f5-t8_yolo-n-v3_s42_release.pt",
+    "f7-t12a": "models/detector/2026-12-22_f7-t12a_yolo-n-pose-v3_s42_release.pt",
+    "f7-t12b": "models/detector/2026-12-22_f7-t12b_yolo-n-pose-v4_s42_2_release.pt",
+    "f7-t13": "models/detector/2026-12-23_f7-t13_yolo-n-pose-tilt_s42_release.pt"
+  },
+  "limit": null,
+  "results": {
+    "f5-t8": {
+      "tune": {
+        "all": {
+          "cards": 80,
+          "found": 76,
+          "correct": 62,
+          "false_detections": 1,
+          "rectified_share": 0.7631578947368421
+        },
+        "whole": {
+          "cards": 60,
+          "found": 60,
+          "correct": 59,
+          "false_detections": 0,
+          "rectified_share": 0.8666666666666667
+        },
+        "covered": {
+          "cards": 20,
+          "found": 16,
+          "correct": 3,
+          "false_detections": 0,
+          "rectified_share": 0.375
+        },
+        "corners": {
+          "whole": {
+            "cards": 60,
+            "found": 60,
+            "with_corners": 52,
+            "below_2%": 16,
+            "below_5%": 34,
+            "median_error": 0.022203161320996735
+          },
+          "covered": {
+            "cards": 20,
+            "found": 16,
+            "with_corners": 6,
+            "below_2%": 0,
+            "below_5%": 0,
+            "median_error": 0.2082012253255288
+          }
+        },
+        "corners_by_session": {
+          "S13": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 45,
+            "below_2%": 16,
+            "below_5%": 34,
+            "median_error": 0.021376932269411453
+          },
+          "S14": {
+            "cards": 8,
+            "found": 8,
+            "with_corners": 7,
+            "below_2%": 0,
+            "below_5%": 0,
+            "median_error": 0.10220831450069066
+          }
+        },
+        "rectified_turned_90": 0,
+        "rectified_turned_90_wrong": 0
+      },
+      "val": {
+        "cards": 317,
+        "found": 317,
+        "correct": 273,
+        "false_detections": 2,
+        "rectified_share": 0.35962145110410093,
+        "rectified": {
+          "found": 114,
+          "correct": 108
+        },
+        "not_rectified": {
+          "found": 203,
+          "correct": 165
+        }
+      },
+      "v4_val": {
+        "whole": {
+          "cards": 856,
+          "found": 851,
+          "with_corners": 249,
+          "below_2%": 38,
+          "below_5%": 101,
+          "median_error": 0.07865902884541129
+        },
+        "covered": {
+          "cards": 1221,
+          "found": 1008,
+          "with_corners": 179,
+          "below_2%": 2,
+          "below_5%": 5,
+          "median_error": 0.1856532758778815
+        },
+        "false_detections": 20
+      },
+      "test": {
+        "all": {
+          "cards": 564,
+          "found": 559,
+          "correct": 530,
+          "false_detections": 5,
+          "rectified_share": 0.7728085867620751
+        },
+        "whole": {
+          "cards": 534,
+          "found": 534,
+          "correct": 523,
+          "false_detections": 0,
+          "rectified_share": 0.7865168539325843
+        },
+        "covered": {
+          "cards": 30,
+          "found": 25,
+          "correct": 7,
+          "false_detections": 0,
+          "rectified_share": 0.48
+        },
+        "corners": {
+          "whole": {
+            "cards": 534,
+            "found": 534,
+            "with_corners": 420,
+            "below_2%": 222,
+            "below_5%": 396,
+            "median_error": 0.019619086480032945
+          },
+          "covered": {
+            "cards": 30,
+            "found": 25,
+            "with_corners": 12,
+            "below_2%": 0,
+            "below_5%": 0,
+            "median_error": 0.13967353746561137
+          }
+        },
+        "corners_by_session": {
+          "S01": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 52,
+            "below_2%": 30,
+            "below_5%": 52,
+            "median_error": 0.01910175005258086
+          },
+          "S02": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 52,
+            "below_2%": 20,
+            "below_5%": 52,
+            "median_error": 0.021162544694427382
+          },
+          "S04": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 52,
+            "below_2%": 36,
+            "below_5%": 52,
+            "median_error": 0.018921181766938397
+          },
+          "S05": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 4,
+            "below_2%": 0,
+            "below_5%": 0,
+            "median_error": 0.4180043944582619
+          },
+          "S06": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 17,
+            "below_2%": 3,
+            "below_5%": 4,
+            "median_error": 0.0651856865445039
+          },
+          "S07": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 50,
+            "below_2%": 38,
+            "below_5%": 50,
+            "median_error": 0.017408503081769767
+          },
+          "S08": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 45,
+            "below_2%": 35,
+            "below_5%": 45,
+            "median_error": 0.016393453523077157
+          },
+          "S09": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 35,
+            "below_2%": 32,
+            "below_5%": 35,
+            "median_error": 0.015951711446990927
+          },
+          "S10": {
+            "cards": 54,
+            "found": 54,
+            "with_corners": 54,
+            "below_2%": 28,
+            "below_5%": 54,
+            "median_error": 0.019615855753361024
+          },
+          "S11": {
+            "cards": 12,
+            "found": 12,
+            "with_corners": 7,
+            "below_2%": 0,
+            "below_5%": 0,
+            "median_error": 0.08261096229074043
+          },
+          "S12": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 52,
+            "below_2%": 0,
+            "below_5%": 52,
+            "median_error": 0.028930928182093016
+          }
+        },
+        "rectified_turned_90": 4,
+        "rectified_turned_90_wrong": 2
+      }
+    },
+    "f7-t12a": {
+      "tune": {
+        "all": {
+          "cards": 80,
+          "found": 75,
+          "correct": 72,
+          "false_detections": 0,
+          "rectified_share": 1.0
+        },
+        "whole": {
+          "cards": 60,
+          "found": 60,
+          "correct": 60,
+          "false_detections": 0,
+          "rectified_share": 1.0
+        },
+        "covered": {
+          "cards": 20,
+          "found": 15,
+          "correct": 12,
+          "false_detections": 0,
+          "rectified_share": 1.0
+        },
+        "corners": {
+          "whole": {
+            "cards": 60,
+            "found": 60,
+            "with_corners": 60,
+            "below_2%": 47,
+            "below_5%": 60,
+            "median_error": 0.016197335240452068
+          },
+          "covered": {
+            "cards": 20,
+            "found": 15,
+            "with_corners": 15,
+            "below_2%": 0,
+            "below_5%": 11,
+            "median_error": 0.0336234174165361
+          }
+        },
+        "corners_by_session": {
+          "S13": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 52,
+            "below_2%": 40,
+            "below_5%": 52,
+            "median_error": 0.016316961629881936
+          },
+          "S14": {
+            "cards": 8,
+            "found": 8,
+            "with_corners": 8,
+            "below_2%": 7,
+            "below_5%": 8,
+            "median_error": 0.014697191819354125
+          }
+        },
+        "rectified_turned_90": 0,
+        "rectified_turned_90_wrong": 0
+      },
+      "val": {
+        "cards": 317,
+        "found": 317,
+        "correct": 306,
+        "false_detections": 3,
+        "rectified_share": 0.9747634069400631,
+        "rectified": {
+          "found": 309,
+          "correct": 302
+        },
+        "not_rectified": {
+          "found": 8,
+          "correct": 4
+        }
+      },
+      "v4_val": {
+        "whole": {
+          "cards": 856,
+          "found": 853,
+          "with_corners": 853,
+          "below_2%": 781,
+          "below_5%": 839,
+          "median_error": 0.010333256565667255
+        },
+        "covered": {
+          "cards": 1221,
+          "found": 936,
+          "with_corners": 936,
+          "below_2%": 366,
+          "below_5%": 742,
+          "median_error": 0.024621195818856523
+        },
+        "false_detections": 33
+      }
+    },
+    "f7-t12b": {
+      "tune": {
+        "all": {
+          "cards": 80,
+          "found": 75,
+          "correct": 74,
+          "false_detections": 0,
+          "rectified_share": 1.0
+        },
+        "whole": {
+          "cards": 60,
+          "found": 60,
+          "correct": 60,
+          "false_detections": 0,
+          "rectified_share": 1.0
+        },
+        "covered": {
+          "cards": 20,
+          "found": 15,
+          "correct": 14,
+          "false_detections": 0,
+          "rectified_share": 1.0
+        },
+        "corners": {
+          "whole": {
+            "cards": 60,
+            "found": 60,
+            "with_corners": 60,
+            "below_2%": 46,
+            "below_5%": 60,
+            "median_error": 0.015584894457439678
+          },
+          "covered": {
+            "cards": 20,
+            "found": 15,
+            "with_corners": 15,
+            "below_2%": 5,
+            "below_5%": 15,
+            "median_error": 0.02415490383343632
+          }
+        },
+        "corners_by_session": {
+          "S13": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 52,
+            "below_2%": 42,
+            "below_5%": 52,
+            "median_error": 0.015126165272294044
+          },
+          "S14": {
+            "cards": 8,
+            "found": 8,
+            "with_corners": 8,
+            "below_2%": 4,
+            "below_5%": 8,
+            "median_error": 0.019909335706092282
+          }
+        },
+        "rectified_turned_90": 0,
+        "rectified_turned_90_wrong": 0
+      },
+      "val": {
+        "cards": 317,
+        "found": 317,
+        "correct": 306,
+        "false_detections": 5,
+        "rectified_share": 0.9621451104100947,
+        "rectified": {
+          "found": 305,
+          "correct": 299
+        },
+        "not_rectified": {
+          "found": 12,
+          "correct": 7
+        }
+      },
+      "v4_val": {
+        "whole": {
+          "cards": 856,
+          "found": 855,
+          "with_corners": 855,
+          "below_2%": 801,
+          "below_5%": 848,
+          "median_error": 0.009306751785405583
+        },
+        "covered": {
+          "cards": 1221,
+          "found": 976,
+          "with_corners": 976,
+          "below_2%": 458,
+          "below_5%": 833,
+          "median_error": 0.02122680404213574
+        },
+        "false_detections": 24
+      },
+      "test": {
+        "all": {
+          "cards": 564,
+          "found": 557,
+          "correct": 551,
+          "false_detections": 8,
+          "rectified_share": 1.0
+        },
+        "whole": {
+          "cards": 534,
+          "found": 531,
+          "correct": 530,
+          "false_detections": 0,
+          "rectified_share": 1.0
+        },
+        "covered": {
+          "cards": 30,
+          "found": 26,
+          "correct": 21,
+          "false_detections": 0,
+          "rectified_share": 1.0
+        },
+        "corners": {
+          "whole": {
+            "cards": 534,
+            "found": 531,
+            "with_corners": 531,
+            "below_2%": 279,
+            "below_5%": 415,
+            "median_error": 0.019462023346203124
+          },
+          "covered": {
+            "cards": 30,
+            "found": 26,
+            "with_corners": 26,
+            "below_2%": 2,
+            "below_5%": 25,
+            "median_error": 0.03343500880849819
+          }
+        },
+        "corners_by_session": {
+          "S01": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 52,
+            "below_2%": 45,
+            "below_5%": 52,
+            "median_error": 0.0160760871078729
+          },
+          "S02": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 52,
+            "below_2%": 42,
+            "below_5%": 52,
+            "median_error": 0.016262245977576393
+          },
+          "S04": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 52,
+            "below_2%": 47,
+            "below_5%": 52,
+            "median_error": 0.014966171802274433
+          },
+          "S05": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 52,
+            "below_2%": 18,
+            "below_5%": 45,
+            "median_error": 0.02325682864945359
+          },
+          "S06": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 52,
+            "below_2%": 45,
+            "below_5%": 52,
+            "median_error": 0.016331365461355222
+          },
+          "S07": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 52,
+            "below_2%": 0,
+            "below_5%": 26,
+            "median_error": 0.049528619854714045
+          },
+          "S08": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 52,
+            "below_2%": 0,
+            "below_5%": 2,
+            "median_error": 0.0772778748981467
+          },
+          "S09": {
+            "cards": 52,
+            "found": 49,
+            "with_corners": 49,
+            "below_2%": 0,
+            "below_5%": 16,
+            "median_error": 0.05979810674329276
+          },
+          "S10": {
+            "cards": 54,
+            "found": 54,
+            "with_corners": 54,
+            "below_2%": 42,
+            "below_5%": 54,
+            "median_error": 0.015281132826587912
+          },
+          "S11": {
+            "cards": 12,
+            "found": 12,
+            "with_corners": 12,
+            "below_2%": 6,
+            "below_5%": 12,
+            "median_error": 0.020019588983486998
+          },
+          "S12": {
+            "cards": 52,
+            "found": 52,
+            "with_corners": 52,
+            "below_2%": 34,
+            "below_5%": 52,
+            "median_error": 0.018072205439952995
+          }
+        },
+        "rectified_turned_90": 2,
+        "rectified_turned_90_wrong": 1
+      }
+    }
+  }
+}

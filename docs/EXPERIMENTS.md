@@ -12,7 +12,9 @@ i nie służą do porównań.
 w `tables/wyniki.csv` eksperymentu, a listę przebiegów podaje `wyniki.sources.json`; liczby błędów pochodzą
 z `metrics/predictions_*.csv`, a przebieg uczenia z `metrics/training_log.csv` tych przebiegów. Przedziały ufności
 dla własnych zdjęć liczy `scripts/report_own.py`. Dopisek „niezapisane w repozytorium” oznacza pomiar, po którym
-została tylko liczba w tym pliku; przed użyciem w pracy trzeba go powtórzyć.
+została tylko liczba w tym pliku; przed użyciem w pracy trzeba go powtórzyć. Większość takich pomiarów z F5–F8
+powtórzono 2026-12-30: `python scripts/repeat_measurements.py`, wyniki w `experiments/f5-f8_repeat/`. Stan sprzed
+zmian odtwarzają dawne wagi i ustawienia w obecnym kodzie.
 
 ## Przebiegi
 
@@ -20,8 +22,8 @@ została tylko liczba w tym pliku; przed użyciem w pracy trzeba go powtórzyć.
 |---|---|---|---|---|---|
 | F4-T9 | 2026-12-17 | — (pierwszy pełny trening, przebieg kontrolny) | val_acc 94,3%, val_loss 0,957 (najlepsza epoka 41/48, early stopping); czas 313 s | pipeline treningowy działa; parametry startowe dają użyteczny model | `experiments/2026-12-17_f4-t9_resnet18_s42/` |
 | F5-T5 | 2026-12-18 | — (pierwszy trening detektora, przebieg kontrolny) | val: P 0,999, R 1,000, mAP50 1,000, mAP50-95 0,877 (najlepsza epoka 63/83, early stopping); czas 3209 s | detektor działa; zbiór walidacyjny nasycony — mAP50 nie różnicuje modeli | `experiments/2026-12-18_f5-t5_yolo-n_s42/` |
-| F5-T7 | 2026-12-19 | — (kontrola własnych metryk detekcji względem Ultralytics) | mAP50 i mAP50-95 zgodne do 4 miejsc po przecinku na `val` i `test` | do porównań używane są `YoloDetector` i `metrics_det.py` | niezapisane w repozytorium |
-| F5-T8 | 2026-12-19 | przykłady negatywne w scenach syntetycznych (v3 zamiast v2) | 36 własnych zdjęć: 77/79 kart jak wcześniej, fałszywe detekcje 27 → 2; val: mAP50 1,000, mAP50-95 0,874 (v2: 0,879) | fałszywe detekcje prawie zniknęły bez utraty recall; wachlarz bez zmian | `experiments/2026-12-19_f5-t8_yolo-n-v3_s42/` |
+| F5-T7 | 2026-12-19 | — (kontrola własnych metryk detekcji względem Ultralytics) | mAP50 i mAP50-95 zgodne do 4 miejsc po przecinku na `val` i `test` | do porównań używane są `YoloDetector` i `metrics_det.py` | `experiments/f5-f8_repeat/ultralytics_metrics.json` |
+| F5-T8 | 2026-12-19 | przykłady negatywne w scenach syntetycznych (v3 zamiast v2) | 36 własnych zdjęć: 77/79 kart jak wcześniej, fałszywe detekcje 27 → 2; val: mAP50 1,000, mAP50-95 0,874 (v2: 0,878) | fałszywe detekcje prawie zniknęły bez utraty recall; wachlarz bez zmian | `experiments/2026-12-19_f5-t8_yolo-n-v3_s42/` |
 | F5-T9 | 2026-12-19 | rozmiar detektora: YOLO26n kontra YOLO26s | mAP50-95 0,874 / 0,888; własne zdjęcia: po 77/79 kart, fałszywe 2 / 1; czas na CPU 28 / 65 ms, na GPU ok. 8 ms dla obu | wybrany wariant `n` | `experiments/2026-12-19_f5-t9_yolo-s-v3_s42/` |
 | F6-T5 | 2026-12-20 | — (przebieg kontrolny całego pipeline'u, zbiór detekcyjny val) | 317/317 kart znalezionych, 273 poprawnie rozpoznane (86,1%); bez prostowania 259 (81,7%) | pipeline działa; prostowana tylko 36% kart | `experiments/2026-12-20_f6-t5_pipeline-val/` |
 | F7-T10 | 2026-12-22 | zbiór: publiczny kontra własny (jedno ziarno, przebieg kontrolny) | klasyfikator: publiczny test 94,4%, własne całe karty 534/534, zasłonięte 22/30; cały potok: całe 523/534 (97,9%), zasłonięte 7/30 | klasyczne talie rozpoznawane bezbłędnie z dobrych wycinków; słabe miejsca to prostowanie i karty zasłonięte | `experiments/2026-12-17_f4-t9_resnet18_s42/`, `experiments/2026-12-22_f7-t10_pipeline-own/` |
@@ -29,7 +31,7 @@ została tylko liczba w tym pliku; przed użyciem w pracy trzeba go powtórzyć.
 | F7-T13 | 2026-12-23 | sceny z losowym kierunkiem pochylenia i ogniskową; orientacja karty według proporcji 63x88 | zdjęcia pod kątem (S16): 42/52 → 50/52, mediana błędu narożników 4,9% → 1,4%; publiczny `val`: 306 → 312 z 317; własny `test`: całe 530 → 534 z 534, zasłonięte 21 → 19 z 30 | dwie przyczyny: stały kierunek perspektywy w scenach i zły wybór krótszego boku karty; obie poprawki w systemie | `experiments/2026-12-23_f7-t13_yolo-n-pose-tilt_s42/`, `experiments/2026-12-23_f7-t13_pipeline-own/` |
 | F8-T1…T5 | 2026-12-23 | kalibracja (T) i próg pewności; maksimum softmax kontra margines (jedno ziarno, wstępny wynik E9) | `val`: T = 0,6232, ECE 0,150 → 0,015; margines ≥ 0,91: pokrycie 84,2%, dokładność przyjętych 99,0%; `test`: 82,3% i 99,1% | model zaniża pewność; cel 99% osiągnięty, ale przy pokryciu poniżej 90% | `experiments/2026-12-17_f4-t9_resnet18_s42/` |
 | F8-T6 | 2026-12-23 | próg pewności w całym potoku (jedno ziarno, przebieg kontrolny) | własny `test`: całe 533/534 pewne, wszystkie poprawne; zasłonięte 1/30 pewna; obie fałszywe detekcje niepewne | żaden błąd nie przechodzi jako pewny; ceną są karty zasłonięte | `experiments/2026-12-23_f8-t6_pipeline/` |
-| F8-T7 | 2026-12-23 | ostrzeżenia o nakładaniu i ucięciu kart (przebieg kontrolny) | własny `test`: ostrzeżenie o nakładaniu przy 28/28 zasłoniętych i 2/522 leżących osobno | ostrzeżenia działają, statusu karty nie zmieniają | liczby ostrzeżeń niezapisane w repozytorium |
+| F8-T7 | 2026-12-23 | ostrzeżenia o nakładaniu i ucięciu kart (przebieg kontrolny) | własny `test`: ostrzeżenie o nakładaniu przy 28/28 zasłoniętych i 2/522 leżących osobno | ostrzeżenia działają, statusu karty nie zmieniają | `experiments/f5-f8_repeat/warnings.json` |
 | F8-T8 | 2026-12-23 | trudne scenariusze P5–P8 na 16 nowych zdjęciach (jeden pomiar) | 30 kart pewnych, wszystkie poprawne; rewersy, jokery, pilot i pudełko: 17 detekcji, żadna pewna | kryterium P7 i P8 spełnione | `experiments/2026-12-23_f8-t8_scenarios/` |
 | E1 (F9-T3) | 2026-12-28 | architektura klasyfikatora, 3 modele × 3 ziarna | `val`: ResNet18 94,2 ± 0,3%, MobileNetV3-Small 80,7 ± 0,4%, SimpleCNN 68,8 ± 1,8%; `test`: 94,3 / 78,9 / 67,0% | hipoteza potwierdzona; ResNet18 pozostaje modelem produkcyjnym | `experiments/e01/` |
 | E2 (F9-T4) | 2026-12-29 | punkt startu ResNet18 (od zera, zamrożony, fine-tuning) × 100% i 25% danych × 3 ziarna | `val`, 100%: 94,4 ± 0,1 / 52,3 ± 0,3 / 94,2 ± 0,3%; 25%: 75,9 ± 0,8 / 38,9 ± 1,0 / 78,1 ± 0,4% | hipoteza potwierdzona częściowo: fine-tuning uczy się szybciej i wygrywa przy 25% danych, przy pełnym zbiorze nie poprawia dokładności na `val` | `experiments/e02/` |
@@ -182,8 +184,8 @@ wyłączana w ostatnich 10 epokach, albumentations bez `ToGray`. Zbiór treningo
 
 ## F5-T7 — zgodność metryk detekcji z Ultralytics
 
-**Źródło:** niezapisane w repozytorium. Metryki `YoloDetector` można powtórzyć przez
-`scripts/benchmark_detector.py` z wagami z F5-T5.
+**Źródło:** porównanie w `experiments/f5-f8_repeat/ultralytics_metrics.json`, metryki `YoloDetector`
+w `boxes_val.json` i `boxes_test.json` w tym samym katalogu (`scripts/benchmark_detector.py`, wagi z F5-T5).
 
 Sprawdzenie modułu `evaluation/metrics_det.py` na wagach z F5-T5; nie jest to wynik E7.
 Obie implementacje dostały te same predykcje (próg pewności 0,001):
@@ -201,7 +203,7 @@ Obie implementacje dostały te same predykcje (próg pewności 0,001):
 - Precision i recall w raporcie Ultralytics są podane dla progu o najwyższym F1, własne —
   dla progu z konfiguracji (0,25).
 - `YoloDetector` przy progu 0,25: val — 317/317 kart, 4 fałszywe detekcje; test — 315/315
-  kart, 1 fałszywa detekcja; mAP50-95 0,879 (val) i 0,864 (test).
+  kart, 1 fałszywa detekcja; mAP50-95 0,878 (val) i 0,863 (test).
 - Zbiór testowy jest nasycony tak samo jak walidacyjny (tylko 4 niezależne sceny). Nie
   rozstrzyga o przydatności detektora w trudnych warunkach — do tego potrzebne są własne
   zdjęcia (E7, E10).
@@ -209,8 +211,8 @@ Obie implementacje dostały te same predykcje (próg pewności 0,001):
 ## F5-T8 — analiza błędów detekcji na własnych zdjęciach
 
 **Źródło:** trening w `experiments/2026-12-19_f5-t8_yolo-n-v3_s42/`, metryki `val` modelu z v3
-w `experiments/2026-12-19_f5-t9_yolo-s-v3_s42/metrics/benchmark_gpu.json`. Ręczne zliczenia na 36 zdjęciach
-i metryki `val` modelu z v2: niezapisane w repozytorium.
+w `experiments/2026-12-19_f5-t9_yolo-s-v3_s42/metrics/benchmark_gpu.json`. Metryki `val` modelu
+z v2 w `experiments/f5-f8_repeat/boxes_val.json`. Ręczne zliczenia na 36 zdjęciach: niezapisane w repozytorium.
 
 36 własnych zdjęć (talia Bicycle, 79 kart) zrobionych pod kątem trudnych przypadków.
 Zdjęcia służą do strojenia, więc nie wejdą do zbioru testowego. Trafienia policzono ręcznie
@@ -266,7 +268,7 @@ po 63 epokach, najlepsza 43; czas 2259 s.
 | — przedmioty podobne do kart | 4 | 2 |
 | karta na białym tle (IMG_1653), pewność | 0,40 | 0,80 |
 | val, próg 0,25: precision / recall | 0,988 / 1,000 | 0,994 / 1,000 |
-| val: mAP50 / mAP50-95 | 1,000 / 0,879 | 1,000 / 0,874 |
+| val: mAP50 / mAP50-95 | 1,000 / 0,878 | 1,000 / 0,874 |
 
 Metryki val liczone przez `YoloDetector` i `metrics_det.py` (wejście 640 px).
 
@@ -276,7 +278,7 @@ Metryki val liczone przez `YoloDetector` i `metrics_det.py` (wejście 640 px).
   go większy zbiór własny, a nie zdjęcia użyte do poprawiania danych.
 - Wachlarz bez zmian: 5 z 7 kart, te same dwie pominięte. Zwiększenie dopuszczalnego
   zasłonięcia nie wystarczyło; losowe ułożenie kart nie odtwarza regularnego wachlarza.
-- mAP50-95 niższe o 0,005; nie wiadomo, czy to różnica istotna (jedno ziarno).
+- mAP50-95 niższe o 0,005 (przed zaokrągleniem); nie wiadomo, czy to różnica istotna (jedno ziarno).
 - Ograniczenia: wzory i przedmioty w v3 powstały po obejrzeniu tych samych 36 zdjęć, więc
   poprawa na nich jest optymistyczna. Trzy zmiany wprowadzono razem, ich wpływ nie jest
   rozdzielony. Potwierdzenie — na własnym zbiorze testowym (F7).
@@ -320,8 +322,8 @@ po rozgrzewce. Pomiar na GPU powtórzony w odwrotnej kolejności modeli dał to 
 
 ## F6-T5 — kontrola całego pipeline'u
 
-**Źródło:** pierwszy wariant (YOLO + prostowanie) w `experiments/2026-12-20_f6-t5_pipeline-val/`. Dwa pozostałe
-warianty, przyczyny braku prostowania i próby z innymi progami: niezapisane w repozytorium.
+**Źródło:** pierwszy wariant (YOLO + prostowanie) w `experiments/2026-12-20_f6-t5_pipeline-val/`. Pozostałe
+warianty, przyczyny braku prostowania i próby z innymi progami: `experiments/f5-f8_repeat/rectification.json`.
 
 `python scripts/evaluate_pipeline.py`, konfiguracja `configs/pipeline/default.yaml` (YOLO26n
 z F5-T8, ResNet18 z F4-T9), zbiór detekcyjny v1, podział val: 65 zdjęć, 317 kart, IoU 0,5.
@@ -336,8 +338,9 @@ z F5-T8, ResNet18 z F4-T9), zbiór detekcyjny v1, podział val: 65 zdjęć, 317 
   jest czysty efekt prostowania, bo kontur łatwiej znaleźć na łatwiejszych zdjęciach.
 - Błędy to głównie karty obrócone, rozpoznawane z cropu z ramki. Najczęstsze: 9♥→10♥ (8),
   J♥→K♥ (4), Q♥→J♦ (4).
-- Powód braku prostowania (205 detekcji, pierwszy wariant): najczęściej kontur niepodobny do
-  czworokąta (85) albo obejmujący cały wycinek (46), czyli karta nieoddzielona od tła lub sąsiada.
+- Powód braku prostowania (205 detekcji, pierwszy wariant): najczęściej największy kontur jest
+  niepodobny do czworokąta (118) albo obejmuje cały wycinek (53), czyli karta nieoddzielona od tła lub sąsiada;
+  30 ma proporcje poza zakresem.
 - Złagodzenie progu proporcji do 1,0 daje 278 poprawnych (42,3% wyprostowanych), IoU 0,7 - 272.
   Progów nie zmieniono.
 - Ograniczenia: val to 4 serie zdjęć, w większości te same karty kier; obrazy są rozciągnięte
@@ -346,8 +349,8 @@ z F5-T8, ResNet18 z F4-T9), zbiór detekcyjny v1, podział val: 65 zdjęć, 317 
 ## F7-T10 — pierwsza ewaluacja na zbiorze własnym
 
 **Źródło:** klasyfikator w `experiments/2026-12-17_f4-t9_resnet18_s42/metrics/`, potok
-w `experiments/2026-12-22_f7-t10_pipeline-own/`. Kontrola wyniku 100% (druga ścieżka kodu, obrót o 90°, szary
-obraz): niezapisana w repozytorium.
+w `experiments/2026-12-22_f7-t10_pipeline-own/`. Kontrola wyniku 100% (wycinki liczone od nowa,
+obrót o 90°, szary obraz): `experiments/f5-f8_repeat/perfect_score.json`.
 
 Model ResNet18 z F4-T9 i potok z `configs/pipeline/default.yaml`, bez żadnych zmian ustawień.
 Podziały: `own_crops_v1.json`, `own_scenes_v1.json`. W nawiasach 95% przedział ufności (Wilson).
@@ -390,7 +393,7 @@ Podziały: `own_crops_v1.json`, `own_scenes_v1.json`. W nawiasach 95% przedział
   powstaje więc przed klasyfikatorem, w detekcji i wyznaczaniu narożników.
 - Kontrola wyniku 100%: osobna ścieżka kodu, z wycinkami liczonymi od nowa ze zdjęć i w losowej
   kolejności, też daje 534/534; po obrocie wycinka o 90° jest 299/534, a dla jednolitego
-  szarego obrazu 10/534.
+  szarego obrazu 11/534.
 - Ograniczenia: jedno ziarno; dwie klasyczne talie; karty z jednego zdjęcia mają wspólne warunki,
   więc przedziały ufności są zbyt optymistyczne; wycinki z ręcznych narożników są lepsze niż z potoku.
 - Zbiór testowy posłużył tylko do pomiaru. Punktem wyjścia dla zmian w F7-T12 jest `tune`.
@@ -403,7 +406,8 @@ Odtworzenie: `scripts/evaluate.py --split-file data/splits/own_crops_v1.json --s
 
 **Źródło:** wariant b w `experiments/2026-12-22_f7-t12_pipeline-own/` i `experiments/2026-12-22_f7-t12_pipeline-val/`,
 stan „przed” na własnych zdjęciach w `experiments/2026-12-22_f7-t10_pipeline-own/`. Wyniki potoku dla wariantu a,
-błędy narożników, wyniki na scenach `v4_val` i analiza przyczyny na `tune`: niezapisane w repozytorium.
+błędy narożników i sceny `v4_val`: `experiments/f5-f8_repeat/variants_f7_t12.json`; klasyfikator na ręcznych narożnikach
+i idealnej ramce: `manual_corners.json` w tym samym katalogu.
 
 ### Przyczyna błędów (pomiar na `tune`, 20 kart zasłoniętych)
 
@@ -467,8 +471,10 @@ Odtworzenie: `scripts/train_detector.py --config configs/detector/yolo_n_pose_fa
 ## F7-T13 — zdjęcia pod kątem
 
 **Źródło:** wyniki potoku na `test`, S16, `val`, `tune` i S15 (stan końcowy) w `experiments/2026-12-23_f7-t13_pipeline-own/`,
-trening w `experiments/2026-12-23_f7-t13_yolo-n-pose-tilt_s42/`. Błędy narożników, pomiary ogniskowej i zbieżności,
-wyniki na S15 przed zmianami i pozostałe warianty orientacji: niezapisane w repozytorium.
+trening w `experiments/2026-12-23_f7-t13_yolo-n-pose-tilt_s42/`. W `experiments/f5-f8_repeat/`:
+błędy narożników, S15 przed zmianami i warianty orientacji (`variants_f7_t13.json`), ogniskowa (`focal.json`), zdjęcia
+obrócone i zbieżność (`direction.json`). Niezapisane w repozytorium: zmiany obrazu S15 (zmniejszenie, przycięcie,
+rozmycie, rozjaśnienie), wybór pewniejszej z dwóch klasyfikacji i próba 24 obrotów sceny.
 
 ### Ogniskowa w scenach syntetycznych
 
@@ -501,12 +507,12 @@ detektor odtwarza ją w całości, wartość ujemna, że widzi perspektywę w pr
 
 | Obrazy | mediana błędu | nachylenie zbieżności |
 |---|---|---|
-| S15 bez zmian | 4,8% | -0,52 |
-| S15 obrócone o 180° | **1,6%** | **+0,80** |
-| S15 obrócone o 90° / 270° | 4,8% / 5,5% | -0,01 / +0,05 |
-| S15: dokładne zmniejszenie, przycięcie do kart, rozmycie, rozjaśnienie | 4,4-5,0% | od -0,46 do -0,55 |
-| sceny syntetyczne (ogniskowa 1,5, pochylenie 37°, 80 scen) | 1,2% | +0,99 |
-| te same sceny obrócone o 180° | 5,4% | -0,55 |
+| S15 bez zmian | 4,8% | -0,48 |
+| S15 obrócone o 180° | **1,7%** | **+0,79** |
+| S15 obrócone o 90° / 270° | 4,8% / 5,4% | -0,06 / +0,10 |
+| S15: dokładne zmniejszenie, przycięcie do kart, rozmycie, rozjaśnienie (niezapisane) | 4,4-5,0% | od -0,46 do -0,55 |
+| sceny syntetyczne (ogniskowa 1,5, pochylenie 37°, 80 scen, całe karty) | 0,9% | +0,99 |
+| te same sceny obrócone o 180° | 4,3% | -0,48 |
 
 - `camera_homography` obraca stół, a dopiero potem pochyla kamerę wokół poziomej osi obrazu. Dalsza
   część stołu jest więc w każdej scenie na dole obrazu (sprawdzone dla 24 obrotów). Na zdjęciach robionych
@@ -544,7 +550,7 @@ dużym kącie jest odwrotnie: 19 z 52 kart było prostowanych z obrotem o 90°, 
 | Wybór orientacji | S15 (z 52) | `tune` (z 75 znalezionych) | `val` (z 317) |
 |---|---|---|---|
 | krótszy bok na zdjęciu (przed zmianą) | 44 | 74 | 312 |
-| pewniejsza z dwóch klasyfikacji | 52 | 71 | nie mierzono |
+| pewniejsza z dwóch klasyfikacji (niezapisane) | 52 | 71 | nie mierzono |
 | lepsze dopasowanie do karty 63x88, ogniskowa 0,75 / 1,0 / 1,5 | 49 / 51 / 51 | 74 / 74 / 74 | 312 / 312 / 312 |
 
 Dopasowanie geometryczne nie zepsuło żadnej karty. Do potoku weszło z ogniskową 1,0
@@ -680,7 +686,7 @@ Odtworzenie: `scripts/evaluate_pipeline.py`, dla zdjęć własnych z `--split-fi
 ## F8-T7 — ostrzeżenia o położeniu kart
 
 **Źródło:** liczby kart znalezionych i niepewnych w `experiments/2026-12-23_f8-t6_pipeline/own_test/`. Liczby ostrzeżeń
-i pomiary użyte do doboru progów: niezapisane w repozytorium.
+i pomiary użyte do doboru progów: `experiments/f5-f8_repeat/warnings.json`.
 
 Progi dobrane na `tune` i publicznym `val`: nakładanie obrysów powyżej 0,03 pola mniejszej karty (karty osobno: 0,
 zasłonięte: co najmniej 0,048), odległość ramki od krawędzi najwyżej 0,002 boku obrazu (ucięte: do 0,0007,

@@ -1,0 +1,166 @@
+{
+  "description": "F7-T13: wpływ ogniskowej i pochylenia na narożniki, detektor z F7-T12.",
+  "classifier": "models/classifier/2026-12-17_f4-t9_resnet18_s42.pt",
+  "detectors": {
+    "f5-t5": "models/detector/2026-12-18_f5-t5_yolo-n_s42.pt",
+    "f5-t8": "models/detector/2026-12-19_f5-t8_yolo-n-v3_s42_release.pt",
+    "f7-t12a": "models/detector/2026-12-22_f7-t12a_yolo-n-pose-v3_s42_release.pt",
+    "f7-t12b": "models/detector/2026-12-22_f7-t12b_yolo-n-pose-v4_s42_2_release.pt",
+    "f7-t13": "models/detector/2026-12-23_f7-t13_yolo-n-pose-tilt_s42_release.pt"
+  },
+  "limit": null,
+  "results": {
+    "focal_f15_t0": {
+      "whole": {
+        "cards": 229,
+        "found": 229,
+        "with_corners": 229,
+        "below_2%": 223,
+        "below_5%": 228,
+        "median_error": 0.010171017426553743
+      },
+      "covered": {
+        "cards": 481,
+        "found": 419,
+        "with_corners": 419,
+        "below_2%": 151,
+        "below_5%": 347,
+        "median_error": 0.024649420176147557
+      },
+      "false_detections": 6
+    },
+    "focal_f075_t0": {
+      "whole": {
+        "cards": 229,
+        "found": 229,
+        "with_corners": 229,
+        "below_2%": 223,
+        "below_5%": 228,
+        "median_error": 0.010171017426553743
+      },
+      "covered": {
+        "cards": 481,
+        "found": 419,
+        "with_corners": 419,
+        "below_2%": 151,
+        "below_5%": 347,
+        "median_error": 0.024649420176147557
+      },
+      "false_detections": 6
+    },
+    "focal_f15_t22": {
+      "whole": {
+        "cards": 267,
+        "found": 267,
+        "with_corners": 267,
+        "below_2%": 258,
+        "below_5%": 266,
+        "median_error": 0.008522676807321184
+      },
+      "covered": {
+        "cards": 501,
+        "found": 447,
+        "with_corners": 447,
+        "below_2%": 220,
+        "below_5%": 386,
+        "median_error": 0.02016242249719639
+      },
+      "false_detections": 10
+    },
+    "focal_f075_t22": {
+      "whole": {
+        "cards": 277,
+        "found": 277,
+        "with_corners": 277,
+        "below_2%": 197,
+        "below_5%": 276,
+        "median_error": 0.014532127492975045
+      },
+      "covered": {
+        "cards": 481,
+        "found": 431,
+        "with_corners": 431,
+        "below_2%": 88,
+        "below_5%": 297,
+        "median_error": 0.03741426173581355
+      },
+      "false_detections": 9
+    },
+    "focal_f15_t37": {
+      "whole": {
+        "cards": 354,
+        "found": 352,
+        "with_corners": 352,
+        "below_2%": 332,
+        "below_5%": 352,
+        "median_error": 0.008513003557086568
+      },
+      "covered": {
+        "cards": 384,
+        "found": 359,
+        "with_corners": 359,
+        "below_2%": 186,
+        "below_5%": 310,
+        "median_error": 0.01916393963244095
+      },
+      "false_detections": 6
+    },
+    "focal_f075_t37": {
+      "whole": {
+        "cards": 415,
+        "found": 414,
+        "with_corners": 414,
+        "below_2%": 204,
+        "below_5%": 400,
+        "median_error": 0.02013482028209361
+      },
+      "covered": {
+        "cards": 339,
+        "found": 321,
+        "with_corners": 321,
+        "below_2%": 28,
+        "below_5%": 168,
+        "median_error": 0.04737888430122239
+      },
+      "false_detections": 8
+    },
+    "focal_f15_t45": {
+      "whole": {
+        "cards": 451,
+        "found": 451,
+        "with_corners": 451,
+        "below_2%": 428,
+        "below_5%": 450,
+        "median_error": 0.009099418511903008
+      },
+      "covered": {
+        "cards": 316,
+        "found": 291,
+        "with_corners": 291,
+        "below_2%": 160,
+        "below_5%": 255,
+        "median_error": 0.018730166810934236
+      },
+      "false_detections": 10
+    },
+    "focal_f075_t45": {
+      "whole": {
+        "cards": 474,
+        "found": 472,
+        "with_corners": 472,
+        "below_2%": 178,
+        "below_5%": 444,
+        "median_error": 0.02303944048827578
+      },
+      "covered": {
+        "cards": 283,
+        "found": 258,
+        "with_corners": 258,
+        "below_2%": 11,
+        "below_5%": 123,
+        "median_error": 0.05148899096871781
+      },
+      "false_detections": 14
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "split": "test",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "results": [
+    {
+      "weights": "models/detector/2026-12-18_f5-t5_yolo-n_s42.pt",
+      "params": 2533886,
+      "images": 75,
+      "conf": 0.25,
+      "precision": 0.9968354430379747,
+      "recall": 1.0,
+      "f1": 0.9984152139461173,
+      "tp": 315,
+      "fp": 1,
+      "fn": 0,
+      "mAP50": 1.0,
+      "mAP50-95": 0.8634510281269419,
+      "time": {
+        "n": 75,
+        "median_ms": 17.056900076568127,
+        "mean_ms": 17.524574638033908,
+        "p95_ms": 22.10114991758018
+      }
+    }
+  ]
+}

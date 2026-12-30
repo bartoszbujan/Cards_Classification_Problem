@@ -1,0 +1,79 @@
+{
+  "description": "F8-T7: ostrzeżenia na własnym test i odległości, z których dobrano progi.",
+  "classifier": "models/classifier/2026-12-17_f4-t9_resnet18_s42.pt",
+  "detectors": {
+    "f5-t5": "models/detector/2026-12-18_f5-t5_yolo-n_s42.pt",
+    "f5-t8": "models/detector/2026-12-19_f5-t8_yolo-n-v3_s42_release.pt",
+    "f7-t12a": "models/detector/2026-12-22_f7-t12a_yolo-n-pose-v3_s42_release.pt",
+    "f7-t12b": "models/detector/2026-12-22_f7-t12b_yolo-n-pose-v4_s42_2_release.pt",
+    "f7-t13": "models/detector/2026-12-23_f7-t13_yolo-n-pose-tilt_s42_release.pt"
+  },
+  "limit": null,
+  "results": {
+    "own_test": {
+      "całe, osobno": {
+        "found": 522,
+        "overlap_warning": 2,
+        "edge_warning": 0,
+        "uncertain": 1
+      },
+      "fałszywe detekcje": {
+        "found": 2,
+        "overlap_warning": 2,
+        "edge_warning": 0,
+        "uncertain": 2
+      },
+      "zasłonięte": {
+        "found": 28,
+        "overlap_warning": 28,
+        "edge_warning": 0,
+        "uncertain": 27
+      },
+      "całe, na wierzchu": {
+        "found": 12,
+        "overlap_warning": 12,
+        "edge_warning": 0,
+        "uncertain": 0
+      }
+    },
+    "tune_overlap": {
+      "całe, osobno": {
+        "cards": 52,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "całe, na wierzchu": {
+        "cards": 8,
+        "min": 0.4876782635810754,
+        "max": 0.5458463414075053
+      },
+      "zasłonięte": {
+        "cards": 15,
+        "min": 0.04864666278951546,
+        "max": 0.5740481780501326
+      }
+    },
+    "val_edge_distance_lowest": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      6e-05,
+      0.0001,
+      0.00028,
+      0.00068,
+      0.00219,
+      0.00299,
+      0.00519,
+      0.00643,
+      0.00688,
+      0.00689,
+      0.00746
+    ]
+  }
+}

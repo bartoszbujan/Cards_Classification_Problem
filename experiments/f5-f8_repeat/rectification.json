@@ -1,0 +1,96 @@
+{
+  "description": "F6-T5: prostowanie z konturu w ramce YOLO na publicznym val.",
+  "classifier": "models/classifier/2026-12-17_f4-t9_resnet18_s42.pt",
+  "detectors": {
+    "f5-t5": "models/detector/2026-12-18_f5-t5_yolo-n_s42.pt",
+    "f5-t8": "models/detector/2026-12-19_f5-t8_yolo-n-v3_s42_release.pt",
+    "f7-t12a": "models/detector/2026-12-22_f7-t12a_yolo-n-pose-v3_s42_release.pt",
+    "f7-t12b": "models/detector/2026-12-22_f7-t12b_yolo-n-pose-v4_s42_2_release.pt",
+    "f7-t13": "models/detector/2026-12-23_f7-t13_yolo-n-pose-tilt_s42_release.pt"
+  },
+  "limit": null,
+  "results": {
+    "yolo + prostowanie": {
+      "cards": 317,
+      "found": 317,
+      "correct": 273,
+      "false_detections": 2,
+      "rectified_share": 0.35962145110410093,
+      "rectified": {
+        "found": 114,
+        "correct": 108
+      },
+      "not_rectified": {
+        "found": 203,
+        "correct": 165
+      }
+    },
+    "yolo bez prostowania": {
+      "cards": 317,
+      "found": 317,
+      "correct": 259,
+      "false_detections": 2,
+      "rectified_share": 0.0,
+      "rectified": {
+        "found": 0,
+        "correct": 0
+      },
+      "not_rectified": {
+        "found": 317,
+        "correct": 259
+      }
+    },
+    "kontury + prostowanie": {
+      "cards": 317,
+      "found": 53,
+      "correct": 48,
+      "false_detections": 9,
+      "rectified_share": 1.0,
+      "rectified": {
+        "found": 53,
+        "correct": 48
+      },
+      "not_rectified": {
+        "found": 0,
+        "correct": 0
+      }
+    },
+    "yolo + prostowanie, min_aspect 1,0": {
+      "cards": 317,
+      "found": 317,
+      "correct": 278,
+      "false_detections": 2,
+      "rectified_share": 0.4227129337539432,
+      "rectified": {
+        "found": 134,
+        "correct": 125
+      },
+      "not_rectified": {
+        "found": 183,
+        "correct": 153
+      }
+    },
+    "yolo + prostowanie, min_iou 0,7": {
+      "cards": 317,
+      "found": 317,
+      "correct": 272,
+      "false_detections": 2,
+      "rectified_share": 0.3659305993690852,
+      "rectified": {
+        "found": 116,
+        "correct": 108
+      },
+      "not_rectified": {
+        "found": 201,
+        "correct": 164
+      }
+    },
+    "przyczyny braku prostowania": {
+      "niepodobny do czworokąta": 118,
+      "obejmuje cały wycinek": 53,
+      "proporcje poza zakresem": 30,
+      "niezgodny z ramką": 2,
+      "za mały": 2
+    }
+  }
+}

@@ -18,11 +18,9 @@ import numpy as np
 
 from cardvision.config import build_pipeline, load_config
 from cardvision.datasets.annotations import read_annotations, visible_fractions
-from cardvision.evaluation.metrics_det import corner_error, match_detections
+from cardvision.evaluation.corner_eval import LIMITS, corner_rows, corner_summary
 from cardvision.io.image_source import read_image
 from cardvision.utils.experiment import REPO_ROOT
-
-LIMITS = (0.02, 0.05)
 
 
 def own_cards(split: str) -> list[tuple[Path, np.ndarray, list[float]]]:
@@ -54,34 +52,31 @@ def main(argv: list[str] | None = None) -> int:
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--split", help="część podziału własnych zdjęć")
     source.add_argument("--scenes", type=Path, help="katalog scen syntetycznych")
+    parser.add_argument("--output", type=Path, help="plik JSON z wynikami")
     args = parser.parse_args(argv)
 
     pipeline = build_pipeline(load_config(args.config))
-    # (zasłonięta, błąd); None - karta nieznaleziona, nieskończoność - bez narożników
-    rows: list[tuple[bool, float | None]] = []
+    rows: list[dict] = []
     false = 0
     for path, corners, visible in own_cards(args.split) if args.split else scene_cards(args.scenes):
-        cards = pipeline.process(read_image(path)).cards
-        boxes = np.hstack([corners.min(axis=1), corners.max(axis=1)])
-        matched = match_detections(boxes, [c.bbox for c in cards], [c.det_confidence for c in cards])
-        false += int((matched < 0).sum())
-        found = {int(j): c for j, c in zip(matched, cards) if j >= 0}
-        for j, (true, part) in enumerate(zip(corners, visible)):
-            card = found.get(j)
-            error = None if card is None else (
-                np.inf if card.corners is None else corner_error(card.corners, true))
-            rows.append((part < 0.995, error))
+        part, wrong = corner_rows(pipeline.process(read_image(path)).cards, corners, visible)
+        rows += part
+        false += wrong
+    summary = corner_summary(rows)
 
     print("| karty | znalezione | z narożnikami | " + " | ".join(f"błąd < {v:.0%}" for v in LIMITS)
           + " | mediana błędu |\n|---|---|---|" + "---|" * (len(LIMITS) + 1))
-    for name, covered in (("całe", False), ("zasłonięte", True)):
-        errors = [e for c, e in rows if c == covered]
-        found = np.array([e for e in errors if e is not None])
-        known = found[np.isfinite(found)]
-        shares = " | ".join(f"{(known < v).sum()}/{len(errors)}" for v in LIMITS)
-        median = f"{np.median(known):.1%}" if len(known) else "—"
-        print(f"| {name} | {len(found)}/{len(errors)} | {len(known)}/{len(errors)} | {shares} | {median} |")
+    for name, key in (("całe", "whole"), ("zasłonięte", "covered")):
+        s = summary[key]
+        n = s["cards"]
+        shares = " | ".join(f"{s[f'below_{v:.0%}']}/{n}" for v in LIMITS)
+        median = "—" if s["median_error"] is None else f"{s['median_error']:.1%}"
+        print(f"| {name} | {s['found']}/{n} | {s['with_corners']}/{n} | {shares} | {median} |")
     print(f"fałszywe detekcje: {false}")
+    if args.output:
+        args.output.write_text(json.dumps(
+            {"config": args.config.as_posix(), "source": args.split or args.scenes.as_posix(),
+             **summary, "false_detections": false}, indent=2, ensure_ascii=False), encoding="utf-8")
     return 0
 
 
