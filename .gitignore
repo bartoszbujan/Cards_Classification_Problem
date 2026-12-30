@@ -205,6 +205,9 @@ experiments/**/cache/
 # Wykresy z eksperymentow sa materialem do pracy inzynierskiej - wersjonujemy je
 # (globalna regula "*.png" powyzej domyslnie by je odrzucila).
 !experiments/**/plots/**
+# plansze ze zdjeciami zbioru publicznego: pochodzenie czesci obrazow jest niepewne
+experiments/**/plots/errors_val.png
+experiments/**/plots/errors_test.png
 !experiments/**/figures/**
 
 # -----------------------------------------------------------------------------

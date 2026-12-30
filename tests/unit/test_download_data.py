@@ -79,3 +79,23 @@ def test_repo_sources_describe_both_archives():
     module = load_script()
     files = [module.release_file(s) for s in module.SOURCES.values()]
     assert all(len(f.sha256) == 64 and f.size > 0 and " " not in f.url for f in files)
+
+
+def test_classification_is_not_in_release(setup, capsys):
+    module, _, _ = setup
+    with pytest.raises(SystemExit):
+        module.main(["classification", "--source", "release"])
+    assert "kaggle.com" in capsys.readouterr().err
+
+
+def test_other_version_of_original_archive_is_reported(setup, monkeypatch, capsys):
+    module, root, path = setup
+    monkeypatch.setattr(module, "REPO_ROOT", root)
+    same = root / ARCHIVE
+    same.write_bytes(path.read_bytes())
+    assert module.main(["detection", "--archive", str(same)]) == 0
+    assert "inna wersja" not in capsys.readouterr().err
+    with zipfile.ZipFile(same, "a") as zf:
+        zf.writestr("nowy.txt", "x")
+    assert module.main(["detection", "--archive", str(same), "--force"]) == 0
+    assert "inna wersja" in capsys.readouterr().err

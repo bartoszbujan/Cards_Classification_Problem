@@ -964,6 +964,8 @@ Po tej fazie projekt jest obronny.
 - **Rezultat:** archiwa w osobnym wydaniu `data-v1`, opcja `--source release`.
 - **Gotowe, gdy:** na świeżym klonie, bez konta Kaggle, `download_data.py --source release`
   odtwarza `data/raw/` z sumami zgodnymi z `sources.md`.
+- **Zmiana (2026-12-30):** archiwum zbioru klasyfikacyjnego usunięte z wydania, bo pochodzenie części
+  obrazów jest niepewne (znaki wodne); zostaje Kaggle i kontrola SHA-256.
 - **Zależy od:** F6-T9
 
 #### F6-T11 — Automatyczne sprawdzenie na CPU (GitHub Actions) · 2 h
@@ -1876,8 +1878,8 @@ przechodzą.
 - **Kroki:** wymagania (z GPU i bez); instalacja; **„Demonstracja"** — pobranie wag
   i jedna komenda na `examples/` oraz uruchomienie GUI; **„Weryfikacja wyników"** —
   `reproduce.py --level verify` i opis, które liczby w pracy potwierdza; **„Pełne
-  odtworzenie"** — kolejne komendy: pobranie danych (z wydania lub ze źródeł, z opisem
-  kont/kluczy API), podziały, trening, ewaluacja, `make_report.py`, oczekiwany przedział
+  odtworzenie"** — kolejne komendy: pobranie danych (klasyfikacyjne z Kaggle, detekcyjne
+  z wydania, z opisem konta i klucza API), podziały, trening, ewaluacja, `make_report.py`, oczekiwany przedział
   wyników; informacja o dostępności zbioru własnego (F7-T11, bez zdjęć S06); aktualizacja statusu
   projektu.
 - **Gotowe, gdy:** README opisuje stan faktyczny, a nie docelowy.
@@ -1918,8 +1920,8 @@ przechodzą.
 
 #### F15-T10 — Finalne wydanie z wagami modeli · 1 h
 - **Cel:** wersja repozytorium, którą sprawdza promotor i recenzent (sekcja 14.6).
-- **Kroki:** wydanie `v1.0-praca` z finalnymi wagami detektora i klasyfikatora, archiwami
-  zbiorów publicznych (F6-T10) i — jeśli zapadła taka decyzja w F7-T11 — zbiorem własnym;
+- **Kroki:** wydanie `v1.0-praca` z finalnymi wagami detektora i klasyfikatora, archiwum
+  zbioru detekcyjnego (F6-T10) i — jeśli zapadła taka decyzja w F7-T11 — zbiorem własnym;
   aktualizacja sum SHA-256 i `download_models.py`; tag `v1.0-praca` wskazujący ten sam
   commit i powołanie się na niego w pracy; sprawdzenie, czy uczelnia wymaga dołączenia
   kodu do pracy (jeśli tak — archiwum tej wersji).
@@ -1929,7 +1931,8 @@ przechodzą.
 - **Cel:** jedno polecenie dla każdego poziomu z sekcji 14.6.
 - **Kroki:**
   1. `--level demo`: pobranie wag, `predict.py --input examples/`.
-  2. `--level verify`: dodatkowo pobranie danych (domyślnie z wydania), ewaluacja wag
+  2. `--level verify`: dodatkowo pobranie danych (z wydania, klasyfikacyjne z Kaggle; bez konta
+     Kaggle ta część jest pomijana z komunikatem), ewaluacja wag
      konfiguracji produkcyjnej na zbiorach testowych, porównanie z `summary.json`
      z katalogu eksperymentu; wypisanie zgodności lub różnic. Własny zbiór z wydania `own-v1`
      nie ma zdjęć S06, więc potok porównywany jest na pozostałych sesjach.

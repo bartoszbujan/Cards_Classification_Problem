@@ -338,17 +338,6 @@ Uzasadnienie wyboru i odrzuceni kandydaci: [DATASET.md](docs/DATASET.md).
 
 ### Pobranie
 
-**Z wydania repozytorium (bez kont)** — kopie obu archiwów w wersji użytej w pracy:
-
-```bash
-python scripts/download_data.py classification --source release   # ok. 404 MB
-python scripts/download_data.py detection --source release        # ok. 20 MB
-```
-
-Skrypt sprawdza SHA-256 przed rozpakowaniem; inna suma kończy się błędem.
-
-**Ze źródeł oryginalnych:**
-
 **1. Zbiór klasyfikacyjny (Kaggle)** — pobierany automatycznie przez API Kaggle, co wymaga
 darmowego konta:
 
@@ -361,8 +350,17 @@ darmowego konta:
 python scripts/download_data.py classification
 ```
 
-**2. Zbiór detekcyjny (Roboflow)** — pobranie wymaga zalogowania, dlatego archiwum pobiera
-się ręcznie:
+Zbiór klasyfikacyjny jest dostępny tylko na Kaggle: część obrazów ma znaki wodne banków zdjęć,
+więc mimo licencji CC0 repozytorium nie udostępnia jego kopii.
+
+**2. Zbiór detekcyjny (Roboflow)** — najprościej z wydania repozytorium, bez konta (ok. 20 MB):
+
+```bash
+python scripts/download_data.py detection --source release
+```
+
+Skrypt sprawdza SHA-256 przed rozpakowaniem; inna suma kończy się błędem. Pobranie ze źródła
+oryginalnego wymaga zalogowania, dlatego archiwum pobiera się wtedy ręcznie:
 
 1. Otworzyć stronę zbioru, zalogować się, wybrać **wersję 3**.
 2. *Download Dataset* → format **YOLOv8** → *Download zip to computer*.
@@ -373,7 +371,8 @@ python scripts/download_data.py detection --archive "poker cards.v3i.yolov8.zip"
 ```
 
 Skrypt kopiuje archiwum do `data/raw/archives/`, rozpakowuje je do `data/raw/<zbiór>/`,
-liczy SHA-256 i liczbę plików oraz zapisuje wpis w `data/metadata/sources.md`. Istniejących
+liczy SHA-256 i liczbę plików, ostrzega, gdy archiwum różni się od użytego w pracy, oraz zapisuje
+wpis w `data/metadata/sources.md`. Istniejących
 danych nie nadpisuje bez opcji `--force`.
 
 ### Weryfikacja

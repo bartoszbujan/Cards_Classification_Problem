@@ -1994,11 +1994,12 @@ weryfikuje się na poziomie 3.
    karty nachodzące, ujęcie pod kątem), wersjonowanych w gicie. README zawiera jedną komendę
    demonstracyjną: `python scripts/predict.py --input examples/`.
 4. **Zapasowe źródło danych publicznych** (`F6-T10`). Zbiory z Kaggle i Roboflow mogą
-   zostać usunięte lub zmienione, a ich pobranie wymaga konta i klucza API. Oba mają
-   licencje dopuszczające redystrybucję (CC0 oraz CC BY 4.0 — z podaniem autorstwa),
-   dlatego archiwa w wersji użytej w projekcie są w osobnym wydaniu repozytorium (`data-v1`).
-   `download_data.py --source release` pobiera je stamtąd, a sumy SHA-256 z `sources.md`
-   potwierdzają, że są to te same pliki co w źródle.
+   zostać usunięte lub zmienione, a ich pobranie wymaga konta i klucza API. Zbiór
+   detekcyjny (CC BY 4.0, z podaniem autorstwa) w wersji użytej w projekcie jest w osobnym
+   wydaniu repozytorium (`data-v1`), skąd pobiera go `download_data.py detection --source release`.
+   Zbiór klasyfikacyjny jest dostępny tylko na Kaggle: kopię usunięto z wydania 2026-12-30, bo
+   część obrazów ma znaki wodne banków zdjęć i mimo licencji CC0 ich pochodzenie jest niepewne.
+   Sumy SHA-256 z `sources.md` potwierdzają, że archiwum jest to samo co użyte w projekcie.
 5. **Każda liczba w pracy ma źródło w repozytorium.** Tabele i wykresy do pracy generuje
    `make_report.py` z plików `experiments/<ID>/metrics/` (`F9-T2`), a nie są one
    przepisywane ręcznie. Wygenerowane pliki zawierają listę przebiegów i commit, z których
@@ -2036,8 +2037,8 @@ weryfikuje się na poziomie 3.
 - **Dostęp do repozytorium.** Jeżeli repozytorium pozostaje prywatne, osoba sprawdzająca
   musi otrzymać do niego dostęp — dotyczy to także plików wydania.
 - **Dostęp do danych publicznych.** Pobranie zbiorów bezpośrednio z Kaggle lub Roboflow
-  może wymagać konta i klucza API; README opisuje ten krok. Poziomy 1–2 korzystają
-  z kopii w wydaniu repozytorium i go nie wymagają.
+  może wymagać konta i klucza API; README opisuje ten krok. Poziom 1 i zbiór
+  detekcyjny go nie wymagają; ocena klasyfikatora na zbiorze publicznym (poziom 2) wymaga konta Kaggle.
 - **Licencja wag YOLO.** Wagi wytrenowane przy użyciu Ultralytics podlegają warunkom
   licencji AGPL-3.0 (sekcja 4) `[DO WERYFIKACJI]` — sprawdzić przed publikacją wydania.
 - **Brak GPU.** Poziomy 1–2 muszą działać na CPU (wolniej); `requirements.txt` opisuje

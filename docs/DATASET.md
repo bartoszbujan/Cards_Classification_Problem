@@ -109,7 +109,9 @@ sprawdzone po pobraniu (`F2-T2`, `F2-T3`).
 
 ### Decyzja
 
-- **Zbiór klasyfikacyjny: Cards Image Dataset-Classification.** Licencja CC0, gotowe
+- **Zbiór klasyfikacyjny: Cards Image Dataset-Classification.** Licencja CC0 (deklaracja autora;
+  część obrazów ma znaki wodne banków zdjęć, więc ich pochodzenie jest niepewne i repozytorium
+  nie udostępnia kopii zbioru), gotowe
   wycinki pojedynczych kart, rozdzielczość wystarczająca do odczytu indeksu. Klasa joker
   zostanie usunięta (`F2-T6`). Brak opisu pochodzenia zdjęć oznacza, że kontrola
   duplikatów i augmentowanych kopii między gotowymi podziałami (`F2-T4`) jest tu
@@ -561,7 +563,8 @@ Paczkę `own-cards-v1.zip` (510 MB) tworzy `scripts/package_own_dataset.py`.
 ## Odtworzenie zbioru od zera
 
 Wymagania: środowisko z `requirements.txt`, token API Kaggle (README, sekcja 9) oraz
-archiwum zbioru detekcyjnego pobrane ręcznie z Roboflow Universe (wersja 3, eksport YOLOv8).
+archiwum zbioru detekcyjnego pobrane ręcznie z Roboflow Universe (wersja 3, eksport YOLOv8)
+albo z wydania repozytorium (`--source release`).
 
 ```bash
 # 1. pobranie i rozpakowanie (sumy SHA-256 zapisywane w data/metadata/sources.md)

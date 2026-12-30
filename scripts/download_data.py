@@ -2,15 +2,15 @@
 
 Zbiory z Kaggle są pobierane przez API (token w ``~/.kaggle/access_token``). Zbiory
 z Roboflow wymagają zalogowania, więc archiwum pobieram ręcznie i podaję jego ścieżkę
-przez ``--archive``. Z opcją ``--source release`` oba archiwa pochodzą z wydania
-repozytorium, bez zakładania kont; ich sumy muszą zgadzać się z ``sources.md``. W pozostałych
-przypadkach skrypt liczy SHA-256 archiwum, rozpakowuje je
+przez ``--archive`` albo - bez konta - pobieram je z wydania repozytorium opcją
+``--source release``; suma musi wtedy zgadzać się z ``sources.md``. W pozostałych
+przypadkach skrypt liczy SHA-256 archiwum, ostrzega, gdy jest inna niż zapisana, rozpakowuje je
 i zapisuje wpis o pochodzeniu danych w ``data/metadata/sources.md``.
 
 Przykłady::
 
     python scripts/download_data.py classification
-    python scripts/download_data.py classification --source release
+    python scripts/download_data.py detection --source release
     python scripts/download_data.py detection --archive pobrane/poker_cards.zip
 """
 
@@ -49,6 +49,7 @@ class Source:
     target: str
     kaggle_ref: str | None = None
     declared: str = ""
+    in_release: bool = True
 
 
 SOURCES = {
@@ -61,6 +62,8 @@ SOURCES = {
         target="public_classification",
         kaggle_ref="gpiosenka/cards-image-datasetclassification",
         declared="7624 train / 265 valid / 265 test, 53 klasy, 224×224 JPG",
+        # część obrazów ma znaki wodne banków zdjęć, więc zbiór nie jest dalej udostępniany
+        in_release=False,
     ),
     "detection": Source(
         key="detection",
@@ -88,6 +91,13 @@ def release_file(src: Source) -> ReleaseFile:
     # GitHub zamienia spacje w nazwach plików wydania na kropki
     url = f"{RELEASE_URL}/{name[1].replace(' ', '.')}"
     return ReleaseFile(name[1], url, digest[1], int(name[2]))
+
+
+def recorded_digest(src: Source) -> str | None:
+    try:
+        return release_file(src).sha256
+    except (OSError, ReleaseError):   # pierwszy import, wpisu jeszcze nie ma
+        return None
 
 
 def download_kaggle(ref: str, dest: Path) -> Path:
@@ -179,7 +189,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--archive", type=Path,
                         help="archiwum pobrane ręcznie (wymagane dla zbiorów spoza Kaggle)")
     parser.add_argument("--source", choices=["original", "release"], default="original",
-                        help="release: archiwum z wydania repozytorium, bez kont Kaggle i Roboflow")
+                        help="release: archiwum z wydania repozytorium, bez konta (tylko detection)")
     parser.add_argument("--force", action="store_true",
                         help="rozpakuj ponownie, nawet jeśli katalog docelowy nie jest pusty")
     args = parser.parse_args(argv)
@@ -188,6 +198,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--archive i --source release wykluczają się.")
 
     src = SOURCES[args.dataset]
+    if args.source == "release" and not src.in_release:
+        parser.error(f"Zbioru '{src.key}' nie ma w wydaniu; źródło: {src.url} (bez --source release).")
     target = RAW_DIR / src.target
     if is_populated(target) and not args.force:
         parser.error(f"{target} nie jest pusty. Użyj --force, żeby rozpakować ponownie.")
@@ -216,6 +228,9 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(f"Zbiór '{src.key}' trzeba pobrać ręcznie i podać --archive.")
 
     digest = sha256(archive)
+    if args.source == "original" and (known := recorded_digest(src)) and known != digest:
+        print(f"Uwaga: SHA-256 inna niż w {SOURCES_FILE.name} - to inna wersja zbioru niż użyta "
+              "w projekcie, wyniki mogą się różnić.", file=sys.stderr)
     extract(archive, target)
     n_files, images, exts = summarize(target)
     # to samo archiwum co w sources.md, więc wpis o oryginalnym pochodzeniu zostaje
