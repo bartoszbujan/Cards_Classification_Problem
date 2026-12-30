@@ -190,3 +190,37 @@ def dual_axis(x: Sequence[float], xlabel: str, left: dict, right: dict, path: Pa
         fig.legend(handles, [f"{left['label']} (lewa oś)", f"{right['label']} (prawa oś)"],
                    loc="outside upper center", ncols=2)
         return _save(fig, path)
+
+
+def confusion_map(cm: np.ndarray, labels: list[str], path: Path) -> list[Path]:
+    """Duża macierz pomyłek (52×52) jako mapa cieplna bez liczb; skala jak w ``confusion``."""
+    cm = np.asarray(cm)
+    share = cm / np.maximum(cm.sum(axis=1, keepdims=True), 1)
+    with plt.rc_context({**STYLE, "axes.grid": False}):
+        fig, ax = plt.subplots(figsize=(WIDTH, WIDTH), layout="constrained")
+        ax.imshow(np.sqrt(share), cmap="Blues", vmin=0, vmax=1)
+        ax.set_xticks(range(len(labels)), labels, rotation=90, fontsize=6)
+        ax.set_yticks(range(len(labels)), labels, fontsize=6)
+        ax.tick_params(length=0, labelcolor=INK)
+        # granice kolorów: pomyłka figury zostaje w bloku na przekątnej
+        for edge in range(13, len(labels), 13):
+            ax.axhline(edge - 0.5, color=AXIS, linewidth=0.6)
+            ax.axvline(edge - 0.5, color=AXIS, linewidth=0.6)
+        ax.set_xlabel("predykcja")
+        ax.set_ylabel("prawda")
+        return _save(fig, path)
+
+
+def image_grid(tiles: list[tuple[np.ndarray, str, str]], path: Path, cols: int) -> list[Path]:
+    """Obrazy RGB z dwoma wierszami podpisu: ``(obraz, wiersz 1, wiersz 2)``."""
+    rows = -(-len(tiles) // cols)
+    cell = WIDTH / cols
+    with plt.rc_context({**STYLE, "axes.grid": False}):
+        fig, axes = plt.subplots(rows, cols, figsize=(WIDTH, rows * (cell + 0.4)),
+                                 layout="constrained", squeeze=False)
+        for ax in axes.flat:
+            ax.axis("off")
+        for ax, (image, first, second) in zip(axes.flat, tiles):
+            ax.imshow(image)
+            ax.set_title(f"{first}\n{second}", fontsize=8.5)
+        return _save(fig, path)

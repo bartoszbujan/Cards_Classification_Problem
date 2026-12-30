@@ -1,0 +1,53 @@
+file,category,note,example
+train/ace of spades/120.jpg,błąd etykiety,na obrazie as kier,1
+train/two of spades/098.jpg,błąd etykiety,na obrazie dwójka karo w czerni,0
+train/nine of hearts/079.jpg,bez widocznej przyczyny,"zwykła dziewiątka kier, symbole lekko spłaszczone",0
+train/three of hearts/027.jpg,nietypowa talia,pięć symboli na trójce (dwa dodatkowe na dole),1
+train/two of spades/072.jpg,nietypowa talia,duża cyfra zamiast symboli,0
+train/seven of diamonds/077.jpg,błąd etykiety,na obrazie siódemka kier,0
+train/six of clubs/091.jpg,nietypowa barwa,fioletowo-niebieskie kontury trefli,0
+train/king of spades/146.jpg,brak pojedynczej karty,cztery króle,0
+train/queen of diamonds/081.jpg,błąd etykiety,na obrazie dama kier w czerni,0
+train/three of hearts/050.jpg,nietypowa barwa,czarne kiery,0
+train/queen of spades/075.jpg,nietypowa barwa,czerwone kontury pików,0
+train/five of diamonds/020.jpg,nietypowa talia,"ozdobna, trudna do odczytania cyfra",0
+train/queen of diamonds/150.jpg,nietypowa talia,jeden duży symbol z postacią,0
+train/ten of hearts/123.jpg,nietypowa barwa,kiery tylko jako czarne kontury,0
+train/queen of hearts/082.jpg,nietypowa talia,"czaszka zamiast postaci, biel na czerni",0
+train/seven of hearts/120.jpg,nieczytelny indeks,"blady indeks, dziury w karcie",1
+train/eight of diamonds/069.jpg,nietypowa talia,"ozdobna, trudna do odczytania cyfra",0
+train/six of spades/158.jpg,nietypowa talia,"ozdobna, trudna do odczytania cyfra",0
+train/five of clubs/073.jpg,błąd etykiety,na obrazie piątka pik,0
+train/two of clubs/128.jpg,karta obrócona,,1
+train/six of clubs/087.jpg,nietypowa talia,nietypowy układ symboli i duże indeksy,0
+train/seven of hearts/094.jpg,nietypowa talia,"białe kiery na czerwonym tle, indeks w prawym rogu",0
+train/nine of spades/091.jpg,karta obrócona,,0
+train/five of diamonds/099.jpg,karta obrócona,,0
+train/seven of diamonds/073.jpg,brak pojedynczej karty,wachlarz czterech siódemek,1
+train/queen of hearts/065.jpg,nietypowa talia,złota płaskorzeźba,0
+train/seven of clubs/107.jpg,nietypowa barwa,czerwone trefle,1
+train/eight of clubs/044.jpg,nietypowa barwa,ciemnoszare symbole na czarnym tle,0
+train/five of spades/027.jpg,karta obrócona,także ucięta kadrem,0
+train/two of spades/027.jpg,karta obrócona,,0
+train/ten of diamonds/067.jpg,brak pojedynczej karty,koszulka z nadrukiem dwóch karo,0
+train/four of hearts/049.jpg,nietypowa barwa,ciemnoszare symbole na czarnym tle,0
+train/king of hearts/084.jpg,nietypowa talia,jedna postać z profilu,0
+train/six of spades/034.jpg,karta obrócona,,0
+train/two of clubs/060.jpg,karta obrócona,,0
+train/four of diamonds/062.jpg,nietypowa talia,karta kolekcjonerska z sową,0
+train/jack of spades/152.jpg,nietypowa talia,walet w koronie,0
+train/six of hearts/061.jpg,nietypowa barwa,kiery tylko jako czarne kontury,1
+train/jack of spades/140.jpg,nietypowa talia,nietypowy rysunek waleta,1
+train/two of spades/018.jpg,nietypowa barwa,czerwone piki,0
+train/ten of clubs/080.jpg,nietypowa talia,fotografia zamiast symboli,0
+train/five of hearts/060.jpg,nietypowa talia,rysunek małp zamiast symboli,0
+train/five of hearts/022.jpg,nietypowa talia,kolaż z różami,0
+train/king of spades/061.jpg,nietypowa talia,nietypowy rysunek króla,0
+train/queen of clubs/073.jpg,nietypowa talia,ilustracja z bajki,0
+train/jack of spades/024.jpg,nietypowa talia,walet w koronie,0
+train/four of clubs/067.jpg,nietypowa talia,pejzaż zamiast symboli,0
+train/jack of spades/089.jpg,nietypowa talia,nietypowy rysunek waleta,0
+train/king of clubs/101.jpg,nietypowa barwa,"jednobarwny, zielony rysunek",0
+train/two of diamonds/059.jpg,nieczytelny indeks,"rozpikselowany wycinek, indeks ucięty u góry",0
+train/six of diamonds/039.jpg,nietypowa talia,ilustracja zamiast symboli,0
+train/four of spades/096.jpg,nietypowa talia,ilustracja zamiast symboli,0

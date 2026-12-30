@@ -1032,3 +1032,102 @@ Wszystkie na zbiorze `classification_v1`, po 3 ziarna, wybór na `val`. Punkt od
 **Czasy.** Ten sam przebieg ResNet18 ma na GPU 2,56, 2,71 i 2,58 ms, a na CPU 9,77, 10,77 i 11,51 ms odpowiednio
 w E1, E3 i E8. Czasy w milisekundach można porównywać tylko w obrębie jednego eksperymentu, dlatego w tabeli
 kandydatów są stosunki.
+
+## F9-T9 — analiza błędów klasyfikacji
+
+Odpowiedzi na pytania z sekcji 10.4 planu, z zapisanych predykcji E3 (po 3 ziarna, bez nowych treningów). Szczegółowo
+wariant A (52 klasy, model używany w systemie); B (dwa modele) i C (dwie głowy) dla porównania. Wzorce szukane na
+`val`, sprawdzane na `test`. Liczby błędów są sumą z 3 ziaren, więc jeden obraz może dać do 3 błędów.
+
+Źródło: `experiments/f9-t9_errors/` (`python scripts/analyze_errors.py`). Macierz 52×52:
+`plots/pomylki_karty_a.pdf`; macierze 13×13 i 4×4 są w `experiments/e03/plots/`.
+
+### 1. Które pary mylą się najczęściej
+
+- **Figury:** na `val` J/K (14 błędów, 7 obrazów), 3/5 (13, 7 obrazów) i 5/6 (9, 6 obrazów); na `test` 3/5 (10),
+  2/3 (8) i 8/9 (8). Na obu zbiorach powtarza się tylko 3/5. J/K to głównie J♠/K♠: 9 z 10 błędów tej pary
+  pochodzi z 3 obrazów z waletem w koronie albo o nietypowym rysunku.
+- **Karty:** żadna para nie dominuje; najczęstsza (J♠/K♠) to 10 z 211 błędów na `val`.
+
+| Hipoteza | Błędy `val` | Błędy `test` | Dla porównania | Ocena |
+|---|---|---|---|---|
+| 6/9 | 4 | 7 | średnio 1,8 i 1,7 na parę figur | częstsze niż średnio, ale nie główne |
+| Q/K | 7 | 6 | jak wyżej | częstsze niż średnio, ale nie główne |
+| ♠/♣ | 21 | 12 | średnio 11 i 10,5 na parę o różnej barwie | niepotwierdzona: na `val` tyle samo ma ♥/♠ (21), na `test` ♥/♠ ma więcej (19) |
+| ♥/♦ | 23 | 38 | jak wyżej | potwierdzona |
+
+### 2. Figura czy kolor
+
+| Wariant, zbiór | Błędy | Tylko figura | Tylko kolor | Oba | Kolor: ta sama barwa / inna barwa |
+|---|---|---|---|---|---|
+| A, `val` | 211 | 123 | 68 | 20 | 44 / 44 |
+| A, `test` | 204 | 112 | 72 | 20 | 50 / 42 |
+| B, `val` | 121 | 63 | 53 | 5 | 35 / 23 |
+| B, `test` | 108 | 56 | 45 | 7 | 28 / 24 |
+| C, `val` | 146 | 83 | 56 | 7 | 36 / 27 |
+| C, `test` | 136 | 69 | 60 | 7 | 39 / 28 |
+
+- Częściej myli się figura. Obie części naraz są błędne tylko w ok. 10% pomyłek A; przy losowej błędnej karcie
+  byłoby to 71% (36 z 51). Model zwykle odczytuje więc poprawnie jedną z dwóch części.
+- Ok. połowa pomyłek koloru A zostaje w obrębie barwy, a przy losowym kolorze byłaby to jedna trzecia. Barwa pomaga,
+  ale druga połowa pomyłek ją przekracza, co pasuje do obrazów z symbolami w nietypowej barwie (niżej).
+- B i C mają mniej błędów figury i koloru niż A, a najmocniej ubywa pomyłek obu części naraz.
+
+### 3. Czy są klasy systematycznie słabe
+
+- Odsetki błędów klas na `val` i `test` prawie się nie wiążą (korelacja rang 0,12). Najsłabsza na `val` 5♦ (20%) ma
+  na `test` 8%. Wyjątkiem jest 3♥: 19% na obu zbiorach, ale to tylko 5 i 4 różne obrazy.
+- Związek z liczbą obrazów treningowych (82–134 na klasę) jest słaby: −0,13 na `val` i −0,25 na `test`. Dla B i C
+  korelacje mieszczą się między −0,04 a 0,09.
+- Klasa ma 18–29 obrazów, więc jeden stale błędny obraz to ok. 3–6 pp. Ranking klas zależy głównie od tego, jakie
+  obrazy do nich trafiły.
+
+### Obrazy błędne we wszystkich ziarnach
+
+Na `val` 88 obrazów jest błędnych w co najmniej jednym ziarnie, z czego **52 w każdym**; na `test` 43 z 95. Te 52 obrazy
+dają 156 z 211 błędów. Większość błędów wynika więc z konkretnych obrazów, a nie z losowości treningu. Przyczyny
+przypisane po obejrzeniu (`categories.csv`):
+
+| Przyczyna | Obrazy | Przykład |
+|---|---|---|
+| nietypowa talia (rysunek, układ symboli, krój cyfr) | 24 | walet w koronie → K♠; trójka z pięcioma symbolami → 5♥ |
+| nietypowa barwa symboli | 10 | czerwone trefle → 7♥; kiery jako czarne kontury → 6♠ |
+| karta obrócona w kadrze | 7 | 2♣ → 5♣ |
+| błąd etykiety | 5 | as kier opisany jako A♠ |
+| brak pojedynczej karty | 3 | wachlarz siódemek, cztery króle, koszulka z nadrukiem |
+| nieczytelny indeks | 2 | blady indeks i dziury w karcie → 8♥ |
+| bez widocznej przyczyny | 1 | 9♥ → 9♦ |
+
+- **Symbole:** pomyłki 3 → 5 i J → K wskazują, że model korzysta z liczby symboli i rysunku, a nie tylko z indeksu.
+  To wniosek z przykładów, bez osobnego pomiaru.
+- **Obrót:** augmentacja obejmuje obroty do ±10° i o 180°, a te karty są obrócone mocniej. W systemie wycinek jest
+  wcześniej prostowany, więc ta przyczyna dotyczy głównie zbioru publicznego.
+- **Etykiety:** we wszystkich 5 przypadkach każde ziarno A podaje kartę widoczną na obrazie. Z poprawnymi etykietami
+  wynik A na `val` byłby wyższy o 0,4 pp. Etykiety zostają bez zmian (decyzja z F4-T11).
+- **B i C:** z 52 obrazów B stale myli 20, a C 27. Wśród nich są wszystkie błędne etykiety i obrazy bez pojedynczej karty.
+  Z 24 obrazów nietypowych talii B stale myli 7, a C 9.
+
+### 4. Warunki zdjęcia
+
+Zbiór publiczny nie ma opisu oświetlenia ani kąta, więc zależność sprawdzona jest na własnych wycinkach (model A):
+
+| Zbiór | Wycinki | Błędy (3 ziarna) | Korelacja rang p(poprawnej karty) z: kątem / jasnością / ostrością |
+|---|---|---|---|
+| całe karty, S01–S12 | 534 | 0 z 1602 | −0,03 / 0,00 / 0,09 |
+| pod kątem, S16 | 52 | 0 z 156 | −0,16 / −0,02 / 0,25 |
+| zasłonięte, S11 | 30 | 27 z 90 | −0,02 / 0,01 / 0,13 |
+
+- Przy całych kartach błędów nie ma, więc zależności błędów od warunków nie da się policzyć. Widać tylko spadek
+  pewności przy dużym kącie: wszystkie 9 wycinków z p(poprawnej karty) poniżej 0,83 ma kąt co najmniej 59,8°.
+  Najniższa wartość to 0,47. Wpływu jasności nie widać.
+- Błędy na własnych zdjęciach pojawiają się dopiero przy zasłonięciu ok. połowy karty.
+
+### Ograniczenia
+
+- Przyczyny to ocena wzrokowa, przypisana jednemu obrazowi po jednej. Kategoria „karta obrócona” została dodana
+  dopiero po obejrzeniu obrazów. Obrazy z `test` nie były oglądane.
+- Pary liczone są na kilku obrazach, więc kolejność par może się zmienić na innym zbiorze.
+- Kąt i ostrość na własnych zdjęciach zmieniają się razem (dalsze karty są nieostre), a zasłonięte karty pochodzą
+  z jednej sesji.
+- Zbiór jest oznaczony jako CC0, ale część obrazów ma znaki wodne banków zdjęć, więc ich pochodzenie jest niepewne.
+  Plansza z przykładami nie jest dołączona do repozytorium; skrypt odtwarza ją w `results/thesis_figures/`.

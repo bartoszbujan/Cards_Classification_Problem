@@ -1,0 +1,7 @@
+model,split,predictions,errors,rank_only,suit_only,both,suit_same_color,suit_cross_color
+A,val,3642,211,123,68,20,44,44
+A,test,3567,204,112,72,20,50,42
+B,val,3642,121,63,53,5,35,23
+B,test,3567,108,56,45,7,28,24
+C,val,3642,146,83,56,7,36,27
+C,test,3567,136,69,60,7,39,28

@@ -5,7 +5,7 @@
 Projekt inżynierski realizujący temat **„Zastosowanie narzędzi sztucznej inteligencji do
 klasyfikacji kart do gry"** (Polsko-Japońska Akademia Technik Komputerowych).
 
-> **Status: ukończone Fazy 1–8; następna — Faza 9 (eksperymenty klasyfikacji).**
+> **Status: ukończone Fazy 1–9; następna — Faza 10.**
 > Faza 1: środowisko, szkielet pakietu `cardvision`, moduł etykiet i narzędzia
 > reprodukowalności. Faza 2: zbiory publiczne pobrane, zaudytowane i oczyszczone,
 > podziały train / val / test rozłączne na poziomie kopii obrazów i serii zdjęć,
@@ -17,7 +17,10 @@ klasyfikacji kart do gry"** (Polsko-Japońska Akademia Technik Komputerowych).
 > wydania z wagami i danymi, automatyczne testy. Faza 7: własny zbiór testowy; karty leżące
 > osobno: 534 z 534 rozpoznane, częściowo zasłonięte: 19 z 30, zdjęcia pod kątem: 50 z 52.
 > Faza 8: skalibrowana pewność i próg; niepewna karta nie jest podawana jako rozpoznana
-> ([EXPERIMENTS.md](docs/EXPERIMENTS.md)). GUI i eksperymenty w sekcji 10 opisują stan docelowy.
+> ([EXPERIMENTS.md](docs/EXPERIMENTS.md)). Faza 9: eksperymenty klasyfikacji (E1–E4, E8)
+> i analiza błędów; podział na figurę i kolor (96,7%) oraz większe wejście (96,1%) dają na
+> zbiorze walidacyjnym więcej niż obecny model, wybór nastąpi w Fazie 10. GUI i pozostałe
+> eksperymenty z sekcji 10 opisują stan docelowy.
 
 ---
 
