@@ -18,12 +18,14 @@ from typing import Any
 
 import yaml
 
+from cardvision.labels import CARDS
 from cardvision.utils.experiment import REPO_ROOT, start_run
 from cardvision.utils.seed import set_seed
 
 log = logging.getLogger(__name__)
 
-CLASS_NAMES = ["card"]
+# data.classes w konfiguracji: jedna klasa (domyślnie) albo 52 karty w detektorze jednoetapowym (E6)
+CLASS_SETS = {"card": ["card"], "cards": list(CARDS)}
 PRETRAINED_DIR = REPO_ROOT / "models" / "pretrained"
 # wykresy Ultralytics kopiowane do plots/ (reszta zostaje w podkatalogu ultralytics/)
 PLOTS = ("results.png", "BoxPR_curve.png", "BoxF1_curve.png", "confusion_matrix.png", "labels.jpg")
@@ -60,12 +62,16 @@ def write_dataset_yaml(cfg: dict[str, Any], out_dir: Path) -> Path:
     for d in train + val + [real / "images" / "test"]:
         if not d.is_dir():
             raise FileNotFoundError(f"Brak katalogu danych: {d}")
+    kind = cfg["data"].get("classes", "card")
+    if kind not in CLASS_SETS:
+        raise ValueError(f"data.classes: {kind!r}, dozwolone: {sorted(CLASS_SETS)}")
+    names = CLASS_SETS[kind]
     data = {
         "train": [d.as_posix() for d in train],
         "val": [d.as_posix() for d in val] if len(val) > 1 else val[0].as_posix(),
         "test": (real / "images" / "test").as_posix(),
-        "nc": len(CLASS_NAMES),
-        "names": CLASS_NAMES,
+        "nc": len(names),
+        "names": names,
     }
     if "keypoints" in cfg:
         data["kpt_shape"] = list(cfg["keypoints"]["shape"])

@@ -597,6 +597,8 @@ python scripts/generate_synthetic.py --count 5000 --name v5 --any-direction --fo
 python scripts/generate_synthetic.py --count 2000 --name v5_fans --seed 100000 --fans 1 --any-direction --focal 0.7 1.6
 python scripts/generate_synthetic.py --count 400 --name v5_val --seed 1000000 --fans 0.4 --any-direction --focal 0.7 1.6
 python scripts/export_corners.py --synthetic v5 v5_fans --val v5_val --output data/processed/detection_corners_v5
+# te same obrazy i ramki z 52 klasami kart (F10-T4); porównuje ramki z poprzednim zbiorem
+python scripts/export_cards.py --synthetic v5 v5_fans --val v5_val
 ```
 
 Sumy kontrolne archiwów:

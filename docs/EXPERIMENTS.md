@@ -41,6 +41,7 @@ zmian odtwarzają dawne wagi i ustawienia w obecnym kodzie.
 | F10-T1 | 2026-12-30 | — (metryka end-to-end na obecnej konfiguracji, przebieg kontrolny) | publiczny `val`: 307/317 kart poprawnych i przyjętych (96,8%), 9 odrzuconych, 1 błędna, 0 pominiętych | metryka zgodna z wynikami F8-T6 | `experiments/f10-t1_e2e-val/` |
 | E5 (F10-T2) | 2026-12-30 | korekcja perspektywy: P z korekcją, B bez korekcji (uczony na symulowanych wycinkach z ramki) × 3 ziarna | własne całe karty: `tune` 100 / 100%, `test` 100 / 99,9%; zasłonięte w całym potoku (`test`): 62,2 / 22,2%; prostowanie droższe o 0,4 ms na kartę | hipoteza niepotwierdzona dla całych kart; reguła wskazuje wariant bez korekcji, ale nie obejmuje kart zasłoniętych, na których korekcja wyraźnie pomaga; wybór w F10-T10 | `experiments/e05/` |
 | E7 (F10-T3) | 2026-12-30 | detektor: YOLO kontra konturowy (obecny i dostrojony na `tune`), w podziale na warunki | własne zdjęcia, recall: YOLO 99,7%, konturowy 70,0%, dostrojony 81,7%; publiczny `test`: 99,7 / 7,9 / 18,7%; cały potok: 94,6 / 69,5 / 79,9% | klasyczne CV wystarcza na ciemnym tle przy kartach rozdzielonych, także w słabym świetle; zawodzi na jasnym i wzorzystym tle oraz przy kartach nachodzących | `experiments/e07/` |
+| F10-T4 | 2026-12-30 | — (trening modelu jednoetapowego do E6: YOLO26n z 52 klasami, jedno ziarno) | `val`, mAP50: zdjęcia 94,3%, sceny 95,4%; samo położenie 100,0 / 98,9%; `tune`: 127/132 kart poprawnie; 98 min | model gotowy do porównania; myli głównie kartę, nie położenie | `experiments/2026-12-30_e06_yolo-n-cards_s42/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -1306,3 +1307,41 @@ najwyżej 5 pp niższe niż YOLO.
 
 Ilustracje: `plots/recall_warunki`, `plots/przyklady_bledow` (zielone: znalezione, niebieskie: pominięte, czerwone: fałszywe).
 Odtworzenie: `scripts/compare_detectors.py` (`tune`, `evaluate`, `time`, `report`).
+
+## F10-T4 — detektor jednoetapowy z 52 klasami
+
+**Źródło:** `experiments/2026-12-30_e06_yolo-n-cards_s42/` (`metrics/summary.json`, `val_split.json`, `tune_cards.csv`).
+Odtworzenie: `scripts/export_cards.py`, `scripts/train_detector.py`, `scripts/evaluate_card_detector.py`.
+
+**Cel:** model, który jednym przebiegiem podaje położenie i kartę, do porównania z systemem dwuetapowym (E6, F10-T5).
+
+**Trening:** YOLO26n, wejście 640, ziarno 42. Obrazy, ramki, augmentacja i optymalizator takie jak w detektorze
+produkcyjnym (F7-T13): 302 zdjęcia, 5000 scen `v5` i 2000 scen `v5_fans`. Różnice: etykieta karty zamiast jednej klasy,
+brak narożników. W danych treningowych jest od 421 (AD) do 1172 (10D) wystąpień karty.
+
+**Walidacja** (położenie: te same detekcje oceniane bez sprawdzania, która to karta):
+
+| Zbiór | Obrazy / karty | mAP50 | mAP50-95 | mAP50 położenia | mAP50-95 położenia |
+|---|---|---|---|---|---|
+| zdjęcia (`val`) | 65 / 317 | 94,3% | 88,4% | 100,0% | 88,8% |
+| sceny (`v5_val`) | 400 / 2042 | 95,4% | 88,2% | 98,9% | 91,5% |
+
+**Własne zdjęcia `tune`** (próg pewności 0,25, jak w detektorze produkcyjnym):
+
+| Zbiór | Karty | Znalezione | Poprawnie nazwane | Nadmiarowe detekcje |
+|---|---|---|---|---|
+| S13, S14 | 80 | 80 | 79 | 3 |
+| S15 (pod kątem) | 52 | 52 | 48 | 0 |
+
+- Pomyłki dotyczą sąsiednich wartości (4D/5D, 9C/8C, 4S/5S, 2H/3H) i koloru figury (QH/QD).
+- Wszystkie 3 nadmiarowe detekcje to druga etykieta na znalezionej już karcie (IoU co najmniej 0,89). W F10-T5 trzeba
+  zostawić jedną, najpewniejszą kartę na ramkę, inaczej model jednoetapowy będzie miał sztuczne fałszywe detekcje.
+
+**Ograniczenia:**
+- Jedno ziarno, więc rozrzut między treningami nie jest znany.
+- Na zdjęciach `val` jest tylko 21 z 52 kart, część w kilku egzemplarzach; mAP jest średnią po klasach, więc pojedyncza
+  pomyłka na rzadkiej karcie mocno go zmienia.
+- Najlepsza była ostatnia, setna epoka. W ostatnich 10 epokach mAP50-95 rosło już tylko z 88,1 do 88,4%, więc
+  dłuższy trening mógłby dać niewielką poprawę. Detektor produkcyjny miał ten sam limit.
+- Sceny zawierają karty zasłonięte do 75%, których czasem nie da się rozpoznać.
+- Wejście 640: model widzi zmniejszone zdjęcie, a system dwuetapowy wycina kartę z pełnego.

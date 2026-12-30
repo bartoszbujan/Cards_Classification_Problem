@@ -1379,7 +1379,7 @@ i wybór konfiguracji produkcyjnej na podstawie pomiarów.
 - [x] F10-T1 — Metryka end-to-end
 - [x] F10-T2 — E5: korekcja perspektywy
 - [x] F10-T3 — E7: detektor konturowy vs YOLO
-- [ ] F10-T4 — Trening YOLO z 52 klasami
+- [x] F10-T4 — Trening YOLO z 52 klasami
 - [ ] F10-T5 — E6: architektura jedno- vs dwuetapowa
 - [ ] F10-T6 — E9: opracowanie kalibracji i progu
 - [ ] F10-T7 — E10a/b/c: odporność systemu

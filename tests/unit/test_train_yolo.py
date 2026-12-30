@@ -4,6 +4,7 @@ import pytest
 import yaml
 
 from cardvision.detection import train_yolo as ty
+from cardvision.labels import CARDS
 
 CONFIG = Path(__file__).resolve().parents[2] / "configs" / "detector" / "yolo_n.yaml"
 
@@ -23,6 +24,16 @@ def test_dataset_yaml_mixes_only_train(tmp_path):
     # sceny syntetyczne nigdy w walidacji ani teście
     assert "synth" not in data["val"] and "synth" not in data["test"]
     assert data["nc"] == 1 and data["names"] == ["card"]
+
+
+def test_dataset_yaml_with_card_classes(tmp_path):
+    cfg = make_dirs(tmp_path)
+    cfg["data"]["classes"] = "cards"
+    data = yaml.safe_load(ty.write_dataset_yaml(cfg, tmp_path).read_text(encoding="utf-8"))
+    assert data["nc"] == 52 and data["names"] == list(CARDS)
+    cfg["data"]["classes"] = "inne"
+    with pytest.raises(ValueError):
+        ty.write_dataset_yaml(cfg, tmp_path)
 
 
 def test_dataset_yaml_without_synthetic(tmp_path):
