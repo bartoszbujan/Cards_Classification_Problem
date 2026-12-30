@@ -1,0 +1,21 @@
+{
+  "n": 534,
+  "accuracy": 0.99812734082397,
+  "macro_f1": 0.9980721033352611,
+  "rank_accuracy": 0.99812734082397,
+  "suit_accuracy": 1.0,
+  "color_accuracy": 1.0,
+  "suit_errors": 0,
+  "same_color": 0,
+  "cross_color": 0,
+  "top3_accuracy": 1.0,
+  "top_confusions": [
+    {
+      "true": "JS",
+      "pred": "KS",
+      "count": 1
+    }
+  ],
+  "split": "own_test",
+  "split_file": "own_crops_v2.json"
+}

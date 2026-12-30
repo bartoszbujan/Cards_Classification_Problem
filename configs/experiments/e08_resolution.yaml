@@ -1,8 +1,8 @@
 # E8 (F9-T7): rozdzielczość wejścia klasyfikatora, 6 rozmiarów x 3 ziarna, wszędzie ResNet18.
 #
-# h224 to przebiegi z E1. Obrazy publiczne mają 224x224, a własne wycinki 160x224, więc h320 tylko
-# je powiększa i nie wnosi nowych szczegółów. Augmentacja działa po zmianie rozmiaru, więc rozmycie
-# podane w pikselach jest na małych obrazach względnie mocniejsze.
+# h224 to przebiegi z E1. Obrazy publiczne mają 224x224, więc h320 powiększa je w pionie, ale jako
+# jedyny nie zmniejsza ich w poziomie; własne wycinki (160x224) tylko powiększa. Augmentacja działa
+# po zmianie rozmiaru, więc rozmycie podane w pikselach jest na małych obrazach względnie mocniejsze.
 # Reguła ustalona przed wynikami: wskazać najmniejszy rozmiar, który na val nie jest wyraźnie gorszy
 # od najlepszego. Wyraźnie = najlepsze ziarno gorszego wariantu przegrywa z najsłabszym lepszego.
 experiment: e08

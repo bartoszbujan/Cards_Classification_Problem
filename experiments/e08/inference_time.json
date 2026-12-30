@@ -1,0 +1,140 @@
+{
+  "h064": {
+    "run": "2026-12-30_e08_h064_s42",
+    "cuda": {
+      "median_ms": 2.279949956573546,
+      "mean_ms": 2.4601848013699055,
+      "p95_ms": 4.2600749991834155,
+      "n": 250,
+      "peak_memory_mb": 62.74853515625,
+      "hardware": "NVIDIA GeForce RTX 3060 Ti",
+      "cpu_threads": 10,
+      "measured": "2026-12-30T14:48:11"
+    },
+    "cpu": {
+      "median_ms": 4.855250008404255,
+      "mean_ms": 4.965979196131229,
+      "p95_ms": 6.111199944280087,
+      "n": 250,
+      "peak_memory_mb": null,
+      "hardware": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+      "cpu_threads": 10,
+      "measured": "2026-12-30T14:48:28"
+    }
+  },
+  "h096": {
+    "run": "2026-12-30_e08_h096_s42",
+    "cuda": {
+      "median_ms": 2.33585003297776,
+      "mean_ms": 2.479712400585413,
+      "p95_ms": 3.8517899811267853,
+      "n": 250,
+      "peak_memory_mb": 62.857421875,
+      "hardware": "NVIDIA GeForce RTX 3060 Ti",
+      "cpu_threads": 10,
+      "measured": "2026-12-30T14:48:11"
+    },
+    "cpu": {
+      "median_ms": 5.834750016219914,
+      "mean_ms": 5.954275204800069,
+      "p95_ms": 6.973735056817531,
+      "n": 250,
+      "peak_memory_mb": null,
+      "hardware": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+      "cpu_threads": 10,
+      "measured": "2026-12-30T14:48:28"
+    }
+  },
+  "h128": {
+    "run": "2026-12-30_e08_h128_s42",
+    "cuda": {
+      "median_ms": 2.4574999697506428,
+      "mean_ms": 2.543600403703749,
+      "p95_ms": 2.7794401161372617,
+      "n": 250,
+      "peak_memory_mb": 62.93798828125,
+      "hardware": "NVIDIA GeForce RTX 3060 Ti",
+      "cpu_threads": 10,
+      "measured": "2026-12-30T14:48:11"
+    },
+    "cpu": {
+      "median_ms": 6.960949976928532,
+      "mean_ms": 7.07661800365895,
+      "p95_ms": 8.544130076188594,
+      "n": 250,
+      "peak_memory_mb": null,
+      "hardware": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+      "cpu_threads": 10,
+      "measured": "2026-12-30T14:48:28"
+    }
+  },
+  "h160": {
+    "run": "2026-12-30_e08_h160_s42",
+    "cuda": {
+      "median_ms": 2.521199989132583,
+      "mean_ms": 2.620001196861267,
+      "p95_ms": 3.2956049777567378,
+      "n": 250,
+      "peak_memory_mb": 63.107421875,
+      "hardware": "NVIDIA GeForce RTX 3060 Ti",
+      "cpu_threads": 10,
+      "measured": "2026-12-30T14:48:11"
+    },
+    "cpu": {
+      "median_ms": 8.223550044931471,
+      "mean_ms": 8.33912280201912,
+      "p95_ms": 9.889304975513367,
+      "n": 250,
+      "peak_memory_mb": null,
+      "hardware": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+      "cpu_threads": 10,
+      "measured": "2026-12-30T14:48:28"
+    }
+  },
+  "h224": {
+    "run": "2026-12-28_e01_resnet18_s42",
+    "cuda": {
+      "median_ms": 2.580599975772202,
+      "mean_ms": 2.653297602199018,
+      "p95_ms": 2.918854914605617,
+      "n": 250,
+      "peak_memory_mb": 63.484375,
+      "hardware": "NVIDIA GeForce RTX 3060 Ti",
+      "cpu_threads": 10,
+      "measured": "2026-12-30T14:48:11"
+    },
+    "cpu": {
+      "median_ms": 11.514300014823675,
+      "mean_ms": 11.553052792325616,
+      "p95_ms": 13.542614877223967,
+      "n": 250,
+      "peak_memory_mb": null,
+      "hardware": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+      "cpu_threads": 10,
+      "measured": "2026-12-30T14:48:28"
+    }
+  },
+  "h320": {
+    "run": "2026-12-30_e08_h320_s42",
+    "cuda": {
+      "median_ms": 2.864349982701242,
+      "mean_ms": 3.015023603104055,
+      "p95_ms": 4.265624925028532,
+      "n": 250,
+      "peak_memory_mb": 64.5458984375,
+      "hardware": "NVIDIA GeForce RTX 3060 Ti",
+      "cpu_threads": 10,
+      "measured": "2026-12-30T14:48:11"
+    },
+    "cpu": {
+      "median_ms": 19.58280010148883,
+      "mean_ms": 19.32321359217167,
+      "p95_ms": 21.858000010251995,
+      "n": 250,
+      "peak_memory_mb": null,
+      "hardware": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+      "cpu_threads": 10,
+      "measured": "2026-12-30T14:48:28"
+    }
+  }
+}

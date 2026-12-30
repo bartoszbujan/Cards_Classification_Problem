@@ -27,6 +27,7 @@ i nie służą do porównań.
 | E2 (F9-T4) | 2026-12-29 | punkt startu ResNet18 (od zera, zamrożony, fine-tuning) × 100% i 25% danych × 3 ziarna | `val`, 100%: 94,4 ± 0,1 / 52,3 ± 0,3 / 94,2 ± 0,3%; 25%: 75,9 ± 0,8 / 38,9 ± 1,0 / 78,1 ± 0,4% | hipoteza potwierdzona częściowo: fine-tuning uczy się szybciej i wygrywa przy 25% danych, przy pełnym zbiorze nie poprawia dokładności na `val` | `experiments/e02/` |
 | E3 (F9-T5) | 2026-12-30 | struktura wyjścia: 52 klasy (A), dwa modele 13 + 4 (B), dwie głowy (C) × 3 ziarna | `val`: 94,2 ± 0,3 / 96,7 ± 0,2 / 96,0 ± 0,1%; `test`: 94,3 / 97,0 / 96,2% | dekompozycja pomaga; hipoteza potwierdzona częściowo: C lepszy od A przy tym samym koszcie, ale B lepszy od C przy ok. dwukrotnym koszcie | `experiments/e03/` |
 | E4 (F9-T6) | 2026-12-30 | augmentacja: brak, geometryczna, fotometryczna, pełna, pełna z odbiciem × 3 ziarna | `val`: 85,2 ± 1,2 / 92,0 ± 0,7 / 89,3 ± 0,2 / 94,2 ± 0,3 / 92,5 ± 0,2%; `test`: 83,8 / 91,9 / 88,7 / 94,3 / 92,3% | pełny zestaw najlepszy, odbicie szkodzi (−1,7 pp na `val`); hipoteza potwierdzona częściowo: geometryczna daje więcej, ale fotometryczna nie pomaga na własnych całych kartach | `experiments/e04/` |
+| E8 (F9-T7) | 2026-12-30 | rozdzielczość wejścia 64×46, 96×69, 128×91, 160×114, 224×160, 320×229 × 3 ziarna | `val`: 72,9 / 78,6 / 83,3 / 88,9 / 94,2 / 96,1%; `test`: 69,1 / 76,1 / 80,9 / 87,1 / 94,3 / 96,1%; CPU: 4,9 → 19,6 ms na kartę | 320×229 wyraźnie najlepsze (+1,9 pp na `val` wobec 224×160, czas na CPU 1,7 raza dłuższy); hipoteza potwierdzona częściowo: przyrost maleje powyżej 224×160, ale nagłego progu nie ma | `experiments/e08/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -878,3 +879,64 @@ pomiarem, już po obejrzeniu wyników (`experiments/e04/rotation_180.json`):
 - Bez augmentacji early stopping po `val_loss` kończył trening wcześniej (17–39 epok), a rozrzut między ziarnami jest
   największy.
 - Własne zdjęcia to głównie jedna talia, a A♠ występuje w `test` 10 razy.
+
+## E8 — rozdzielczość wejścia
+
+**Hipoteza:** istnieje próg rozdzielczości, poniżej którego indeks narożny przestaje być czytelny i dokładność
+gwałtownie spada; powyżej niego przyrosty są niewielkie, a koszt rośnie kwadratowo.
+
+**Konfiguracja:** `configs/experiments/e08_resolution.yaml`; ResNet18 z 52 klasami, ziarna 42, 43, 44, pełna
+augmentacja, protokół uczenia jak w E1. Zmienia się tylko `input.size`. 224×160 to przebiegi z E1.
+
+**Reguła ustalona przed wynikami:** wskazać najmniejszy rozmiar, który na `val` nie jest wyraźnie gorszy od
+najlepszego. Wariant jest wyraźnie gorszy, gdy jego najlepsze ziarno przegrywa z najsłabszym ziarnem lepszego.
+
+**Wynik** (średnia ± odchylenie standardowe z próby; źródła: `experiments/e08/tables/wyniki.csv`,
+`experiments/e08/inference_time.json`):
+
+| Wysokość × szerokość | 64×46 | 96×69 | 128×91 | 160×114 | 224×160 | 320×229 |
+|---|---|---|---|---|---|---|
+| Dokładność `val` [%] | 72,9 ± 2,1 | 78,6 ± 0,2 | 83,3 ± 0,9 | 88,9 ± 0,5 | 94,2 ± 0,3 | 96,1 ± 0,1 |
+| `val`: figura / kolor [%] | 78,8 / 86,0 | 83,1 / 91,5 | 86,9 / 93,8 | 92,1 / 95,5 | 96,1 / 97,6 | 97,5 / 98,4 |
+| Dokładność `test` [%] | 69,1 ± 2,0 | 76,1 ± 0,4 | 80,9 ± 0,3 | 87,1 ± 0,4 | 94,3 ± 0,3 | 96,1 ± 0,3 |
+| Własne, całe karty [%] | 99,8 ± 0,2 | 99,9 ± 0,1 | 100,0 ± 0,0 | 100,0 ± 0,0 | 100,0 ± 0,0 | 100,0 ± 0,0 |
+| Czas na kartę, GPU / CPU [ms] | 2,28 / 4,86 | 2,34 / 5,83 | 2,46 / 6,96 | 2,52 / 8,22 | 2,58 / 11,51 | 2,86 / 19,58 |
+| Pamięć GPU, inferencja [MB] | 62,7 | 62,9 | 62,9 | 63,1 | 63,5 | 64,5 |
+| Indeks narożny, wysokość [px] | ok. 9 | ok. 14 | ok. 18 | ok. 23 | ok. 32 | ok. 46 |
+
+Wysokość indeksu przeliczona z sekcji 1.2a planu (ok. 20 px przy karcie o wysokości 140 px), nie zmierzona.
+Obejmuje figurę razem z symbolem koloru.
+
+**Wnioski:**
+
+- Według reguły wskazany jest rozmiar 320×229: jego najsłabsze ziarno ma na `val` 96,1%, a najlepsze ziarno 224×160
+  94,6%. Przewaga średniej to 1,9 pp na `val` i na `test`.
+- Hipoteza potwierdzona częściowo. Powyżej 224×160 przyrost maleje, ale nagłego progu nie ma: od 64×46 do 224×160
+  każdy kolejny rozmiar daje 4,7–5,7 pp.
+- Koszt rośnie wolniej, niż zakładano. Między skrajnymi rozmiarami liczba pikseli rośnie 25 razy, a czas na CPU
+  4 razy. Na GPU, przy jednej karcie naraz, różnica to 0,6 ms. Pamięć prawie się nie zmienia, bo dominują wagi.
+- Przejście z 224×160 na 320×229 wydłuża czas na CPU 1,7 raza, a na GPU o 0,3 ms.
+- Zmniejszanie obrazu zaciera kształt symbolu koloru: przy 64×46 na `val` 72% błędów koloru to pomyłki w obrębie
+  barwy (♥/♦ i ♠/♣), a przy 224×160 50%. Wśród figur najczęściej mylone są wtedy J, Q i K.
+- Własne całe karty prawie nie zależą od rozdzielczości: nawet przy 64×46 są 3 błędy na 1602 klasyfikacje z trzech
+  ziaren. Wynik na klasycznych taliach nie mówi więc, jaka rozdzielczość jest potrzebna dla nietypowych.
+
+**Możliwe wyjaśnienie przewagi 320×229** (niesprawdzone osobno): obrazy publiczne mają 224×224 px, więc szerokość 160
+zmniejsza je w poziomie, a 229 już nie. W pionie obraz jest tylko powiększony, ale sieć dostaje większe mapy cech.
+Tych dwóch przyczyn eksperyment nie rozdziela.
+
+**Decyzja:** w systemie zostaje na razie 224×160. 320×229 jest kandydatem w F10-T10, razem z wariantami B i C z E3;
+łącznego działania obu zmian nie sprawdzano. Zmiana wymaga nowych wag, kalibracji, progu i większego wycinka
+po prostowaniu.
+
+**Ograniczenia:**
+
+- Największy sprawdzony rozmiar jest najlepszy, więc eksperyment nie pokazuje, gdzie wzrost się kończy.
+- Przy 320×229 żaden trening nie zakończył się przez early stopping, a najlepsze epoki to 47–50 z 50, więc dłuższy
+  mógłby jeszcze nieco poprawić wynik. Trening trwa ok. 430 s wobec 221 s przy 224×160.
+- Przy 64×46 trening z ziarnem 43 zatrzymał się już po 23 epokach (70,5% na `val`), stąd duży rozrzut.
+- Rozmycie w augmentacji jest podane w pikselach, więc na małych obrazach działa względnie mocniej i może zaniżać
+  ich wynik.
+- Własne wycinki mają 224×160 px, więc przy 320×229 są tylko powiększane. Zysku z większego wycinka prostowanego
+  wprost ze zdjęcia nie sprawdzano.
+- Czas mierzony raz (250 klasyfikacji na wariant i urządzenie).
