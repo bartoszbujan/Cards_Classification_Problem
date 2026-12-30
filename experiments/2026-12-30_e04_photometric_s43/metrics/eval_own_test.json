@@ -1,0 +1,21 @@
+{
+  "n": 534,
+  "accuracy": 0.9887640449438202,
+  "macro_f1": 0.9873203719357566,
+  "rank_accuracy": 1.0,
+  "suit_accuracy": 0.9887640449438202,
+  "color_accuracy": 0.9887640449438202,
+  "suit_errors": 6,
+  "same_color": 0,
+  "cross_color": 6,
+  "top3_accuracy": 0.99812734082397,
+  "top_confusions": [
+    {
+      "true": "AS",
+      "pred": "AH",
+      "count": 6
+    }
+  ],
+  "split": "own_test",
+  "split_file": "own_crops_v2.json"
+}

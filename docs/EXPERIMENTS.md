@@ -26,6 +26,7 @@ i nie służą do porównań.
 | E1 (F9-T3) | 2026-12-28 | architektura klasyfikatora, 3 modele × 3 ziarna | `val`: ResNet18 94,2 ± 0,3%, MobileNetV3-Small 80,7 ± 0,4%, SimpleCNN 68,8 ± 1,8%; `test`: 94,3 / 78,9 / 67,0% | hipoteza potwierdzona; ResNet18 pozostaje modelem produkcyjnym | `experiments/e01/` |
 | E2 (F9-T4) | 2026-12-29 | punkt startu ResNet18 (od zera, zamrożony, fine-tuning) × 100% i 25% danych × 3 ziarna | `val`, 100%: 94,4 ± 0,1 / 52,3 ± 0,3 / 94,2 ± 0,3%; 25%: 75,9 ± 0,8 / 38,9 ± 1,0 / 78,1 ± 0,4% | hipoteza potwierdzona częściowo: fine-tuning uczy się szybciej i wygrywa przy 25% danych, przy pełnym zbiorze nie poprawia dokładności na `val` | `experiments/e02/` |
 | E3 (F9-T5) | 2026-12-30 | struktura wyjścia: 52 klasy (A), dwa modele 13 + 4 (B), dwie głowy (C) × 3 ziarna | `val`: 94,2 ± 0,3 / 96,7 ± 0,2 / 96,0 ± 0,1%; `test`: 94,3 / 97,0 / 96,2% | dekompozycja pomaga; hipoteza potwierdzona częściowo: C lepszy od A przy tym samym koszcie, ale B lepszy od C przy ok. dwukrotnym koszcie | `experiments/e03/` |
+| E4 (F9-T6) | 2026-12-30 | augmentacja: brak, geometryczna, fotometryczna, pełna, pełna z odbiciem × 3 ziarna | `val`: 85,2 ± 1,2 / 92,0 ± 0,7 / 89,3 ± 0,2 / 94,2 ± 0,3 / 92,5 ± 0,2%; `test`: 83,8 / 91,9 / 88,7 / 94,3 / 92,3% | pełny zestaw najlepszy, odbicie szkodzi (−1,7 pp na `val`); hipoteza potwierdzona częściowo: geometryczna daje więcej, ale fotometryczna nie pomaga na własnych całych kartach | `experiments/e04/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -819,3 +820,61 @@ razy więcej obrazów niż przy 52 klasach.
 - Modele figury i C mają najlepsze epoki 48–49 z 50, więc dłuższy trening mógłby jeszcze nieco poprawić ich wynik.
 - Temperatura i próg pewności z F8 dotyczą modelu A. Zmiana modelu wymaga powtórzenia kalibracji i doboru progu.
 - Wyniki dotyczą zbioru publicznego; na własnych zdjęciach B i C nie były sprawdzane.
+
+## E4 — wpływ augmentacji
+
+**Hipoteza:** augmentacja geometryczna da największy przyrost, a fotometryczna pomoże głównie na własnych zdjęciach.
+Odbicie lustrzane dodane do pełnego zestawu pogorszy wynik, bo lustrzane indeksy nie występują na kartach.
+
+**Konfiguracja:** `configs/experiments/e04_augmentation.yaml`; ResNet18 z 52 klasami, ziarna 42, 43, 44, protokół
+uczenia jak w E1. Zmienia się tylko polityka z `configs/augmentation/`. Pełny zestaw to przebiegi z E1. Własne zdjęcia:
+`own_crops_v2.json`, wycinki z ręcznych narożników.
+
+**Reguła ustalona przed wynikami:** różnica jest wyraźna, gdy na `val` najsłabsze ziarno jednego wariantu jest lepsze
+od najlepszego ziarna drugiego. `test` i własne zdjęcia są tylko raportowane.
+
+**Wynik** (dokładność [%], średnia ± odchylenie standardowe z próby; źródło: `experiments/e04/tables/wyniki.csv`):
+
+| | Brak | Geometryczna | Fotometryczna | Pełna | Pełna z odbiciem |
+|---|---|---|---|---|---|
+| `val` | 85,2 ± 1,2 | 92,0 ± 0,7 | 89,3 ± 0,2 | 94,2 ± 0,3 | 92,5 ± 0,2 |
+| `val`: figura / kolor | 88,9 / 94,0 | 94,5 / 96,8 | 92,3 / 96,0 | 96,1 / 97,6 | 94,8 / 96,9 |
+| `test` | 83,8 ± 1,3 | 91,9 ± 0,4 | 88,7 ± 0,8 | 94,3 ± 0,3 | 92,3 ± 0,4 |
+| Własne, całe karty (534) | 98,7 ± 0,0 | 100,0 ± 0,0 | 98,8 ± 0,1 | 100,0 ± 0,0 | 100,0 ± 0,0 |
+| Własne, pod kątem (52) | 97,4 ± 1,1 | 100,0 ± 0,0 | 98,1 ± 0,0 | 100,0 ± 0,0 | 100,0 ± 0,0 |
+| Własne, zasłonięte (30) | 56,7 ± 6,7 | 64,4 ± 1,9 | 71,1 ± 3,8 | 70,0 ± 5,8 | 60,0 ± 3,3 |
+
+**Wnioski:**
+
+- Augmentacja jest potrzebna: pełny zestaw daje na `val` 9,0 pp więcej niż jej brak i jest wyraźnie lepszy od każdego
+  innego wariantu.
+- Hipoteza potwierdzona częściowo. Sama geometryczna daje na `val` +6,8 pp, a sama fotometryczna +4,1 pp i różnica
+  między nimi jest wyraźna. Fotometryczna nie pomogła natomiast na własnych całych kartach: 20 błędów wobec 21 bez
+  augmentacji (łącznie z trzech ziaren, na 1602 klasyfikacje).
+- Odbicie lustrzane szkodzi: −1,7 pp na `val` i −2,0 pp na `test`; najlepsze ziarno z odbiciem ma na `val` 92,7%,
+  a najsłabsze bez odbicia 94,0%. Potwierdza to decyzję z sekcji 6.2 planu.
+- Odbicie pogarsza nie tylko figury. Na `val` liczba błędów figury rośnie ze 143 do 191, a koloru z 88 do 113, choć
+  same symbole kolorów są symetryczne. Przyczyny wzrostu błędów koloru nie sprawdzano.
+- Własne całe karty nie rozróżniają trzech najlepszych wariantów: każdy ma 100%. Szkodliwości odbicia na nich nie widać.
+- Każdy wariant, także pełny, osiąga na zbiorze treningowym co najmniej 99,6%. Augmentacja zmniejsza różnicę między
+  zbiorem treningowym a `val`, ale jej nie usuwa.
+
+**Odwrócony as pik.** Na własnych całych kartach wszystkie błędy wariantów bez augmentacji geometrycznej to A♠
+rozpoznany jako A♥, zawsze na odwróconej karcie: duży pik do góry nogami przypomina serce. Sprawdzono to osobnym
+pomiarem, już po obejrzeniu wyników (`experiments/e04/rotation_180.json`):
+
+- Po obrocie wycinków o 180° model bez augmentacji (ziarno 42) rozpoznaje poprawnie wszystkie 7 dawniej błędnych A♠,
+  a myli 3 dawniej poprawne.
+- Na `val` obrót obniża wynik o 4,5 pp bez augmentacji i o 3,4 pp przy samej fotometrycznej. W wariantach z obrotem
+  o 180° w treningu spadek wynosi najwyżej 0,5 pp.
+
+**Decyzja:** pełna augmentacja zostaje w systemie i jako punkt odniesienia w E8.
+
+**Ograniczenia:**
+
+- Pełny zestaw zawiera też cutout, którego nie ma w wariantach częściowych, więc jego przewagi nad nimi nie można
+  rozdzielić na poszczególne transformacje.
+- Kart zasłoniętych jest 30 z jednej sesji; jedna karta to 3,3 pp, więc kolejność wariantów na nich jest niepewna.
+- Bez augmentacji early stopping po `val_loss` kończył trening wcześniej (17–39 epok), a rozrzut między ziarnami jest
+  największy.
+- Własne zdjęcia to głównie jedna talia, a A♠ występuje w `test` 10 razy.

@@ -1,0 +1,140 @@
+{
+  "description": "dokładność [%] na obrazach bez zmian i obróconych o 180° (odwrócenie obu osi tensora wejściowego); pomiar pomocniczy wykonany po obejrzeniu wyników",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "variants": {
+    "none": {
+      "val": {
+        "original": [
+          83.94,
+          86.16,
+          85.58
+        ],
+        "rotated_180": [
+          79.24,
+          82.45,
+          80.31
+        ]
+      },
+      "own_test": {
+        "original": [
+          98.69,
+          98.69,
+          98.69
+        ],
+        "rotated_180": [
+          99.44,
+          99.63,
+          99.81
+        ]
+      }
+    },
+    "geometric": {
+      "val": {
+        "original": [
+          91.43,
+          91.76,
+          92.75
+        ],
+        "rotated_180": [
+          91.35,
+          92.01,
+          92.09
+        ]
+      },
+      "own_test": {
+        "original": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "rotated_180": [
+          100.0,
+          100.0,
+          100.0
+        ]
+      }
+    },
+    "photometric": {
+      "val": {
+        "original": [
+          89.54,
+          89.37,
+          89.13
+        ],
+        "rotated_180": [
+          86.41,
+          86.33,
+          84.84
+        ]
+      },
+      "own_test": {
+        "original": [
+          98.69,
+          98.88,
+          98.69
+        ],
+        "rotated_180": [
+          99.44,
+          99.81,
+          100.0
+        ]
+      }
+    },
+    "full": {
+      "val": {
+        "original": [
+          94.56,
+          93.99,
+          94.07
+        ],
+        "rotated_180": [
+          94.4,
+          93.82,
+          93.74
+        ]
+      },
+      "own_test": {
+        "original": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "rotated_180": [
+          100.0,
+          100.0,
+          100.0
+        ]
+      }
+    },
+    "full_flip": {
+      "val": {
+        "original": [
+          92.34,
+          92.67,
+          92.59
+        ],
+        "rotated_180": [
+          92.01,
+          92.26,
+          91.76
+        ]
+      },
+      "own_test": {
+        "original": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "rotated_180": [
+          100.0,
+          100.0,
+          100.0
+        ]
+      }
+    }
+  }
+}

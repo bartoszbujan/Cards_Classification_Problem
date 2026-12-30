@@ -1,0 +1,115 @@
+{
+  "experiment": "e04",
+  "partial": false,
+  "missing": [],
+  "report_commit": "6fbd14f5ee20b5471c9e589f219f01a1093f2c11",
+  "report_dirty": false,
+  "only_seeds": {},
+  "runs": [
+    {
+      "variant": "none",
+      "seed": 42,
+      "run": "2026-12-30_e04_none_s42",
+      "commit": "6fbd14f5ee20b5471c9e589f219f01a1093f2c11",
+      "dirty": false
+    },
+    {
+      "variant": "geometric",
+      "seed": 42,
+      "run": "2026-12-30_e04_geometric_s42",
+      "commit": "6fbd14f5ee20b5471c9e589f219f01a1093f2c11",
+      "dirty": false
+    },
+    {
+      "variant": "photometric",
+      "seed": 42,
+      "run": "2026-12-30_e04_photometric_s42",
+      "commit": "6fbd14f5ee20b5471c9e589f219f01a1093f2c11",
+      "dirty": false
+    },
+    {
+      "variant": "full",
+      "seed": 42,
+      "run": "2026-12-28_e01_resnet18_s42",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "full_flip",
+      "seed": 42,
+      "run": "2026-12-30_e04_full-flip_s42",
+      "commit": "6fbd14f5ee20b5471c9e589f219f01a1093f2c11",
+      "dirty": false
+    },
+    {
+      "variant": "none",
+      "seed": 43,
+      "run": "2026-12-30_e04_none_s43",
+      "commit": "6fbd14f5ee20b5471c9e589f219f01a1093f2c11",
+      "dirty": false
+    },
+    {
+      "variant": "geometric",
+      "seed": 43,
+      "run": "2026-12-30_e04_geometric_s43",
+      "commit": "6fbd14f5ee20b5471c9e589f219f01a1093f2c11",
+      "dirty": false
+    },
+    {
+      "variant": "photometric",
+      "seed": 43,
+      "run": "2026-12-30_e04_photometric_s43",
+      "commit": "6fbd14f5ee20b5471c9e589f219f01a1093f2c11",
+      "dirty": false
+    },
+    {
+      "variant": "full",
+      "seed": 43,
+      "run": "2026-12-28_e01_resnet18_s43",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "full_flip",
+      "seed": 43,
+      "run": "2026-12-30_e04_full-flip_s43",
+      "commit": "6fbd14f5ee20b5471c9e589f219f01a1093f2c11",
+      "dirty": false
+    },
+    {
+      "variant": "none",
+      "seed": 44,
+      "run": "2026-12-30_e04_none_s44",
+      "commit": "6fbd14f5ee20b5471c9e589f219f01a1093f2c11",
+      "dirty": false
+    },
+    {
+      "variant": "geometric",
+      "seed": 44,
+      "run": "2026-12-30_e04_geometric_s44",
+      "commit": "6fbd14f5ee20b5471c9e589f219f01a1093f2c11",
+      "dirty": false
+    },
+    {
+      "variant": "photometric",
+      "seed": 44,
+      "run": "2026-12-30_e04_photometric_s44",
+      "commit": "6fbd14f5ee20b5471c9e589f219f01a1093f2c11",
+      "dirty": false
+    },
+    {
+      "variant": "full",
+      "seed": 44,
+      "run": "2026-12-28_e01_resnet18_s44",
+      "commit": "f1f303177bb18d15d88d25496d619d4183d88a64",
+      "dirty": false
+    },
+    {
+      "variant": "full_flip",
+      "seed": 44,
+      "run": "2026-12-30_e04_full-flip_s44",
+      "commit": "6fbd14f5ee20b5471c9e589f219f01a1093f2c11",
+      "dirty": false
+    }
+  ]
+}

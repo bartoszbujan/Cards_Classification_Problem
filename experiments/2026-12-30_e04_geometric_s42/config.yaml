@@ -1,0 +1,54 @@
+model:
+  name: resnet18
+  num_classes: 52
+  pretrained: true
+  freeze_backbone: false
+  dropout: 0.0
+input:
+  size:
+  - 160
+  - 224
+  normalization: imagenet
+data:
+  split_file: data/splits/classification_v1.json
+  augmentation:
+    name: geometric
+    transforms:
+    - type: Rotate180
+      p: 0.5
+    - type: Affine
+      rotate:
+      - -10
+      - 10
+      scale:
+      - 0.75
+      - 1.0
+      border_mode: replicate
+      p: 0.7
+    - type: Perspective
+      scale:
+      - 0.02
+      - 0.05
+      border_mode: replicate
+      fit_output: true
+      p: 0.3
+  augmentation_file: configs/augmentation/geometric.yaml
+training:
+  epochs: 50
+  batch_size: 64
+  num_workers: 4
+  amp: true
+  label_smoothing: 0.1
+  optimizer:
+    name: adamw
+    lr: 0.0001
+    weight_decay: 0.0001
+  scheduler:
+    name: cosine
+  early_stopping:
+    monitor: val_loss
+    patience: 7
+  freeze_epochs: 3
+  freeze_lr: 0.001
+  seed: 42
+  deterministic: false

@@ -1,0 +1,81 @@
+{
+  "n": 30,
+  "accuracy": 0.5666666666666667,
+  "macro_f1": 0.43243243243243246,
+  "rank_accuracy": 0.6,
+  "suit_accuracy": 0.6666666666666666,
+  "color_accuracy": 0.7666666666666667,
+  "suit_errors": 10,
+  "same_color": 3,
+  "cross_color": 7,
+  "top3_accuracy": 0.8,
+  "top_confusions": [
+    {
+      "true": "3C",
+      "pred": "2C",
+      "count": 1
+    },
+    {
+      "true": "AC",
+      "pred": "3D",
+      "count": 1
+    },
+    {
+      "true": "2D",
+      "pred": "5H",
+      "count": 1
+    },
+    {
+      "true": "8D",
+      "pred": "6C",
+      "count": 1
+    },
+    {
+      "true": "QD",
+      "pred": "4C",
+      "count": 1
+    },
+    {
+      "true": "AD",
+      "pred": "2C",
+      "count": 1
+    },
+    {
+      "true": "3H",
+      "pred": "2H",
+      "count": 1
+    },
+    {
+      "true": "5H",
+      "pred": "10C",
+      "count": 1
+    },
+    {
+      "true": "AH",
+      "pred": "4D",
+      "count": 1
+    },
+    {
+      "true": "3S",
+      "pred": "JD",
+      "count": 1
+    },
+    {
+      "true": "7S",
+      "pred": "10H",
+      "count": 1
+    },
+    {
+      "true": "JS",
+      "pred": "KS",
+      "count": 1
+    },
+    {
+      "true": "AS",
+      "pred": "AC",
+      "count": 1
+    }
+  ],
+  "split": "own_test_covered",
+  "split_file": "own_crops_v2.json"
+}

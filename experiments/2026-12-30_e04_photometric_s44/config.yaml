@@ -1,0 +1,55 @@
+model:
+  name: resnet18
+  num_classes: 52
+  pretrained: true
+  freeze_backbone: false
+  dropout: 0.0
+input:
+  size:
+  - 160
+  - 224
+  normalization: imagenet
+data:
+  split_file: data/splits/classification_v1.json
+  augmentation:
+    name: photometric
+    transforms:
+    - type: RandomBrightnessContrast
+      brightness_limit: 0.25
+      contrast_limit: 0.25
+      p: 0.7
+    - type: HueSaturationValue
+      hue_shift_limit: 0
+      sat_shift_limit: 20
+      val_shift_limit: 0
+      p: 0.3
+    - type: GaussianBlur
+      sigma_limit:
+      - 0.3
+      - 1.0
+      p: 0.2
+    - type: GaussNoise
+      std_range:
+      - 0.02
+      - 0.06
+      p: 0.2
+  augmentation_file: configs/augmentation/photometric.yaml
+training:
+  epochs: 50
+  batch_size: 64
+  num_workers: 4
+  amp: true
+  label_smoothing: 0.1
+  optimizer:
+    name: adamw
+    lr: 0.0001
+    weight_decay: 0.0001
+  scheduler:
+    name: cosine
+  early_stopping:
+    monitor: val_loss
+    patience: 7
+  freeze_epochs: 3
+  freeze_lr: 0.001
+  seed: 44
+  deterministic: false

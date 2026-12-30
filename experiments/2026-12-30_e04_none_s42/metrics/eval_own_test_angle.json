@@ -1,0 +1,26 @@
+{
+  "n": 52,
+  "accuracy": 0.9615384615384616,
+  "macro_f1": 0.9487179487179488,
+  "rank_accuracy": 0.9807692307692307,
+  "suit_accuracy": 0.9615384615384616,
+  "color_accuracy": 0.9807692307692307,
+  "suit_errors": 2,
+  "same_color": 1,
+  "cross_color": 1,
+  "top3_accuracy": 0.9807692307692307,
+  "top_confusions": [
+    {
+      "true": "AC",
+      "pred": "2S",
+      "count": 1
+    },
+    {
+      "true": "AS",
+      "pred": "AH",
+      "count": 1
+    }
+  ],
+  "split": "own_test_angle",
+  "split_file": "own_crops_v2.json"
+}
