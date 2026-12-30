@@ -108,6 +108,11 @@ i trzech doprecyzowujących zakres w trakcie realizacji (punkty 4–6):
    na opublikowanych wagach oraz pełne odtworzenie z treningiem — każdy z jednym poleceniem
    i ścieżką opisaną w README. Szczegóły w sekcji 14.6.
 
+7. **Rozszerzenia systemu wyłączono z zakresu** (decyzja z 2026-12-30). Faza 14 i pozycje
+   X1–X8 z sekcji 21 nie są realizowane ze względu na harmonogram — zgodnie z kolejnością
+   rezygnacji z sekcji 20.3. Żadne zadanie obowiązkowe od nich nie zależy. Ich opis
+   pozostawiono w planie jako materiał do rozdziału o kierunkach rozwoju.
+
 ---
 
 ## 1. Opis problemu
@@ -410,8 +415,7 @@ Uzasadnienie:
                                ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │  AGREGACJA I ANALIZA                                             │
-│  deduplikacja kart, statystyki, opcjonalnie: analiza pokrycia    │
-│  talii (X1)                                                      │
+│  deduplikacja kart, statystyki                                   │
 └──────────────────────────────┬──────────────────────────────────┘
                                ▼
 ┌─────────────────────────────────────────────────────────────────┐
@@ -2189,7 +2193,7 @@ F1 środowisko
       │                                                     └─> F9 eksperymenty klasyfikacji
       │                                                              └─> F10 eksperymenty systemu <─┘
       └───────────────────────────────────────────────> F13 testy (równolegle)
-                                                        F14 rozszerzenia (opcjonalne)
+                                                        (F14 rozszerzenia — wyłączona)
                                                         F15 finalizacja
 ```
 
@@ -2214,13 +2218,13 @@ obronny. Do Fazy 6 należy dojść bez zbaczania na boki.
 | F11 | GUI | 16–20 h | 188 h |
 | ~~F12~~ | ~~Tryb kamery~~ — wyłączona z zakresu | 0 h | 188 h |
 | F13 | Testy i jakość | 9–13 h | 201 h |
-| F14 | Rozszerzenia | 0–20 h | 221 h |
-| F15 | Finalizacja | 15–19 h | 240 h |
+| ~~F14~~ | ~~Rozszerzenia~~ — wyłączona z zakresu | 0 h | 201 h |
+| F15 | Finalizacja | 15–19 h | 220 h |
 
 **To są szacunki nakładu pracy, nie pomiary.** Realnie należy doliczyć narzut na problemy
 techniczne — przyjmij margines 30%. Zakres obowiązkowy (F1–F10, F13, F15) to około
 155–200 h; GUI (F11) dokłada 16–20 h. Wyłączenie Fazy 12 (ustalenie 5) zmniejszyło
-całkowity budżet o 10–14 h; trzy poziomy weryfikacji z sekcji 14.6 (doprecyzowanie
+całkowity budżet o 10–14 h, a Fazy 14 (ustalenie 7) o 0–20 h; trzy poziomy weryfikacji z sekcji 14.6 (doprecyzowanie
 z 2026-12-15) zwiększyły go o około 8 h.
 
 ---
@@ -2725,7 +2729,10 @@ eksperyment odtworzony z zapisanej konfiguracji z tym samym wynikiem.
 
 ---
 
-### FAZA 14 — Rozszerzenia `[OPCJONALNA]`
+### FAZA 14 — Rozszerzenia `[WYŁĄCZONA Z ZAKRESU]`
+
+> Faza nie jest realizowana (ustalenie 7, 2026-12-30). Opis pozostawiono jako materiał
+> do rozdziału o kierunkach rozwoju.
 
 **Cel:** funkcje podnoszące wartość projektu, o ile pozostanie czas. **Żadna z nich nie
 jest warunkiem ukończenia pracy.**
@@ -2893,7 +2900,7 @@ minimalny zestaw eksperymentów.
 
 Gdyby okazało się, że czasu jest istotnie mniej niż zakładano, kolejność rezygnacji:
 
-1. najpierw odpada Faza 14 (rozszerzenia),
+1. najpierw odpada Faza 14 (rozszerzenia) — **zastosowane 2026-12-30**,
 2. następnie Faza 12 (tryb kamery) — **zastosowane 2026-11-30**,
 3. następnie Faza 11 ograniczona do samego trybu obrazu,
 4. następnie eksperymenty E12, E10c, E8,
@@ -2906,6 +2913,8 @@ eksperymentów stoją wyżej niż dodatkowe funkcje.
 ---
 
 ## 21. Rozszerzenia
+
+> Wyłączone z zakresu (ustalenie 7, 2026-12-30). Lista służy jako źródło kierunków rozwoju.
 
 Uporządkowane według stosunku wartości do nakładu. Identyfikatory `X…` odróżniają
 rozszerzenia od ryzyk `R…` z sekcji 18.
@@ -2921,7 +2930,7 @@ rozszerzenia od ryzyk `R…` z sekcji 18.
 | X7 | Tryb wsadowy z raportem PDF | 3–4 h | niska | wygodne, ale bez wartości naukowej |
 | X8 | Rozpoznawanie układów pokerowych | 4–6 h | niska | efektowne w prezentacji, ale to logika gry, a nie widzenie komputerowe — poza tematem pracy |
 
-**Rekomendacja:** jeśli czas pozwoli na dwa rozszerzenia, wybrać **X1 i X5** — X1
+**Pierwotna rekomendacja:** jeśli czas pozwoli na dwa rozszerzenia, wybrać **X1 i X5** — X1
 bezpośrednio poprawia działanie systemu, a X5 wzmacnia rozdział o analizie wyników.
 (Pierwotnie rekomendowane X2 wypadło razem z trybem wideo.)
 

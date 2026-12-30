@@ -57,12 +57,12 @@ pomiary** — do planowania sesji, nie do raportowania.
 | **F6** | **Integracja end-to-end** | 13–16 h | **ukończona** | **kamień milowy: MVP**; scenariusze P1–P3: 48/48 kart, P4 (karty nachodzące): 4/10; wydanie `v0.1-mvp` |
 | F7 | Własny zbiór testowy | 10–14 h + 6 h (F7-T12) + 5 h (F7-T13) | **ukończona** | kryterium: każda z 52 klas w `test`, metadane kompletne — spełnione; 104 zdjęcia, 748 kart; `test`: całe 534/534, zasłonięte 19/30; zdjęcia pod kątem (S16): 50/52 |
 | F8 | Confidence, kalibracja, obsługa błędów | 10–12 h | **ukończona** | kryterium: próg z udokumentowanej procedury, P7 i P8 przechodzą — spełnione; margines 0,91, na `test` pokrycie 82,3% i dokładność przyjętych 99,1% |
-| F9 | Eksperymenty klasyfikacji (E1–E4, E8) | 20–26 h | nierozpoczęta | |
+| F9 | Eksperymenty klasyfikacji (E1–E4, E8) | 20–26 h | **ukończona** | kryterium: każdy eksperyment ma konfigurację, metryki i wykres — spełnione; kandydaci do F10-T10: warianty B i C z E3, wejście 320×229 |
 | F10 | Eksperymenty systemowe (E5–E7, E9–E12) | 20–26 h | nierozpoczęta | |
 | F11 | Aplikacja GUI | 16–20 h | nierozpoczęta | |
 | ~~F12~~ | ~~Tryb kamery i czas rzeczywisty~~ | — | **wyłączona z zakresu** | decyzja 2026-11-30, harmonogram — `PROJECT_PLAN.md`, ustalenie 5 |
 | F13 | Testy i jakość kodu | 9–13 h | nierozpoczęta | testy krytyczne powstają wcześniej |
-| F14 | Rozszerzenia | 0–20 h | nierozpoczęta | **opcjonalna** |
+| ~~F14~~ | ~~Rozszerzenia~~ | — | **wyłączona z zakresu** | decyzja 2026-12-30, harmonogram — `PROJECT_PLAN.md`, ustalenie 7 |
 | F15 | Finalizacja i materiały do pracy | 15–19 h | nierozpoczęta | |
 
 ### Kolejność i zależności
@@ -74,7 +74,7 @@ F0 ─> F1 ─> F2 ─> F3 ─┬─> F4 ──┐
                                              └─> F11
 F12 — wyłączona z zakresu
 F13 — testy krytyczne powstają w F1, F3, F4, F5, F8; F13 je domyka po F11
-F14 — tylko po F13
+F14 — wyłączona z zakresu
 F15 — na końcu
 ```
 
@@ -1755,9 +1755,13 @@ odtworzony.
 
 ---
 
-## FAZA 14 — Rozszerzenia `[OPCJONALNA]`
+## FAZA 14 — Rozszerzenia `[WYŁĄCZONA Z ZAKRESU]`
 
-**Cel fazy:** funkcje podnoszące wartość projektu, **wyłącznie po ukończeniu F1–F13**.
+> **Faza nie jest realizowana** (decyzja z 2026-12-30, `PROJECT_PLAN.md` — ustalenie 7).
+> Powód: harmonogram; zgodnie z kolejnością rezygnacji z sekcji 20.3. Zadania poniżej
+> pozostawiono jako materiał do rozdziału o kierunkach rozwoju (F15-T9) — nie odhaczać ich.
+
+**Cel fazy (pierwotny):** funkcje podnoszące wartość projektu, **wyłącznie po ukończeniu F1–F13**.
 Każde rozszerzenie na osobnej gałęzi; scalenie dopiero po potwierdzeniu, że P1–P10 nadal
 przechodzą.
 
@@ -1830,7 +1834,7 @@ przechodzą.
 
 **Cel fazy:** repozytorium i materiały gotowe do obrony; każda liczba w pracy ma źródło.
 
-**Wejście:** ukończona F13 (opcjonalnie F14).
+**Wejście:** ukończona F13.
 
 **Szacunek:** 12–16 h
 
@@ -1909,7 +1913,7 @@ przechodzą.
 #### F15-T9 — Kierunki rozwoju · 1 h
 - **Cel:** zakończenie rozdziału 9.
 - **Kroki:** zestawienie na podstawie napotkanych problemów i niezrealizowanych rozszerzeń
-  (architektura C, tryb kamery w czasie rzeczywistym z Fazy 12, X-y niewykonane).
+  (architektura C, tryb kamery w czasie rzeczywistym z Fazy 12, rozszerzenia z Fazy 14).
 - **Gotowe, gdy:** każdy kierunek wynika z konkretnej obserwacji w projekcie.
 
 #### F15-T10 — Finalne wydanie z wagami modeli · 1 h
@@ -1945,7 +1949,7 @@ w zapisanych przebiegach, repozytorium instalowalne od zera według własnej ins
 
 ## Ścieżka minimalna przy braku czasu
 
-Kolejność rezygnacji (sekcja 20.3): F14 → F12 (**zastosowane 2026-11-30**) → F11
+Kolejność rezygnacji (sekcja 20.3): F14 (**zastosowane 2026-12-30**) → F12 (**zastosowane 2026-11-30**) → F11
 ograniczona do trybu obrazu → E12, E10c, E8.
 
 **Nigdy nie rezygnować z:** F2 (audyt i poprawne podziały), testów modułów krytycznych,
