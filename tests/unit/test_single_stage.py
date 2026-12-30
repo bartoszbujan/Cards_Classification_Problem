@@ -4,8 +4,8 @@ import pytest
 
 from cardvision.detection.yolo import YoloConfig
 from cardvision.evaluation.metrics_e2e import e2e_summary
-from cardvision.evaluation.single_stage import (choose_system, paired_comparison, to_cards,
-                                                without_threshold)
+from cardvision.evaluation.single_stage import (choose_system, data_explain_gap, paired_comparison,
+                                                to_cards, without_threshold)
 from cardvision.labels import card_to_index
 from cardvision.pipeline.result import CardStatus
 
@@ -56,3 +56,11 @@ def test_without_threshold_accepts_found_cards_only():
     out = without_threshold(rows).astype(object)
     s = e2e_summary(out.where(out.notna(), None).to_dict("records"))
     assert (s["correct"], s["rejected"], s["missed"]) == (1, 0, 1)
+
+
+def test_data_explain_gap():
+    a = {"current": 0.4, "retrained": 0.8, "one_stage": 0.9}
+    assert data_explain_gap(a, 0.01)
+    assert not data_explain_gap(a, 0.05)
+    assert not data_explain_gap({**a, "one_stage": 0.91}, 0.01)
+    assert not data_explain_gap({**a, "retrained": 0.3, "one_stage": 0.3}, 0.01)

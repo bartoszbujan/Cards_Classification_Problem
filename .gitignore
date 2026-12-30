@@ -208,6 +208,7 @@ experiments/**/cache/
 # plansze ze zdjeciami zbioru publicznego: pochodzenie czesci obrazow jest niepewne
 experiments/**/plots/errors_val.png
 experiments/**/plots/errors_test.png
+experiments/**/plots/errors_classification_*.png
 !experiments/**/figures/**
 
 # -----------------------------------------------------------------------------

@@ -90,7 +90,7 @@ wszystko dalsze podnosi jego wartość.
 | E3 | 52 klasy / 13+4 / multi-head | `F9-T5` | nie |
 | E4 | augmentacja | `F9-T6` | częściowo (seria `test_own`) |
 | E5 | korekcja perspektywy | `F10-T2` | tak (rozbicie na kąty) |
-| E6 | jedno- vs dwuetapowa | `F10-T4`, `F10-T5` | tak |
+| E6 | jedno- vs dwuetapowa | `F10-T4`, `F10-T5`, `F10-T5b` | tak |
 | E7 | detektor konturowy vs YOLO | `F10-T3` | tak |
 | E8 | rozdzielczość wejścia | `F9-T7` | nie |
 | E9 | kalibracja i próg | `F8-T1`…`F8-T5`, `F10-T6` | nie |
@@ -1381,6 +1381,7 @@ i wybór konfiguracji produkcyjnej na podstawie pomiarów.
 - [x] F10-T3 — E7: detektor konturowy vs YOLO
 - [x] F10-T4 — Trening YOLO z 52 klasami
 - [x] F10-T5 — E6: architektura jedno- vs dwuetapowa
+- [x] F10-T5b — E6b: wpływ danych treningowych klasyfikatora na wynik E6
 - [ ] F10-T6 — E9: opracowanie kalibracji i progu
 - [ ] F10-T7 — E10a/b/c: odporność systemu
 - [ ] F10-T8 — E11: domain gap
@@ -1430,6 +1431,14 @@ i wybór konfiguracji produkcyjnej na podstawie pomiarów.
 - **Rezultat:** tabela; wykres dokładność end-to-end vs czas przetwarzania obrazu.
 - **Gotowe, gdy:** wniosek spisany niezależnie od tego, który wariant wygrał.
 - **Zależy od:** F10-T1, F10-T4
+
+#### F10-T5b — E6b: dane treningowe klasyfikatora · 4 h
+- **Cel:** sprawdzić, czy o wyniku E6 zadecydowała architektura, czy brak zasłoniętych kart w treningu klasyfikatora.
+- **Kroki:** wycinki kart ze scen syntetycznych; trening ResNet18 z tymi samymi ustawieniami; nowa sesja testowa S17;
+  porównanie trzech systemów z progami dobranymi na tym samym zbiorze.
+- **Rezultat:** tabela i wykres; kandydat na klasyfikator do F10-T10.
+- **Gotowe, gdy:** wniosek spisany niezależnie od wyniku.
+- **Zależy od:** F10-T5
 
 #### F10-T6 — E9: opracowanie kalibracji i progu · 2 h
 - **Cel:** domknięcie E9 materiałami do pracy.

@@ -4,6 +4,7 @@ Zdjęcia HEIC z ``data/own/photos/<sesja>/`` zapisuje jako ``data/own/images/<se
 i tworzy ich listę ``data/metadata/photos.csv``. Oryginały nie są zmieniane.
 
     python scripts/import_photos.py
+    python scripts/import_photos.py --new      # tylko zdjęcia, których jeszcze nie ma
 """
 
 from __future__ import annotations
@@ -24,16 +25,28 @@ MANIFEST = REPO_ROOT / "data" / "metadata" / "photos.csv"
 
 
 def import_photos(sessions_csv: Path, photos_dir: Path, output_dir: Path, manifest: Path,
-                  overwrite: bool = False, workers: int = 4) -> list[dict]:
+                  overwrite: bool = False, workers: int = 4, only_new: bool = False) -> list[dict]:
     with sessions_csv.open(encoding="utf-8", newline="") as f:
         photos = match_photos(list(csv.DictReader(f)), photos_dir)
-    existing = [p for p in [manifest, *(output_dir / x.file_name for x in photos)] if p.exists()]
+    kept: list[dict] = []
+    if only_new and manifest.exists():
+        # zdjęcia mają już anotacje, więc dodanie sesji nie może ich zapisywać od nowa
+        with manifest.open(encoding="utf-8", newline="") as f:
+            kept = list(csv.DictReader(f))
+        done = {row["file"] for row in kept}
+        photos = [p for p in photos if p.file_name not in done]
+        if not photos:
+            return kept
+        manifest_check = []
+    else:
+        manifest_check = [manifest]
+    existing = [p for p in [*manifest_check, *(output_dir / x.file_name for x in photos)] if p.exists()]
     if existing and not overwrite:
         raise FileExistsError(f"Istnieje już {len(existing)} plików, np. {existing[0]}; "
                               "nadpisanie wymaga opcji --overwrite")
     output_dir.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(workers) as pool:
-        rows = list(pool.map(lambda photo: convert_photo(photo, output_dir), photos))
+        rows = kept + list(pool.map(lambda photo: convert_photo(photo, output_dir), photos))
     with manifest.open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
@@ -44,11 +57,12 @@ def import_photos(sessions_csv: Path, photos_dir: Path, output_dir: Path, manife
 def main() -> int:
     parser = argparse.ArgumentParser(description="Import własnych zdjęć testowych")
     parser.add_argument("--overwrite", action="store_true", help="nadpisz istniejące pliki")
+    parser.add_argument("--new", action="store_true", help="dodaj tylko brakujące zdjęcia")
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
     try:
         rows = import_photos(SESSIONS, PHOTOS_DIR, OUTPUT_DIR, MANIFEST,
-                             args.overwrite, args.workers)
+                             args.overwrite, args.workers, args.new)
     except (PhotoImportError, FileExistsError) as error:
         print(error, file=sys.stderr)
         return 1

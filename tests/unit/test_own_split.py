@@ -29,12 +29,12 @@ def rows(name: str) -> list[dict]:
 
 @pytest.fixture(scope="module")
 def crops() -> dict:
-    return json.loads((SPLITS / "own_crops_v2.json").read_text(encoding="utf-8"))["splits"]
+    return json.loads((SPLITS / "own_crops_v3.json").read_text(encoding="utf-8"))["splits"]
 
 
 @pytest.fixture(scope="module")
 def scenes() -> dict:
-    return json.loads((SPLITS / "own_scenes_v2.json").read_text(encoding="utf-8"))["splits"]
+    return json.loads((SPLITS / "own_scenes_v3.json").read_text(encoding="utf-8"))["splits"]
 
 
 def test_sessions_photos_and_layouts_are_disjoint(crops, scenes):
@@ -71,16 +71,18 @@ def test_all_classes_are_in_every_part(crops):
         assert {e["label"] for e in crops[name]} == set(CARDS)
 
 
-def test_v2_keeps_v1_unchanged():
+def test_new_versions_keep_old_parts_unchanged():
     for name in ("own_crops", "own_scenes"):
-        v1, v2 = (json.loads((SPLITS / f"{name}_{v}.json").read_text(encoding="utf-8"))["splits"]
-                  for v in ("v1", "v2"))
+        v1, v2, v3 = (json.loads((SPLITS / f"{name}_{v}.json").read_text(encoding="utf-8"))["splits"]
+                      for v in ("v1", "v2", "v3"))
         assert v1 == {part: v2[part] for part in v1}
+        assert v2 == {part: v3[part] for part in v2}
 
 
 def test_build_reproduces_repository_files(tmp_path):
     script.build(output=tmp_path)
-    for name in ("own_crops_v1.json", "own_scenes_v1.json", "own_crops_v2.json", "own_scenes_v2.json"):
+    for name in ("own_crops_v1.json", "own_scenes_v1.json", "own_crops_v2.json", "own_scenes_v2.json",
+                 "own_crops_v3.json", "own_scenes_v3.json"):
         assert (tmp_path / name).read_text(encoding="utf-8") == (
             SPLITS / name).read_text(encoding="utf-8")
 

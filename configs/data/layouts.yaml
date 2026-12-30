@@ -33,3 +33,7 @@ groups:
   K:
     - {arrangement: straight, sizes: [9, 9, 9]}
     - {arrangement: rotated, sizes: [9, 8, 8]}
+  # druga sesja kart zasłoniętych (S17), główny test w E6b; więcej kart w układzie niż w N
+  M:
+    - {arrangement: overlap, sizes: [3, 3, 3, 4, 4, 4]}
+    - {arrangement: fan, sizes: [5, 5, 5, 5, 5, 6]}

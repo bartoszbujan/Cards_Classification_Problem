@@ -126,3 +126,23 @@ def test_wrong_photo_count_writes_nothing(plan):
     with pytest.raises(PhotoImportError):
         script.import_photos(*plan)
     assert not plan[2].exists() and not plan[3].exists()
+
+
+def test_new_photos_are_added_without_touching_existing(plan):
+    script.import_photos(*plan)
+    target = plan[2] / "S01_U01.jpg"
+    target.write_bytes(b"x")
+    before = plan[3].read_text(encoding="utf-8")
+    sessions = plan[0].read_text(encoding="utf-8").splitlines()
+    fields = dict(zip(sessions[0].split(","), sessions[1].split(",")))
+    row = {**fields, "session_id": "S02"}
+    plan[0].write_text("\n".join([*sessions, ",".join(row[k] for k in fields)]) + "\n", encoding="utf-8")
+    (plan[1] / "S02").mkdir()
+    for path in sorted((plan[1] / "S01").iterdir()):
+        (plan[1] / "S02" / path.name).write_bytes(path.read_bytes())
+
+    rows = script.import_photos(*plan, only_new=True)
+    assert [r["file"] for r in rows] == ["S01_U01.jpg", "S01_U02.jpg", "S02_U01.jpg", "S02_U02.jpg"]
+    assert target.read_bytes() == b"x" and plan[3].read_text(encoding="utf-8").startswith(before)
+    # drugie wywołanie niczego nie zmienia
+    assert len(script.import_photos(*plan, only_new=True)) == 4

@@ -7,7 +7,8 @@ W ``data/splits/`` powstają dwa pliki na wersję:
 - ``own_scenes_<wersja>.json``: całe zdjęcia dla potoku.
 
 Wersja v2 to v1 bez zmian i dodatkowo zdjęcia pod kątem (F7-T13): ``tune_angle`` do poprawiania
-detektora i ``test_angle`` tylko do końcowego pomiaru.
+detektora i ``test_angle`` tylko do końcowego pomiaru. Wersja v3 dodaje drugą sesję kart
+nachodzących ``test_overlap`` (F10-T5b), też tylko do końcowego pomiaru.
 
     python scripts/build_own_split.py
 """
@@ -23,7 +24,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 METADATA = REPO_ROOT / "data" / "metadata"
 OUTPUT = REPO_ROOT / "data" / "splits"
 
-VERSIONS = {"v1": ("test", "tune"), "v2": ("test", "tune", "tune_angle", "test_angle")}
+VERSIONS = {"v1": ("test", "tune"), "v2": ("test", "tune", "tune_angle", "test_angle"),
+            "v3": ("test", "tune", "tune_angle", "test_angle", "test_overlap")}
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:

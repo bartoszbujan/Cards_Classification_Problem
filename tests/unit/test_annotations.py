@@ -149,7 +149,7 @@ def test_corner_slightly_outside_the_frame_is_allowed(x, count):
 
 def test_own_photos_cover_the_plan():
     photos = load_own_photos(REPO_ROOT / "data" / "metadata")
-    assert len(photos) == 104 and sum(len(p.cards) for p in photos) == 748
+    assert len(photos) == 116 and sum(len(p.cards) for p in photos) == 800
     assert {p.card_size for p in photos if p.session_id == "S12"} == {(57.0, 89.0)}
 
 

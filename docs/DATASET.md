@@ -532,6 +532,10 @@ O przynależności decyduje cała sesja, bez losowania (`scripts/build_own_split
 Są w wersji v2 plików podziału; części z v1 są w niej bez zmian. Liczby w pozostałych punktach
 i wydanie `own-v1` dotyczą 13 wcześniejszych sesji.
 
+**Druga sesja kart nachodzących (`F10-T5b`):** S17 (`test_overlap`, tylko do końcowego pomiaru), 12 zdjęć, układy M01–M12,
+52 karty: 40 zasłoniętych (widoczne co najmniej 37%) i 12 całych. Jest w wersji v3 plików podziału; części z v2 są w niej bez zmian.
+Razem z nią własny zbiór ma 116 zdjęć i 800 kart.
+
 **Rozłączność:** żadna sesja, zdjęcie ani układ nie jest w obu częściach; identycznych plików (MD5)
 brak, także względem zbioru publicznego. Reguła kopii z podziału zbioru publicznego wskazuje
 107 par wycinków test–dostrajanie i 87 par z obrazami publicznymi. Po 12 najbliższych par obejrzano:
@@ -599,6 +603,8 @@ python scripts/generate_synthetic.py --count 400 --name v5_val --seed 1000000 --
 python scripts/export_corners.py --synthetic v5 v5_fans --val v5_val --output data/processed/detection_corners_v5
 # te same obrazy i ramki z 52 klasami kart (F10-T4); porównuje ramki z poprzednim zbiorem
 python scripts/export_cards.py --synthetic v5 v5_fans --val v5_val
+# wycinki kart ze scen do treningu klasyfikatora (F10-T5b)
+python scripts/export_scene_crops.py --train v5 v5_fans --val v5_val
 ```
 
 Sumy kontrolne archiwów:

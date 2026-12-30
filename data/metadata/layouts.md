@@ -62,3 +62,15 @@ do wierzchu.
 | K04 | osobno, obrócone | 9 | K♠  5♠  3♠  7♥  9♥  6♠  8♦  J♠  4♦ |
 | K05 | osobno, obrócone | 8 | 6♣  A♦  10♦  Q♥  5♦  8♠  A♥  3♦ |
 | K06 | osobno, obrócone | 8 | Q♣  K♦  10♥  A♠  10♠  2♠  8♣  4♣ |
+| M01 | nachodzące | 3 | 9♦  5♠  K♣ |
+| M02 | nachodzące | 3 | 5♥  Q♦  J♠ |
+| M03 | nachodzące | 3 | 4♥  Q♥  6♦ |
+| M04 | nachodzące | 4 | 8♦  9♠  5♣  A♥ |
+| M05 | nachodzące | 4 | 4♣  5♦  6♥  J♥ |
+| M06 | nachodzące | 4 | A♣  J♦  K♥  3♦ |
+| M07 | wachlarz | 5 | 6♣  8♠  7♠  8♥  9♥ |
+| M08 | wachlarz | 5 | 4♦  10♣  8♣  A♠  10♦ |
+| M09 | wachlarz | 5 | 4♠  2♣  A♦  K♦  10♠ |
+| M10 | wachlarz | 5 | 10♥  2♠  2♦  3♥  3♠ |
+| M11 | wachlarz | 5 | Q♣  7♥  9♣  3♣  J♣ |
+| M12 | wachlarz | 6 | Q♠  7♣  K♠  2♥  6♠  7♦ |

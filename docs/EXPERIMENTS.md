@@ -43,6 +43,7 @@ zmian odtwarzają dawne wagi i ustawienia w obecnym kodzie.
 | E7 (F10-T3) | 2026-12-30 | detektor: YOLO kontra konturowy (obecny i dostrojony na `tune`), w podziale na warunki | własne zdjęcia, recall: YOLO 99,7%, konturowy 70,0%, dostrojony 81,7%; publiczny `test`: 99,7 / 7,9 / 18,7%; cały potok: 94,6 / 69,5 / 79,9% | klasyczne CV wystarcza na ciemnym tle przy kartach rozdzielonych, także w słabym świetle; zawodzi na jasnym i wzorzystym tle oraz przy kartach nachodzących | `experiments/e07/` |
 | F10-T4 | 2026-12-30 | — (trening modelu jednoetapowego do E6: YOLO26n z 52 klasami, jedno ziarno) | `val`, mAP50: zdjęcia 94,3%, sceny 95,4%; samo położenie 100,0 / 98,9%; `tune`: 127/132 kart poprawnie; 98 min | model gotowy do porównania; myli głównie kartę, nie położenie | `experiments/2026-12-30_e06_yolo-n-cards_s42/` |
 | E6 (F10-T5) | 2026-12-30 | architektura: dwuetapowa (obecny potok) kontra jednoetapowa (YOLO z 52 klasami), jedno ziarno | własne zdjęcia, end-to-end: 94,6 / 98,7% (p < 0,001); całe karty 99,3 / 99,0%, zasłonięte 3,3 / 93,3%; publiczny `test`: 98,1 / 98,7%; CPU: 121 / 28 ms na zdjęcie; trening: 117 / 98 min | hipoteza potwierdzona tylko co do szybkości; według reguły lepszy jest system jednoetapowy, przewaga pochodzi z kart zasłoniętych; system bez zmian do F10-T10 | `experiments/e06/` |
+| E6b (F10-T5b) | 2026-12-31 | dane treningowe klasyfikatora: publiczne wycinki kontra te same i karty ze scen, także zasłonięte (jedno ziarno) | S17, karty zasłonięte, end-to-end: obecny 52,5%, douczony 77,5%, jednoetapowy 85,0%; całe własne: 99,7 / 100 / 99,0%; klasyfikator na publicznym `test`: 94,4 → 96,7% | według reguły o wyniku E6 zadecydowały dane; pozostała różnica to karty, których detektor nie znalazł | `experiments/e06b/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -1412,3 +1413,55 @@ Własne razem: 97,4 / 98,7%, p = 0,12; błędnie przyjęte 5 i 4 karty. Istotno�
 - Część poprawek systemu dwuetapowego (F7-T12, F7-T13) powstała po analizie błędów na własnych zdjęciach.
 
 **Decyzja:** system bez zmian. Wybór architektury produkcyjnej należy do F10-T10.
+
+## E6b — wpływ danych treningowych klasyfikatora na wynik E6
+
+**Źródło:** `experiments/e06b/` (`tables/wyniki.csv`, `pary.csv`, `thresholds.json`, `decision.json`), trening
+`experiments/2026-12-31_e06b_resnet18-scenes_s42/`. Odtworzenie: `scripts/export_scene_crops.py`,
+`scripts/train_classifier.py`, `scripts/compare_scene_training.py`.
+
+**Pytanie:** w E6 system jednoetapowy wygrał dzięki kartom zasłoniętym. YOLO uczyło się na scenach z takimi kartami,
+a klasyfikator tylko na całych. Czy różnica zniknie, gdy klasyfikator zobaczy te same karty?
+
+**Trening:** ten sam ResNet18, ustawienia, augmentacja i ziarno (42). Do 5623 publicznych wycinków dodano 34 701 kart ze
+scen `v5` i `v5_fans` (ponad połowa zasłonięta), wyprostowanych tą samą funkcją co w potoku, z narożnikami przesuniętymi
+losowo (odchylenie 1,5% przekątnej). Do wyboru epoki: publiczny `val` i karty z `v5_val`. Czas 24 min, 50 epok.
+
+**Test:** nowa sesja S17, 12 zdjęć, 40 kart zasłoniętych i 12 całych, zrobiona po E6. Pomysł na E6b powstał po obejrzeniu
+wyników S11, więc S11 jest tu tylko wynikiem dodatkowym.
+
+**Progi** wszystkich systemów z `tune` i `tune_angle`, tą samą regułą (99% poprawnych wśród przyjętych): obecny 0,20,
+douczony 0 (przyjmuje każdą kartę, bo na `tune` nie zrobił błędu), jednoetapowy 0,69.
+
+**Reguła ustalona przed wynikami:** zadecydowały dane, jeśli na zasłoniętych kartach douczony system jest istotnie lepszy od
+obecnego (test McNemara, p < 0,05) i najwyżej 10 pp gorszy od jednoetapowego.
+
+**Dokładność end-to-end z progiem** (w nawiasie błędne / odrzucone / pominięte):
+
+| Zbiór | Karty | Obecny | Douczony | Jednoetapowy |
+|---|---|---|---|---|
+| **S17, zasłonięte** | 40 | 52,5% (4 / 6 / 9) | **77,5%** (0 / 0 / 9) | 85,0% (2 / 3 / 1) |
+| S11, zasłonięte | 30 | 53,3% (4 / 8 / 2) | 90,0% (1 / 0 / 2) | 93,3% (1 / 1 / 0) |
+| własne, całe (bez S17) | 586 | 99,7% (1 / 1 / 0) | 100% (0 / 0 / 0) | 99,0% (3 / 3 / 0) |
+| publiczny `test` | 315 | 99,0% (1 / 1 / 1) | 99,7% (0 / 0 / 1) | 98,7% (0 / 4 / 0) |
+
+Wszystkie 12 całych kart z S17 rozpoznał każdy system. Na S17 (zasłonięte) douczony wobec obecnego: p = 0,002; wobec
+jednoetapowego: p = 0,51. Sam klasyfikator na publicznym `test` (1189 wycinków): 94,4 → 96,7%.
+
+**Bez progu** na S17 (zasłonięte): 55,0 / 77,5 / 92,5%; douczony wobec jednoetapowego p = 0,07.
+
+**Wnioski:**
+- Oba warunki reguły są spełnione: o wyniku E6 w dużej mierze zadecydowały dane, a nie liczba etapów.
+- Douczony klasyfikator rozpoznał poprawnie wszystkie 31 zasłoniętych kart S17, które dostał. Cała pozostała strata to
+  9 z 40 kart, których nie znalazł detektor z narożnikami. YOLO z 52 klasami nie znalazło jednej.
+- Karty całe nie straciły (100% wobec 99,7%), więc douczony klasyfikator jest kandydatem do F10-T10.
+
+**Ograniczenia:**
+- Z progiem różnica do jednoetapowego wynosi 7,5 pp, ale bez progu 15 pp. Wniosek o zrównaniu systemów dotyczy pracy
+  z progiem; sam detektor dwuetapowego pozostaje słabszy na mocno nachodzących kartach.
+- 40 kart zasłoniętych i jedno ziarno: brak istotnej różnicy nie dowodzi równości.
+- Próg 0 oznacza, że douczony system nie odrzuca niczego, także fałszywych detekcji (2 na własnych zdjęciach,
+  4 na publicznym `test`). Przed użyciem w systemie próg trzeba dobrać tak, żeby je odsiewał.
+- Wszystkie wachlarze S17 mają podobny kierunek i światło, zbliżone do S11.
+
+**Decyzja:** system bez zmian do F10-T10.

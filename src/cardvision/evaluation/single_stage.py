@@ -92,3 +92,13 @@ def choose_system(accuracy: dict[str, float], p_value: float, cpu_ms: dict[str, 
 def without_threshold(rows: pd.DataFrame) -> pd.DataFrame:
     """Te same rozpoznania, gdy system przyjmuje każdą znalezioną kartę."""
     return rows.assign(status=rows["status"].where(rows["status"].isna(), CardStatus.NOT_ASSESSED.value))
+
+
+def data_explain_gap(accuracy: dict[str, float], p_value: float, max_gap: float = 0.10) -> bool:
+    """Reguła E6b na kartach zasłoniętych (``current``, ``retrained``, ``one_stage``).
+
+    O wyniku E6 zadecydowały dane, jeśli douczony system jest istotnie lepszy od obecnego
+    i najwyżej o ``max_gap`` gorszy od jednoetapowego.
+    """
+    better = accuracy["retrained"] > accuracy["current"] and p_value < 0.05
+    return better and accuracy["one_stage"] - accuracy["retrained"] <= max_gap + 1e-9

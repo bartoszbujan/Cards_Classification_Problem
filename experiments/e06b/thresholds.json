@@ -1,0 +1,65 @@
+{
+  "temperature": 0.6798,
+  "public_val": {
+    "accuracy": 0.9654036243822076,
+    "ece_raw": 0.10781870400056952,
+    "ece": 0.010161028601004131
+  },
+  "target_accuracy": 0.99,
+  "systems": {
+    "current": {
+      "cards": 132,
+      "found": 127,
+      "correct": 125,
+      "false": 0,
+      "chosen": {
+        "threshold": 0.2,
+        "accepted": 124,
+        "coverage": 0.9763779527559056,
+        "accepted_errors": 1,
+        "rejected_correct": 2,
+        "selective_accuracy": 0.9919354838709677,
+        "selective_accuracy_ci95": [
+          0.9557309233977271,
+          0.9985750302198745
+        ]
+      }
+    },
+    "retrained": {
+      "cards": 132,
+      "found": 127,
+      "correct": 127,
+      "false": 0,
+      "chosen": {
+        "threshold": 0.0,
+        "accepted": 127,
+        "coverage": 1.0,
+        "accepted_errors": 0,
+        "rejected_correct": 0,
+        "selective_accuracy": 1.0,
+        "selective_accuracy_ci95": [
+          0.9706393073762474,
+          1.0
+        ]
+      }
+    },
+    "one_stage": {
+      "cards": 132,
+      "found": 132,
+      "correct": 127,
+      "false": 0,
+      "chosen": {
+        "threshold": 0.69,
+        "accepted": 124,
+        "coverage": 0.9393939393939394,
+        "accepted_errors": 1,
+        "rejected_correct": 4,
+        "selective_accuracy": 0.9919354838709677,
+        "selective_accuracy_ci95": [
+          0.9557309233977271,
+          0.9985750302198745
+        ]
+      }
+    }
+  }
+}
