@@ -142,6 +142,30 @@ def bars(groups: list[str], series: list[dict], ylabel: str, path: Path,
         return _save(fig, path)
 
 
+def bars_h(groups: list[str], series: list[dict], xlabel: str, path: Path,
+           digits: int = 0) -> list[Path]:
+    """Słupki poziome dla wielu grup o dłuższych nazwach; pierwsza grupa na górze."""
+    with plt.rc_context(STYLE):
+        fig, ax = plt.subplots(figsize=(WIDTH, 0.8 + 0.42 * len(groups)), layout="constrained")
+        height = 0.8 / len(series)
+        y = np.arange(len(groups))
+        for i, s in enumerate(series):
+            pos = y + (i - (len(series) - 1) / 2) * height
+            ax.barh(pos, s["mean"], height * 0.92, color=_color(i), label=s["label"])
+            for py, mean in zip(pos, s["mean"], strict=True):
+                ax.annotate(decimal_comma(mean, digits), (mean, py), xytext=(3, 0),
+                            textcoords="offset points", va="center", fontsize=8.5)
+        ax.set_yticks(y, groups)
+        ax.invert_yaxis()
+        ax.tick_params(axis="y", length=0, labelcolor=INK)
+        ax.grid(axis="y", visible=False)
+        ax.set_xlabel(xlabel)
+        ax.set_xlim(left=0)
+        if len(series) > 1:
+            fig.legend(loc="outside upper center", ncols=len(series))
+        return _save(fig, path)
+
+
 def confusion(panels: list[dict], labels: list[str], path: Path) -> list[Path]:
     """Macierze pomyłek obok siebie; ``panels`` to ``{label, cm}``, w polach liczby obrazów."""
     single = len(panels) == 1

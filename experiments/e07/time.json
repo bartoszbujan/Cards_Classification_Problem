@@ -1,0 +1,29 @@
+{
+  "images": 20,
+  "repeats": 5,
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "gpu": "NVIDIA GeForce RTX 3060 Ti",
+  "cv2_threads": {
+    "contour": 16,
+    "yolo": 1
+  },
+  "measured": "2026-12-30T21:16:49",
+  "ms_per_image": {
+    "contour cpu": {
+      "median": 9.31714999023825,
+      "p95": 12.325990095268935
+    },
+    "contour_tuned cpu": {
+      "median": 54.19990001246333,
+      "p95": 128.25040012830868
+    },
+    "yolo cpu": {
+      "median": 25.701549951918423,
+      "p95": 29.123060102574527
+    },
+    "yolo cuda": {
+      "median": 11.738099972717464,
+      "p95": 16.88900499138981
+    }
+  }
+}

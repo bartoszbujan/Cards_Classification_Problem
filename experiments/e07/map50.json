@@ -1,0 +1,212 @@
+[
+ {
+  "detector": "yolo",
+  "session": "S01",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "yolo",
+  "session": "own",
+  "mAP50": 0.9991212138965375
+ },
+ {
+  "detector": "contour",
+  "session": "S01",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "contour",
+  "session": "own",
+  "mAP50": 0.7127146239372704
+ },
+ {
+  "detector": "contour_tuned",
+  "session": "S01",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "contour_tuned",
+  "session": "own",
+  "mAP50": 0.8407090428772925
+ },
+ {
+  "detector": "yolo",
+  "session": "S02",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "contour",
+  "session": "S02",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "contour_tuned",
+  "session": "S02",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "yolo",
+  "session": "S04",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "contour",
+  "session": "S04",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "contour_tuned",
+  "session": "S04",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "yolo",
+  "session": "S05",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "contour",
+  "session": "S05",
+  "mAP50": 0.0024752475247524753
+ },
+ {
+  "detector": "contour_tuned",
+  "session": "S05",
+  "mAP50": 0.2803804429536275
+ },
+ {
+  "detector": "yolo",
+  "session": "S06",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "contour",
+  "session": "S06",
+  "mAP50": 0.11598302687411599
+ },
+ {
+  "detector": "contour_tuned",
+  "session": "S06",
+  "mAP50": 0.7390410027624836
+ },
+ {
+  "detector": "yolo",
+  "session": "S07",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "contour",
+  "session": "S07",
+  "mAP50": 0.9603960396039604
+ },
+ {
+  "detector": "contour_tuned",
+  "session": "S07",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "yolo",
+  "session": "S08",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "contour",
+  "session": "S08",
+  "mAP50": 0.8613861386138614
+ },
+ {
+  "detector": "contour_tuned",
+  "session": "S08",
+  "mAP50": 0.9207920792079208
+ },
+ {
+  "detector": "yolo",
+  "session": "S09",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "contour",
+  "session": "S09",
+  "mAP50": 0.6732673267326733
+ },
+ {
+  "detector": "contour_tuned",
+  "session": "S09",
+  "mAP50": 0.7524752475247525
+ },
+ {
+  "detector": "yolo",
+  "session": "S10",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "contour",
+  "session": "S10",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "contour_tuned",
+  "session": "S10",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "yolo",
+  "session": "S11",
+  "mAP50": 0.9986498649864987
+ },
+ {
+  "detector": "contour",
+  "session": "S11",
+  "mAP50": 0.1485148514851485
+ },
+ {
+  "detector": "contour_tuned",
+  "session": "S11",
+  "mAP50": 0.21782178217821782
+ },
+ {
+  "detector": "yolo",
+  "session": "S12",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "contour",
+  "session": "S12",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "contour_tuned",
+  "session": "S12",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "yolo",
+  "session": "S16",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "contour",
+  "session": "S16",
+  "mAP50": 0.6534653465346535
+ },
+ {
+  "detector": "contour_tuned",
+  "session": "S16",
+  "mAP50": 1.0
+ },
+ {
+  "detector": "yolo",
+  "session": "public",
+  "mAP50": 0.9900359462697861
+ },
+ {
+  "detector": "contour",
+  "session": "public",
+  "mAP50": 0.0726765330206184
+ },
+ {
+  "detector": "contour_tuned",
+  "session": "public",
+  "mAP50": 0.2439192844186148
+ }
+]

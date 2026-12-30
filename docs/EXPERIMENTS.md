@@ -40,6 +40,7 @@ zmian odtwarzają dawne wagi i ustawienia w obecnym kodzie.
 | E8 (F9-T7) | 2026-12-30 | rozdzielczość wejścia 64×46, 96×69, 128×91, 160×114, 224×160, 320×229 × 3 ziarna | `val`: 72,9 / 78,6 / 83,3 / 88,9 / 94,2 / 96,1%; `test`: 69,1 / 76,1 / 80,9 / 87,1 / 94,3 / 96,1%; CPU: 4,9 → 19,6 ms na kartę | 320×229 wyraźnie najlepsze (+1,9 pp na `val` wobec 224×160, czas na CPU 1,7 raza dłuższy); hipoteza potwierdzona częściowo: przyrost maleje powyżej 224×160, ale nagłego progu nie ma | `experiments/e08/` |
 | F10-T1 | 2026-12-30 | — (metryka end-to-end na obecnej konfiguracji, przebieg kontrolny) | publiczny `val`: 307/317 kart poprawnych i przyjętych (96,8%), 9 odrzuconych, 1 błędna, 0 pominiętych | metryka zgodna z wynikami F8-T6 | `experiments/f10-t1_e2e-val/` |
 | E5 (F10-T2) | 2026-12-30 | korekcja perspektywy: P z korekcją, B bez korekcji (uczony na symulowanych wycinkach z ramki) × 3 ziarna | własne całe karty: `tune` 100 / 100%, `test` 100 / 99,9%; zasłonięte w całym potoku (`test`): 62,2 / 22,2%; prostowanie droższe o 0,4 ms na kartę | hipoteza niepotwierdzona dla całych kart; reguła wskazuje wariant bez korekcji, ale nie obejmuje kart zasłoniętych, na których korekcja wyraźnie pomaga; wybór w F10-T10 | `experiments/e05/` |
+| E7 (F10-T3) | 2026-12-30 | detektor: YOLO kontra konturowy (obecny i dostrojony na `tune`), w podziale na warunki | własne zdjęcia, recall: YOLO 99,7%, konturowy 70,0%, dostrojony 81,7%; publiczny `test`: 99,7 / 7,9 / 18,7%; cały potok: 94,6 / 69,5 / 79,9% | klasyczne CV wystarcza na ciemnym tle przy kartach rozdzielonych, także w słabym świetle; zawodzi na jasnym i wzorzystym tle oraz przy kartach nachodzących | `experiments/e07/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -1237,3 +1238,71 @@ pozostaje bez zmian do F10-T10.
 - Kart zasłoniętych jest 30 i 20, każda grupa z jednej sesji. Czas dotyczy dużych zdjęć z telefonu.
 
 Odtworzenie: `scripts/run_experiment.py`, potem `scripts/evaluate_rectification.py` (`cards`, `pipeline`, `time`, `report`).
+
+## E7 — detektor konturowy a YOLO
+
+**Źródło:** `experiments/e07/` (`tables/warunki.csv`, `nachodzace.csv`, `potok.csv`, `strojenie.csv`, `time.json`).
+
+**Hipoteza:** detektor konturowy dorówna YOLO w warunkach kontrolowanych (jednolite tło, dobre światło, karty rozdzielone),
+a wyraźnie ustąpi przy tle jasnym lub wzorzystym, słabym świetle i kartach nachodzących.
+
+**Detektory:** YOLO z potoku (`yolo_corners`), konturowy z ustawieniami startowymi (`contour.yaml`) i dostrojony
+(`contour_tuned.yaml`). Strojenie: 80 zestawów (sposób progowania, domknięcie, filtry proporcji i dopasowania) na S13–S15,
+wybór według F1. F1 na `tune` wzrosło z 0,683 do 0,901. Filtry kształtu dodano do siatki po pierwszym przebiegu na `tune`,
+bo dolna granica proporcji 1,15 odrzucała 12 z 52 kart z S15.
+
+**Reguła ustalona przed wynikami:** klasyczne CV wystarcza, gdy recall i precision dostrojonego detektora konturowego są
+najwyżej 5 pp niższe niż YOLO.
+
+**Recall w podziale na warunki** (IoU 0,5; w nawiasie znalezione karty):
+
+| Warunki | Sesja | YOLO | Konturowy | Dostrojony | Wystarcza |
+|---|---|---|---|---|---|
+| odniesienie: ciemne tło, lampa | S01 | 100% (52/52) | 100% | 100% (52/52) | tak |
+| inna talia | S12 | 100% (52/52) | 100% | 100% (52/52) | tak |
+| różna liczba kart | S10 | 100% (54/54) | 100% | 100% (54/54) | tak |
+| flesz | S02 | 100% (52/52) | 100% | 100% (52/52) | tak |
+| słabe światło | S04 | 100% (52/52) | 100% | 100% (52/52) | tak |
+| jasne tło | S05 | 100% (52/52) | 0% | 15,4% (8/52) | nie |
+| wzorzyste tło | S06 | 100% (52/52) | 9,6% | 63,5% (33/52) | nie |
+| kąt 15–30° | S07 | 100% (52/52) | 96,2% | 100% (52/52) | tak |
+| kąt 30–45° | S08 | 100% (52/52) | 86,5% | 92,3% (48/52) | nie |
+| kąt >45° | S09 | 100% (52/52) | 67,3% | 75,0% (39/52) | nie |
+| kąt 15–60° | S16 | 100% (52/52) | 65,4% | 100% (52/52) | tak |
+| karty nachodzące | S11 | 95,2% (40/42) | 0% | 21,4% (9/42) | nie |
+| **własne razem** | | **99,7%** (614/616) | 70,0% | **81,7%** (503/616) | nie |
+| publiczny `test` | | 99,7% (314/315) | 7,9% | 18,7% (59/315) | nie |
+
+| Razem | YOLO | Konturowy | Dostrojony |
+|---|---|---|---|
+| własne: precision / F1 / mAP@50 | 99,7% / 0,997 / 0,999 | 99,8% / 0,823 / 0,713 | 99,2% / 0,896 / 0,841 |
+| publiczny `test`: precision / F1 / mAP@50 | 98,7% / 0,992 / 0,990 | 67,6% / 0,142 / 0,073 | 79,7% / 0,303 / 0,244 |
+| własne: dokładność end-to-end (z progiem 0,91) | 94,6% (92,6–96,2%) | 69,5% (65,7–73,0%) | 79,9% (76,5–82,8%) |
+| czas na zdjęcie, CPU | 26 ms | 9 ms | 54–55 ms |
+| czas na zdjęcie, GPU | 11–12 ms | — | — |
+
+**Wnioski:**
+
+- Hipoteza potwierdzona częściowo. Na ciemnym tle przy kartach rozdzielonych oba detektory znajdują wszystkie karty. Słabe
+  światło nie przeszkodziło konturowemu: karty nadal wyraźnie odcinają się od ciemnego tła.
+- O wyniku decyduje kontrast karty z tłem i rozdzielenie kart. Na jasnym tle dostrojony detektor znajduje 8 z 52 kart, a przy
+  kartach nachodzących 9 z 42, bo kontur obejmuje kilka kart naraz. Żadna z tych 9 nie przeszła potem progu pewności.
+- Fałszywych detekcji jest mało w każdym wariancie na własnych zdjęciach (1–4). Konturowy głównie pomija karty.
+- Konturowy z ustawieniami startowymi jest ok. trzy razy szybszy od YOLO na CPU, ale dostrojony już dwa razy wolniejszy.
+- W całym potoku YOLO daje 94,6% wobec 79,9%. Z 31 kart odrzuconych przez próg 27 pochodzi z sesji kart nachodzących.
+
+**Decyzja:** detektor produkcyjny bez zmian; ostateczny wybór w F10-T10.
+
+**Ograniczenia:**
+
+- Straty na S08 i S09 nie świadczą o granicy samej metody. Na sprawdzonym zdjęciu z S09 kontury kart były poprawne,
+  a odrzucił je filtr największej proporcji (2,2): karty leżące bokiem mają pod dużym kątem proporcję do 3,3. Na `tune`
+  takich kart nie było, a po obejrzeniu wyników testu ustawień nie zmieniano.
+- `tune` nie ma jasnego ani wzorzystego tła, więc strojenie nie przygotowało detektora na S05 i S06.
+- Każde warunki to jedna sesja i 42–54 karty (np. dla 52/52 przedział ufności to 93,1–100%).
+- Pewność detektora konturowego to dopasowanie do czworokąta, a nie prawdopodobieństwo, więc mAP@50 ma dla niego mniejsze
+  znaczenie. Do mAP filtr dopasowania był wyłączony, a YOLO miało próg 0,001.
+- Czas mierzono na dużych zdjęciach z telefonu; konturowy z 16 wątkami OpenCV, jak przy użyciu bez YOLO.
+
+Ilustracje: `plots/recall_warunki`, `plots/przyklady_bledow` (zielone: znalezione, niebieskie: pominięte, czerwone: fałszywe).
+Odtworzenie: `scripts/compare_detectors.py` (`tune`, `evaluate`, `time`, `report`).

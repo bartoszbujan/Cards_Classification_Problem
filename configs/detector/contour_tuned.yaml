@@ -1,0 +1,24 @@
+# Detektor konturowy dostrojony na własnych zdjęciach S13-S15 (E7, F10-T3), F1 0,901 wobec 0,683
+# dla contour.yaml. Służy do porównania z YOLO; wynik siatki: experiments/e07/tables/strojenie.csv.
+# Opis parametrów w contour.yaml.
+
+work_size: 1024
+blur: 5
+
+threshold:
+  method: adaptive
+  polarity: bright
+  block_size: 51
+  c: 5
+
+morph_kernel: 0
+morph_iterations: 1
+
+filters:
+  min_area: 0.005
+  max_area: 0.90
+  min_aspect: 1.0         # przy 1,15 odpadało 12 z 52 kart fotografowanych pod kątem (S15)
+  max_aspect: 2.20
+  min_quad_fit: 0.70
+  approx_eps: 0.02
+  nms_iou: 0.5
