@@ -1,0 +1,144 @@
+{
+  "images": 21,
+  "repeats": 5,
+  "medians": [
+    {
+      "system": "one_stage",
+      "device": "cpu",
+      "group": "1",
+      "median": 28.405699878931046,
+      "count": 15
+    },
+    {
+      "system": "one_stage",
+      "device": "cpu",
+      "group": "2",
+      "median": 28.243000037036836,
+      "count": 30
+    },
+    {
+      "system": "one_stage",
+      "device": "cpu",
+      "group": "5",
+      "median": 28.47919997293502,
+      "count": 30
+    },
+    {
+      "system": "one_stage",
+      "device": "cpu",
+      "group": "9-10",
+      "median": 27.76604995597154,
+      "count": 30
+    },
+    {
+      "system": "one_stage",
+      "device": "cuda",
+      "group": "1",
+      "median": 10.508199920877814,
+      "count": 15
+    },
+    {
+      "system": "one_stage",
+      "device": "cuda",
+      "group": "2",
+      "median": 10.647349990904331,
+      "count": 30
+    },
+    {
+      "system": "one_stage",
+      "device": "cuda",
+      "group": "5",
+      "median": 10.231300024315715,
+      "count": 30
+    },
+    {
+      "system": "one_stage",
+      "device": "cuda",
+      "group": "9-10",
+      "median": 10.323749971576035,
+      "count": 30
+    },
+    {
+      "system": "retrained",
+      "device": "cpu",
+      "group": "1",
+      "median": 48.124299850314856,
+      "count": 15
+    },
+    {
+      "system": "retrained",
+      "device": "cpu",
+      "group": "2",
+      "median": 60.37339998874813,
+      "count": 30
+    },
+    {
+      "system": "retrained",
+      "device": "cpu",
+      "group": "5",
+      "median": 94.0251499414444,
+      "count": 30
+    },
+    {
+      "system": "retrained",
+      "device": "cpu",
+      "group": "9-10",
+      "median": 130.51505002658814,
+      "count": 30
+    },
+    {
+      "system": "retrained",
+      "device": "cuda",
+      "group": "1",
+      "median": 21.718200063332915,
+      "count": 15
+    },
+    {
+      "system": "retrained",
+      "device": "cuda",
+      "group": "2",
+      "median": 27.20014995429665,
+      "count": 30
+    },
+    {
+      "system": "retrained",
+      "device": "cuda",
+      "group": "5",
+      "median": 45.35254999063909,
+      "count": 30
+    },
+    {
+      "system": "retrained",
+      "device": "cuda",
+      "group": "9-10",
+      "median": 53.04254998918623,
+      "count": 30
+    }
+  ],
+  "fits": [
+    {
+      "system": "one_stage",
+      "device": "cpu",
+      "ms_per_card": -0.033565615120802285,
+      "base_ms": 28.669949324958804
+    },
+    {
+      "system": "one_stage",
+      "device": "cuda",
+      "ms_per_card": -0.018783351657247066,
+      "base_ms": 10.843866278845782
+    },
+    {
+      "system": "retrained",
+      "device": "cpu",
+      "ms_per_card": 10.278145763433365,
+      "base_ms": 39.93393474314742
+    },
+    {
+      "system": "retrained",
+      "device": "cuda",
+      "ms_per_card": 3.8386787930123902,
+      "base_ms": 20.972916163372624
+    }
+  ]
+}

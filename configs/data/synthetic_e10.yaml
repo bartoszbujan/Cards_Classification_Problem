@@ -1,0 +1,39 @@
+# Sceny do granicy zasłonięcia (E10c, F10-T7): dwie do pięciu kart w rzędzie albo wachlarzu,
+# widok niemal z góry, bez dodatkowych przedmiotów. Różnice wobec synthetic.yaml: większe
+# dozwolone zasłonięcie i szerszy zakres przesunięć, żeby widoczna część miała 15-100%.
+
+classification_split: data/splits/classification_v1.json
+detection_split: data/splits/detection_v1.json
+detector_config: configs/detector/contour.yaml
+backgrounds_dir: data/own/backgrounds
+pool_dir: data/interim/synth_cards
+output_dir: data/synthetic
+seed: 2000000
+jpeg_quality: 90
+
+pool: {margin: 0.1, min_iou: 0.8, max_dark_edge: 0.1}
+backgrounds: {pattern_prob: 0.0, procedural_prob: 0.3}
+
+scene:
+  image_size: 640
+  cards_per_scene: [2, 2]
+  card_height: [0.35, 0.5]
+  min_box: 0.15
+  tilt_deg: [0, 15]
+  focal: [0.7, 1.6]
+  any_direction: true
+  max_occlusion: 0.9
+  max_attempts: 30
+  corner_radius: 0.06
+  detection_share: 0.2
+  empty_prob: 0.0
+  distractors: {prob: 0.0}
+  fan:
+    prob: 1.0
+    count: [2, 5]
+    step_deg: [8, 45]
+    pivot: [0.5, 1.0]
+    shift: [0.12, 0.95]
+    jitter_deg: 3.0
+  shadow: {prob: 0.8, offset: [0.003, 0.015], blur: [0.004, 0.015], strength: [0.2, 0.5]}
+  photometric: {brightness: 0.15, contrast: 0.2, temperature: 0.1, noise_std: [0, 4]}

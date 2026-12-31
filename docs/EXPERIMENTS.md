@@ -45,6 +45,7 @@ zmian odtwarzają dawne wagi i ustawienia w obecnym kodzie.
 | E6 (F10-T5) | 2026-12-30 | architektura: dwuetapowa (obecny potok) kontra jednoetapowa (YOLO z 52 klasami), jedno ziarno | własne zdjęcia, end-to-end: 94,6 / 98,7% (p < 0,001); całe karty 99,3 / 99,0%, zasłonięte 3,3 / 93,3%; publiczny `test`: 98,1 / 98,7%; CPU: 121 / 28 ms na zdjęcie; trening: 117 / 98 min | hipoteza potwierdzona tylko co do szybkości; według reguły lepszy jest system jednoetapowy, przewaga pochodzi z kart zasłoniętych; system bez zmian do F10-T10 | `experiments/e06/` |
 | E6b (F10-T5b) | 2026-12-31 | dane treningowe klasyfikatora: publiczne wycinki kontra te same i karty ze scen, także zasłonięte (jedno ziarno) | S17, karty zasłonięte, end-to-end: obecny 52,5%, douczony 77,5%, jednoetapowy 85,0%; całe własne: 99,7 / 100 / 99,0%; klasyfikator na publicznym `test`: 94,4 → 96,7% | według reguły o wyniku E6 zadecydowały dane; pozostała różnica to karty, których detektor nie znalazł | `experiments/e06b/` |
 | E9 (F10-T6) | 2026-12-31 | kalibracja i próg pewności: klasyfikator obecny i douczony (E6b), rozrzut na trzech ziarnach z E1 | `val`, ECE przed → po: 0,150 → 0,015 i 0,108 → 0,010; pokrycie przy co najmniej 99% poprawnych: 84,2% i 93,3% | obecny: margines ≥ 0,91; douczony: maksimum softmax ≥ 0,91; żaden rewers, joker ani przedmiot nie przeszedł jako pewny | `experiments/e09/` |
+| E10 (F10-T7) | 2026-12-31 | odporność na światło, kąt i zasłonięcia: zdjęcia własne oraz zdjęcia S01 i sceny pogarszane obliczeniowo | granica (poniżej 90% kart pewnych i poprawnych), douczony / jednoetapowy: pochylenie 75° / 60°; światło 64 razy słabsze: nie osiągnięto / 64; widoczna część karty: 80–90% (trwale 40–50%) / 30–40% | dwuetapowy lepiej znosi kąt, jednoetapowy zasłonięcia; CLAHE i balans bieli nie pomagają | `experiments/e10/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -1544,3 +1545,120 @@ przeszłyby jako pewne.
 
 **Decyzja:** system bez zmian do F10-T10. Kandydat: douczony klasyfikator, T = 0,6798, maksimum softmax ≥ 0,91.
 Próg 0 z E6b służył tylko porównaniu systemów i nie jest propozycją do użycia.
+
+## E10 — odporność na światło, kąt i zasłonięcia
+
+**Źródło:** `experiments/e10/` (`tables/zdjecia.csv`, `poziomy.csv`, `granice.csv`, `poprawianie.csv`, `symulacja_kata.csv`; `time.json`).
+Odtworzenie: `scripts/generate_synthetic.py --config configs/data/synthetic_e10.yaml --count 800 --name e10` i
+`scripts/evaluate_robustness.py` (`check`, `stress`, `enhance`, `time`, `report`).
+
+**Systemy i progi:** dwuetapowy obecny (margines ≥ 0,91), dwuetapowy douczony (maksimum ≥ 0,91), jednoetapowy (≥ 0,69).
+
+**Reguły ustalone przed wynikami:** granica to pierwszy poziom, przy którym mniej niż 90% kart jest pewnych i poprawnych.
+CLAHE lub balans bieli jest kandydatem tylko wtedy, gdy przesuwa granicę i nie psuje żadnej karty na oryginalnych zdjęciach.
+
+### Prawdziwe zdjęcia (karty pewne i poprawne)
+
+| Warunki | Karty | Obecny | Douczony | Jednoetapowy |
+|---|---|---|---|---|
+| lampa / flesz / przyciemnione (S01, S02, S04) | po 52 | 100 / 100 / 100% | 100 / 100 / 100% | 100 / 98,1 / 100% |
+| tło jasne / wzorzyste (S05, S06) | po 52 | 100 / 100% | 100 / 100% | 100 / 100% |
+| kąt 0–15° | 111 | 100% | 100% | 99,1% |
+| kąt 15–30° | 275 | 100% | 100% | 100% |
+| kąt 30–45° | 102 | 100% | 100% | 99,0% |
+| kąt powyżej 45° | 110 | 96,4% | 100% | 96,4% |
+| 1–2 / 5 / 8–10 kart osobno | 9 / 15 / 550 | 100 / 100 / 99,3% | 100 / 100 / 100% | 100 / 100 / 98,9% |
+| zasłonięte S11 / S17 | 30 / 40 | 3,3 / 5,0% | 90,0 / 77,5% | 93,3 / 85,0% |
+
+Kąt pochodzi z ręcznych narożników i dotyczy pojedynczej karty. Żaden system nie pominął karty leżącej osobno.
+Na S11 i S17 recall detekcji wynosi 93,3 i 77,5% (dwuetapowy) oraz 100 i 97,5% (jednoetapowy).
+Porównanie z korekcją perspektywy i bez niej jest w E5.
+
+Prawdziwe zdjęcia nie wyznaczają granicy dla światła ani kąta, dlatego dalej zdjęcia S01 pogarszano obliczeniowo.
+
+### Granica: światło (S01, 52 karty na poziom, rozdzielczość zmniejszona o połowę)
+
+| Światło słabsze | Obecny | Douczony | Jednoetapowy |
+|---|---|---|---|
+| 4–32 razy | 100% | 100% | 98,1–100% |
+| 64 razy | 96,2% | 100% | 76,9% |
+
+Dominanta ciepła i zimna, stosunek czerwonego do niebieskiego do 8 razy: dwuetapowe 100%, jednoetapowy co najmniej 98,1%.
+Granicy nie osiągnięto w żadnym systemie.
+
+### Granica: kąt (S01, dwa kierunki pochylenia, 104 karty na poziom)
+
+| Pochylenie | Obecny | Douczony | Jednoetapowy |
+|---|---|---|---|
+| 50° | 96,2% | 98,1% | 97,1% |
+| 60° | 96,2% | 98,1% | **80,8%** |
+| 70° | 91,3% | 99,0% | 46,2% |
+| 75° | **51,9%** | **54,8%** | 20,2% |
+| 80° | 12,5% | 19,2% | 2,9% |
+
+Od 75° dwuetapowe przestają działać głównie przez detektor, który nie znajduje 41 ze 104 kart. Jednoetapowy karty znajduje,
+ale nie jest ich pewny; błędne przyjmuje od 60° (4 na 104).
+
+**Sprawdzenie symulacji** (warunek: różnica najwyżej 5 pp): symulowane 25, 35 i 45° wobec prawdziwych S07, S08 i S09 różnią się
+o najwyżej 2,9 pp, a mediany pewności o najwyżej 0,01. Wyniki są tam bliskie 100%, więc potwierdza to metodę tylko do ok. 45°.
+
+### Granica: zasłonięcie (800 scen z generatora, 2360 kart)
+
+| Widoczna część | Karty | Obecny | Douczony | Jednoetapowy |
+|---|---|---|---|---|
+| 90–100% | 814 | 98,3% | 99,9% | 99,4% |
+| 80–90% | 50 | **54,0%** | **88,0%** | 98,0% |
+| 70–80% | 62 | 59,7% | 100% | 98,4% |
+| 60–70% | 71 | 33,8% | 100% | 100% |
+| 50–60% | 154 | 11,0% | 97,4% | 97,4% |
+| 40–50% | 263 | 9,5% | 89,0% | 94,3% |
+| 30–40% | 311 | 0,6% | 42,4% | **88,1%** |
+| 20–30% | 374 | 0,0% | 28,3% | 72,5% |
+| 10–20% | 261 | 0,0% | 16,1% | 33,0% |
+
+- Douczony formalnie przekracza granicę już przy 80–90%. To 6 kart z 50, wszystkie odrzucone, żadna przyjęta błędnie. Po obejrzeniu:
+  w każdej w wycinku widać też indeks karty leżącej wyżej. Trwale spada poniżej 90% od 40–50%.
+- Poniżej 50% ogranicza go detektor: przy 30–40% znajduje 45% kart, a znalezione są rozpoznawane w 97,9%.
+- Jednoetapowy znajduje tam 98,4% kart, ale przyjmuje więcej błędnych: 10 z 311, przy 10–20% widocznej karty 19 z 261
+  (douczony 0 i 1).
+
+### CLAHE i balans bieli
+
+| Na oryginalnych zdjęciach testowych (668 kart): stracone / zyskane | Obecny | Douczony | Jednoetapowy |
+|---|---|---|---|
+| CLAHE | 1 / 1 | 1 / 1 | 10 / 1 |
+| balans bieli | 1 / 1 | 2 / 2 | 4 / 1 |
+
+Żadna metoda nie przesuwa granicy i każda psuje pojedyncze karty, więc według reguły żadna nie jest kandydatem do F10-T10.
+
+### Czas przetwarzania a liczba kart
+
+Mediana na zdjęcie [ms], 21 zdjęć × 5 powtórzeń, RTX 3060 Ti, bez wczytywania pliku:
+
+| Karty na zdjęciu | 1 | 2 | 5 | 9–10 | Przyrost na kartę |
+|---|---|---|---|---|---|
+| dwuetapowy, GPU | 21,7 | 27,2 | 45,4 | 53,0 | 3,8 |
+| dwuetapowy, CPU | 48,1 | 60,4 | 94,0 | 130,5 | 10,3 |
+| jednoetapowy, GPU | 10,5 | 10,6 | 10,2 | 10,3 | 0 |
+| jednoetapowy, CPU | 28,4 | 28,2 | 28,5 | 27,8 | 0 |
+
+Zmierzono system douczony; obecny ma tę samą budowę. Drugi pomiar zaraz po pierwszym dał mediany różne o najwyżej 13%.
+Przyrost to nachylenie dopasowanej prostej. W tle było otwarte środowisko programistyczne, przy obciążeniu GPU 0–2%.
+
+### Ocena hipotez
+
+- **E10a, światło najbardziej psuje rozpoznanie koloru: nie.** Kolor nie ucierpiał przy żadnej dominancie. Jedyny wyraźny spadek
+  (jednoetapowy, światło 64 razy słabsze) dotyczy figury: 87,8%, a koloru 98,0%.
+- **E10b, dokładność maleje wraz z kątem: tak, ale dopiero powyżej 50–70°**, zależnie od systemu.
+- **E10c, przy zasłonięciach spada recall, a klasyfikacja znalezionych kart pozostaje dobra:** tak dla douczonego,
+  nie dla obecnego.
+- **E10c, czas rośnie liniowo z liczbą kart:** w dwuetapowym rośnie, ale na GPU nierówno (od 5 do 9–10 kart wolniej niż od 2 do 5).
+  W jednoetapowym nie zależy od liczby kart.
+
+### Ograniczenia
+
+- Pogarszanie obliczeniowe pomija nieostrość głębi, odblaski i pracę automatyki telefonu. W F8-T8 przy prawdziwych 60–75° obecny
+  system był pewny i poprawny dla 9 z 12 kart.
+- Sceny z generatora składają się z tych samych wycinków kart co dane treningowe, więc granice zasłonięcia są raczej optymistyczne.
+- Jedna talia. Przy 52 kartach jedna karta to 1,9%, więc próg „powyżej 1% błędnych pewnych” przekracza już pojedyncza pomyłka.
+- W przedziałach 60–90% widocznej części jest po 50–71 kart.

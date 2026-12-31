@@ -253,6 +253,28 @@ def risk_coverage(panels: list[dict], target_risk: float, path: Path) -> list[Pa
         return _save(fig, path)
 
 
+def levels(panels: list[dict], names: list[str], ylabel: str, limit: float, path: Path) -> list[Path]:
+    """Wynik na kolejnych poziomach trudności; ``panels`` to ``{label, levels, values}`` (values: serie)."""
+    markers = "os^D"
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(1, len(panels), figsize=(WIDTH, 3.4), sharey=True, squeeze=False,
+                                 layout="constrained")
+        for panel, ax in zip(panels, axes[0], strict=True):
+            x = range(len(panel["levels"]))
+            for i, (name, values) in enumerate(zip(names, panel["values"], strict=True)):
+                ax.plot(x, values, color=_color(i), linestyle=LINE_STYLES[i], marker=markers[i], markersize=5,
+                        label=name)
+            ax.axhline(limit, color=MUTED, linestyle=":", linewidth=1, label="granica")
+            long = len(panels) > 1   # w wąskich panelach podpisy poziomów zachodziłyby na siebie
+            ax.set_xticks(x, panel["levels"], rotation=60 if long else 0)
+            ax.set_xlabel(panel["label"])
+            ax.set_ylim(-3, 103)
+        axes[0, 0].set_ylabel(ylabel)
+        fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="outside upper center", ncols=len(names) + 1,
+                   fontsize=9, columnspacing=1.2)
+        return _save(fig, path)
+
+
 def dual_axis(x: Sequence[float], xlabel: str, left: dict, right: dict, path: Path) -> list[Path]:
     """Dwie miary w funkcji jednego parametru; ``left`` i ``right`` to ``{label, mean, std}``."""
     order = np.argsort(x)

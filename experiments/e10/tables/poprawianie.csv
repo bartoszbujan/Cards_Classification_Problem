@@ -1,0 +1,7 @@
+enhance,system,cards,correct_before,correct_after,lost,gained
+clahe,current,668,597,597,1,1
+clahe,retrained,668,656,656,1,1
+clahe,one_stage,668,654,645,10,1
+white_balance,current,668,597,597,1,1
+white_balance,retrained,668,656,656,2,2
+white_balance,one_stage,668,654,651,4,1
