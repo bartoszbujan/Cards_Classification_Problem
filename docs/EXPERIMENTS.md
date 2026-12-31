@@ -44,6 +44,7 @@ zmian odtwarzają dawne wagi i ustawienia w obecnym kodzie.
 | F10-T4 | 2026-12-30 | — (trening modelu jednoetapowego do E6: YOLO26n z 52 klasami, jedno ziarno) | `val`, mAP50: zdjęcia 94,3%, sceny 95,4%; samo położenie 100,0 / 98,9%; `tune`: 127/132 kart poprawnie; 98 min | model gotowy do porównania; myli głównie kartę, nie położenie | `experiments/2026-12-30_e06_yolo-n-cards_s42/` |
 | E6 (F10-T5) | 2026-12-30 | architektura: dwuetapowa (obecny potok) kontra jednoetapowa (YOLO z 52 klasami), jedno ziarno | własne zdjęcia, end-to-end: 94,6 / 98,7% (p < 0,001); całe karty 99,3 / 99,0%, zasłonięte 3,3 / 93,3%; publiczny `test`: 98,1 / 98,7%; CPU: 121 / 28 ms na zdjęcie; trening: 117 / 98 min | hipoteza potwierdzona tylko co do szybkości; według reguły lepszy jest system jednoetapowy, przewaga pochodzi z kart zasłoniętych; system bez zmian do F10-T10 | `experiments/e06/` |
 | E6b (F10-T5b) | 2026-12-31 | dane treningowe klasyfikatora: publiczne wycinki kontra te same i karty ze scen, także zasłonięte (jedno ziarno) | S17, karty zasłonięte, end-to-end: obecny 52,5%, douczony 77,5%, jednoetapowy 85,0%; całe własne: 99,7 / 100 / 99,0%; klasyfikator na publicznym `test`: 94,4 → 96,7% | według reguły o wyniku E6 zadecydowały dane; pozostała różnica to karty, których detektor nie znalazł | `experiments/e06b/` |
+| E9 (F10-T6) | 2026-12-31 | kalibracja i próg pewności: klasyfikator obecny i douczony (E6b), rozrzut na trzech ziarnach z E1 | `val`, ECE przed → po: 0,150 → 0,015 i 0,108 → 0,010; pokrycie przy co najmniej 99% poprawnych: 84,2% i 93,3% | obecny: margines ≥ 0,91; douczony: maksimum softmax ≥ 0,91; żaden rewers, joker ani przedmiot nie przeszedł jako pewny | `experiments/e09/` |
 
 ## F4-T9 — pierwszy pełny trening
 
@@ -1465,3 +1466,81 @@ jednoetapowego: p = 0,51. Sam klasyfikator na publicznym `test` (1189 wycinków)
 - Wszystkie wachlarze S17 mają podobny kierunek i światło, zbliżone do S11.
 
 **Decyzja:** system bez zmian do F10-T10.
+
+## E9 — kalibracja i próg pewności
+
+**Źródło:** `experiments/e09/` (`selection.json`, `crops.csv`, `scenarios.csv`, `tables/`). Odtworzenie:
+`scripts/report_calibration.py select`, `verify`, `report`. Wcześniejsze pomiary obecnego klasyfikatora: F8-T1…F8-T8.
+
+**Reguły bez zmian względem F8:** temperatura i próg z publicznego `val` (1214 obrazów); próg najniższy z 0,50–0,99, od którego
+co najmniej 99% przyjętych jest poprawnych; margines zamiast maksimum tylko przy pokryciu większym o co najmniej 1 pp.
+Progu poniżej 0,50 nie dopuszczono, bo `val` nie zawiera rewersów ani przedmiotów.
+
+### Wybór na `val`
+
+| | Obecny | Douczony (E6b) | Obecny przepis, 3 ziarna z E1 |
+|---|---|---|---|
+| dokładność bez progu | 94,3% | 96,5% | 94,0–94,6% |
+| temperatura | 0,6232 | 0,6798 | 0,619–0,638 |
+| średnia pewność przed kalibracją | 79,4% | 85,8% | 79,1–79,8% |
+| ECE przed → po | 0,150 → 0,015 | 0,108 → 0,010 | 0,142–0,150 → 0,009–0,016 |
+| NLL przed → po | 0,402 → 0,263 | 0,260 → 0,165 | 0,398–0,404 → 0,261–0,273 |
+| wybrana miara | margines | maksimum | maksimum (każde ziarno) |
+| próg | **0,91** | **0,91** | 0,92–0,96 |
+| pokrycie | 84,2% | 93,3% | 80,5–85,9% |
+| dokładność przyjętych (95% CI) | 99,0% (98,2–99,5%) | 99,0% (98,3–99,5%) | 99,0–99,2% |
+| błędy przyjęte | 10 | 11 | 8–10 |
+
+Dla douczonego margines daje próg 0,85 i pokrycie 94,0%, czyli tylko o 0,7 pp więcej. Równość progów 0,91 jest przypadkowa:
+dotyczą różnych miar.
+
+### Sprawdzenie na wycinkach (dokładność bez progu / pokrycie / błędy przyjęte)
+
+| Zbiór | n | Obecny | Douczony |
+|---|---|---|---|
+| publiczny `test` | 1189 | 94,4% / 82,3% / 9 | 96,7% / 92,4% / 9 |
+| własne, całe | 534 | 100% / 99,8% / 0 | 100% / 100% / 0 |
+| własne, pod kątem | 52 | 100% / 96,2% / 0 | 100% / 100% / 0 |
+| S17, całe | 12 | 100% / 100% / 0 | 100% / 100% / 0 |
+| S11, zasłonięte | 30 | 73,3% / 16,7% / 0 | 100% / 100% / 0 |
+| S17, zasłonięte | 40 | 82,5% / 12,5% / 1 | 100% / 100% / 0 |
+
+### Cały system z tymi progami (przeliczone rozpoznania z E6b)
+
+| Zbiór | Karty | Obecny: poprawne (błędne / odrzucone / pominięte) | Douczony |
+|---|---|---|---|
+| S17, zasłonięte | 40 | 5,0% (0 / 29 / 9) | 77,5% (0 / 0 / 9) |
+| S11, zasłonięte | 30 | 3,3% (0 / 27 / 2) | 90,0% (0 / 1 / 2) |
+| własne bez S17 | 616 | 94,6% (0 / 31 / 2) | 99,5% (0 / 1 / 2) |
+| publiczny `test` | 315 | 98,1% (0 / 5 / 1) | 99,0% (0 / 2 / 1) |
+
+Wszystkie 6 fałszywych detekcji (2 na własnych zdjęciach, 4 na publicznych) oba systemy odrzuciły. Wszystkie 12 całych kart z S17
+oba rozpoznały.
+
+### Rewersy, jokery i przedmioty (16 zdjęć z F8-T8)
+
+| | Obecny | Douczony |
+|---|---|---|
+| karty: pewne i poprawne / pewne i błędne / niepewne (z 33) | 30 / 0 / 3 | 31 / 0 / 2 |
+| inne przedmioty uznane za pewne (z 17) | 0 | 0 |
+
+Najwyższa pewność czegoś innego niż karta z talii 52 to u douczonego 0,78 (joker). Przy progu 0,50 trzy z 17 takich detekcji
+przeszłyby jako pewne.
+
+### Ocena hipotezy
+
+- **Przesadna pewność: nie.** Każdy z pięciu modeli zaniża pewność (T < 1), prawdopodobnie przez label smoothing w treningu
+  (niesprawdzone osobno).
+- **Kalibracja pomaga: tak.** ECE maleje ok. 10 razy, a rozpoznania się nie zmieniają.
+- **99% przy pokryciu powyżej 90%:** obecny nie (84,2%), douczony tak (`val` 93,3%, `test` 92,4%).
+- **Miara niepewności prawie nie ma znaczenia:** różnice pokrycia do 1,4 pp, a wybór zmienia się między ziarnami.
+
+### Ograniczenia
+
+- Dolna granica przedziału ufności jest poniżej 99%, więc cel jest spełniony tylko dla oszacowania punktowego.
+- Próg zależy od ziarna (0,92–0,96 dla tej samej miary), dlatego należy do konkretnych wag, a nie do architektury.
+- Douczony klasyfikator ma jedno ziarno. Zbiory testowe były już używane wcześniej.
+- W `val` są tylko całe karty. Innych przedmiotów jest 17, więc zerowa liczba pomyłek nie wyklucza ich w użyciu.
+
+**Decyzja:** system bez zmian do F10-T10. Kandydat: douczony klasyfikator, T = 0,6798, maksimum softmax ≥ 0,91.
+Próg 0 z E6b służył tylko porównaniu systemów i nie jest propozycją do użycia.

@@ -1,0 +1,3 @@
+model,cards,certain_correct,certain_wrong,uncertain,other,other_certain,other_max_score
+current,33,30,0,3,17,0,0.4785
+retrained,33,31,0,2,17,0,0.7767

@@ -191,6 +191,68 @@ def confusion(panels: list[dict], labels: list[str], path: Path) -> list[Path]:
         return _save(fig, path)
 
 
+def reliability(panels: list[dict], path: Path) -> list[Path]:
+    """Wykresy niezawodności obok siebie; ``panels`` to ``{label, bins, ece}``, koszyki jako słowniki."""
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(2, len(panels), figsize=(WIDTH, 4.4), sharex=True, sharey="row",
+                                 squeeze=False, layout="constrained", height_ratios=[3, 1])
+        for panel, (ax, ax_n) in zip(panels, axes.T, strict=True):
+            bins = [b for b in panel["bins"] if b["count"]]
+            left = [b["lower"] for b in bins]
+            width = [b["upper"] - b["lower"] for b in bins]
+            ax.bar(left, [b["accuracy"] for b in bins], width, align="edge", color=COLORS[0],
+                   alpha=0.35, edgecolor="white", label="dokładność w koszyku")
+            ax.plot([0, 1], [0, 1], "--", color=MUTED, linewidth=1, label="idealna kalibracja")
+            ax.plot([b["confidence"] for b in bins], [b["accuracy"] for b in bins], "o-",
+                    color=COLORS[0], markersize=4, label="dokładność przy średniej pewności")
+            ax.set(xlim=(0, 1), ylim=(0, 1.03))
+            ax.set_title(f"{panel['label']}, ECE = {decimal_comma(panel['ece'], 3)}", fontsize=11)
+            ax_n.bar(left, [b["count"] for b in bins], width, align="edge", color=AXIS,
+                     edgecolor="white")
+            ax_n.set_xlabel("pewność")
+            _comma_axis(ax.yaxis)
+            _comma_axis(ax_n.xaxis)
+        axes[0, 0].set_ylabel("dokładność")
+        axes[1, 0].set_ylabel("liczba obrazów")
+        fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="outside upper center", ncols=3,
+                   fontsize=9, columnspacing=1)
+        return _save(fig, path)
+
+
+def risk_coverage(panels: list[dict], target_risk: float, path: Path) -> list[Path]:
+    """Krzywe ryzyko-pokrycie w procentach; ``panels`` to ``{label, curves}``.
+
+    Krzywa to ``{label, coverage, risk, point}``, a ``point`` to ``(pokrycie, ryzyko, próg, wybrany)``
+    albo ``None``, gdy żaden próg nie spełnia celu. Wybrana miara ma pełny punkt.
+    """
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(1, len(panels), figsize=(WIDTH, 3.5), sharey=True, squeeze=False,
+                                 layout="constrained")
+        handles = []
+        for panel, ax in zip(panels, axes[0], strict=True):
+            handles = []
+            for i, c in enumerate(panel["curves"]):
+                line, = ax.plot(c["coverage"], c["risk"], color=_color(i), linestyle=LINE_STYLES[i])
+                handles.append(line)
+                if c["point"]:
+                    x, y, threshold, selected = c["point"]
+                    ax.plot(x, y, "o", color=_color(i), markersize=7,
+                            markerfacecolor=_color(i) if selected else "white",
+                            zorder=4 if selected else 3)
+                    if selected:
+                        ax.annotate(f"próg {decimal_comma(threshold, 2)}", (x, y), xytext=(-8, 9),
+                                    textcoords="offset points", ha="right")
+            handles.append(ax.axhline(target_risk, color=MUTED, linestyle=":", linewidth=1))
+            ax.set(xlim=(0, 101), xlabel="pokrycie [%]")
+            ax.set_ylim(bottom=0)
+            ax.set_title(panel["label"], fontsize=11)
+            _comma_axis(ax.yaxis)
+        axes[0, 0].set_ylabel("błędy wśród przyjętych [%]")
+        fig.legend(handles, [c["label"] for c in panels[0]["curves"]] + ["cel"],
+                   loc="outside upper center", ncols=len(handles))
+        return _save(fig, path)
+
+
 def dual_axis(x: Sequence[float], xlabel: str, left: dict, right: dict, path: Path) -> list[Path]:
     """Dwie miary w funkcji jednego parametru; ``left`` i ``right`` to ``{label, mean, std}``."""
     order = np.argsort(x)

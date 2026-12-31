@@ -1382,7 +1382,7 @@ i wybór konfiguracji produkcyjnej na podstawie pomiarów.
 - [x] F10-T4 — Trening YOLO z 52 klasami
 - [x] F10-T5 — E6: architektura jedno- vs dwuetapowa
 - [x] F10-T5b — E6b: wpływ danych treningowych klasyfikatora na wynik E6
-- [ ] F10-T6 — E9: opracowanie kalibracji i progu
+- [x] F10-T6 — E9: opracowanie kalibracji i progu
 - [ ] F10-T7 — E10a/b/c: odporność systemu
 - [ ] F10-T8 — E11: domain gap
 - [ ] F10-T9 — E12: dane syntetyczne vs rzeczywiste
